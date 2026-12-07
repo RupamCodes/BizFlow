@@ -41,11 +41,12 @@ const SAFFRON_AND_SALT_CONTENT: RestaurantSiteContent = {
     secondaryCtaHref: '/s/saffron-and-salt/menu',
     hoursSummary: 'Tue – Sun · Coffee Bar 09:00 AM · Dining Room 12:00 PM – 11:00 PM',
     image: {
-      src: '/images/tenants/saffron-and-salt/hero-dining-room.jpg',
-      alt: 'Sunlit dining room with crisp white table linens, woven cane armchairs, and tall arched timber doors',
+      src: '/images/tenants/saffron-and-salt/experience-courtyard.jpg',
+      alt: 'Warmly lit courtyard dining room with patterned stone flooring, timber tables, brass table lamps, and tall glass windows at dusk',
       width: 1280,
-      height: 853,
-      caption: 'The main dining room — linen, woven cane, and quiet afternoon light.',
+      height: 852,
+      caption:
+        'The courtyard dining room at dusk — amber lamps, patterned stone, and quiet service.',
     },
   },
   story: {

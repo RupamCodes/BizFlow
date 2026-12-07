@@ -4,14 +4,14 @@ import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Check, Link2, Search, UtensilsCrossed, X } from 'lucide-react';
-import { cn } from '@/lib/cn';
-import { formatInrFromPaise } from '@/lib/currency';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Alert } from '@/components/ui/alert';
-import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/cn';
+import { formatInrFromPaise } from '@/lib/currency';
 import {
   filterMenuItems,
   groupMenuItemsByCategory,
@@ -47,6 +47,7 @@ export function MenuExperience({
   initialDietary = [],
   initialParamNotice,
 }: MenuExperienceProps) {
+  const reduced = useReducedMotion();
   const [selectedCategory, setSelectedCategory] =
     React.useState<string>(initialCategorySlug);
   const [searchQuery, setSearchQuery] = React.useState<string>(initialQuery);
@@ -175,27 +176,27 @@ export function MenuExperience({
         return;
       }
     } catch {
-      // Fall through to manual copy box
+      // Fall through to manual copy field
     }
 
     setCopyFeedback({ status: 'fallback', url: shareUrl });
   };
 
   return (
-    <main className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Printed Journal Masthead */}
-      <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-12 sm:px-8 sm:py-16">
-        <div className="mx-auto flex max-w-[var(--container-editorial)] flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <div className="max-w-3xl space-y-4">
-            <p className="font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.14em] text-[var(--accent-primary)] uppercase">
-              {businessName} · {neighborhood} · Seasonal Menu Ledger
+    <main className="luxury-paper-grain bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Printed Luxury Masthead (compact so QR visitors immediately reach dishes) */}
+      <header className="border-b border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-8 sm:px-8 sm:py-12">
+        <div className="mx-auto flex max-w-[var(--container-editorial)] flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-3xl space-y-2.5">
+            <p className="font-[family-name:var(--font-mono)] text-[10.5px] font-medium tracking-[0.18em] text-[var(--accent-primary)] uppercase">
+              {businessName} · {neighborhood} · Seasonal Menu Folio
             </p>
-            <h1 className="font-[family-name:var(--font-display)] text-[clamp(3.25rem,7.5vw,6.25rem)] leading-[0.9] font-normal text-[var(--text-primary)]">
-              The kitchen <em className="italic text-[var(--accent-primary)]">ledger.</em>
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.75rem,6.5vw,5.25rem)] leading-[0.92] font-normal text-[#190F12]">
+              The kitchen <em className="italic text-[#A34537]">ledger.</em>
             </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-              Prices are listed in Indian Rupees (INR). Explore by section, search
-              specific spices or ingredients, or filter by dietary profile.
+            <p className="max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+              All plates and filter-coffee pours are listed in Indian Rupees (INR). Filter
+              by section, search individual spices, or narrow by dietary profile.
             </p>
           </div>
 
@@ -203,7 +204,7 @@ export function MenuExperience({
             <button
               type="button"
               onClick={handleCopyMenuLink}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-xs font-medium tracking-[0.06em] text-[var(--text-primary)] uppercase transition-colors hover:bg-[var(--bg-hover)]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 text-xs font-medium tracking-[0.08em] text-[#190F12] uppercase transition-colors hover:border-[#190F12] hover:bg-[var(--bg-surface)]"
             >
               {copyFeedback.status === 'copied' ? (
                 <>
@@ -215,7 +216,7 @@ export function MenuExperience({
                 </>
               ) : (
                 <>
-                  <Link2 aria-hidden="true" className="size-3.5" />
+                  <Link2 aria-hidden="true" className="size-3.5 text-[#7D5B2B]" />
                   <span>Copy Menu Link</span>
                 </>
               )}
@@ -223,7 +224,7 @@ export function MenuExperience({
             {reserveHref ? (
               <Link
                 href={reserveHref}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent-secondary)] px-5 text-xs font-medium tracking-[0.08em] text-[var(--accent-secondary-foreground)] uppercase transition-colors hover:bg-[var(--accent-primary)]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-[#481923] bg-[#481923] px-5 text-xs font-medium tracking-[0.12em] text-[#F3E9D8] uppercase transition-colors hover:border-[#A34537] hover:bg-[#A34537]"
               >
                 <span>Reserve a Table</span>
                 <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -242,7 +243,7 @@ export function MenuExperience({
         {copyFeedback.status === 'fallback' ? (
           <div
             role="status"
-            className="mx-auto mt-6 flex max-w-[var(--container-editorial)] flex-col gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 sm:flex-row sm:items-center sm:justify-between"
+            className="mx-auto mt-6 flex max-w-[var(--container-editorial)] flex-col gap-2 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-xs font-medium text-[var(--text-primary)]">
@@ -270,12 +271,12 @@ export function MenuExperience({
         ) : null}
       </header>
 
-      {/* Two-Column Printed Menu Body */}
-      <div className="mx-auto grid max-w-[var(--container-editorial)] grid-cols-1 gap-10 px-4 py-10 sm:px-8 sm:py-14 lg:grid-cols-[276px_minmax(0,1fr)] lg:items-start">
-        {/* Left Sticky Index & Dietary Controls */}
+      {/* Two-Column Printed Folio Body */}
+      <div className="mx-auto grid max-w-[var(--container-editorial)] grid-cols-1 gap-10 px-4 py-8 sm:px-8 sm:py-12 lg:grid-cols-[264px_minmax(0,1fr)] lg:items-start">
+        {/* Left Sticky Folio Index & Dietary Filter Rail */}
         <section
           aria-label="Menu search and filters"
-          className="space-y-6 border-b border-[var(--border-hairline)] pb-6 lg:sticky lg:top-20 lg:border-b-0 lg:pb-0"
+          className="space-y-6 border-b border-[var(--border-strong)] pb-6 lg:sticky lg:top-20 lg:border-b-0 lg:pb-0"
         >
           <div className="space-y-2">
             <label htmlFor="menu-search" className="sr-only">
@@ -293,7 +294,7 @@ export function MenuExperience({
                 onChange={(e) => setSearchQuery(sanitizeRawSearchInput(e.target.value))}
                 placeholder="Search dish or spice..."
                 maxLength={80}
-                className="min-h-[44px] bg-[var(--bg-elevated)] pr-9 pl-9"
+                className="min-h-[44px] border-[var(--border-strong)] bg-[var(--bg-elevated)] pr-9 pl-9"
               />
               {searchQuery.length > 0 ? (
                 <button
@@ -327,8 +328,8 @@ export function MenuExperience({
           </div>
 
           <div className="space-y-2">
-            <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.14em] text-[var(--text-muted)] uppercase">
-              Sections
+            <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.16em] text-[var(--accent-gold-ink)] uppercase">
+              Sections Index
             </p>
             <div
               role="group"
@@ -340,15 +341,26 @@ export function MenuExperience({
                 aria-pressed={selectedCategory === 'all'}
                 onClick={() => setSelectedCategory('all')}
                 className={cn(
-                  'shrink-0 cursor-pointer border-b-2 px-2 py-2 text-left text-xs font-medium transition-colors lg:border-b-0 lg:border-l-2 lg:px-3',
+                  'relative shrink-0 cursor-pointer border-b-2 px-3 py-2 text-left text-xs font-medium transition-colors lg:border-b-0',
                   selectedCategory === 'all'
-                    ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
-                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'border-[#A34537] bg-[#481923] text-[#F3E9D8] lg:border-transparent'
+                    : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
                 )}
               >
-                All Sections
+                {selectedCategory === 'all' ? (
+                  <motion.span
+                    layoutId="menu-category-indicator"
+                    transition={{
+                      duration: reduced ? 0 : 0.22,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="hidden lg:block lg:absolute lg:inset-y-1 lg:left-0 lg:w-[3px] lg:bg-[#C3A272]"
+                  />
+                ) : null}
+                <span>All Sections</span>
               </button>
-              {visibleCategories.map((category) => {
+
+              {visibleCategories.map((category, idx) => {
                 const active = selectedCategory === category.slug;
                 return (
                   <button
@@ -357,13 +369,31 @@ export function MenuExperience({
                     aria-pressed={active}
                     onClick={() => setSelectedCategory(category.slug)}
                     className={cn(
-                      'shrink-0 cursor-pointer border-b-2 px-2 py-2 text-left text-xs font-medium transition-colors lg:border-b-0 lg:border-l-2 lg:px-3',
+                      'relative flex shrink-0 cursor-pointer items-baseline gap-2 border-b-2 px-3 py-2 text-left text-xs font-medium transition-colors lg:border-b-0',
                       active
-                        ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
-                        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        ? 'border-[#A34537] bg-[#481923] text-[#F3E9D8] lg:border-transparent'
+                        : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
                     )}
                   >
-                    {category.name}
+                    {active ? (
+                      <motion.span
+                        layoutId="menu-category-indicator"
+                        transition={{
+                          duration: reduced ? 0 : 0.22,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className="hidden lg:block lg:absolute lg:inset-y-1 lg:left-0 lg:w-[3px] lg:bg-[#C3A272]"
+                      />
+                    ) : null}
+                    <span
+                      className={cn(
+                        'font-[family-name:var(--font-mono)] text-[10px]',
+                        active ? 'text-[#C3A272]' : 'text-[var(--text-muted)]'
+                      )}
+                    >
+                      0{idx + 1}
+                    </span>
+                    <span>{category.name}</span>
                   </button>
                 );
               })}
@@ -371,7 +401,7 @@ export function MenuExperience({
           </div>
 
           <div className="space-y-2">
-            <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.14em] text-[var(--text-muted)] uppercase">
+            <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.16em] text-[var(--accent-gold-ink)] uppercase">
               Dietary Profile
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -387,11 +417,11 @@ export function MenuExperience({
                     className={cn(
                       'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 text-xs font-medium transition-colors',
                       active
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+                        ? 'border-[#481923] bg-[#481923] text-[#F3E9D8]'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                     )}
                   >
-                    <DietaryMarkerDot tag={tag} />
+                    <DietaryMarkerDot tag={tag} active={active} />
                     <span>{meta.label}</span>
                   </button>
                 );
@@ -415,51 +445,66 @@ export function MenuExperience({
           ) : null}
         </section>
 
-        {/* Right Printed Ledger Pages */}
-        <div className="min-w-0 space-y-14">
-          {groupedSections.length === 0 ? (
-            <EmptyState
-              icon={<UtensilsCrossed className="size-5" />}
-              title="No matching dishes found"
-              description="Try clearing a dietary filter, choosing All Sections, or searching with a broader ingredient name."
-              action={
-                <Button type="button" variant="primary" onClick={clearAllFilters}>
-                  Reset All Filters
-                </Button>
-              }
-            />
-          ) : (
-            groupedSections.map((group) => (
-              <section
-                key={group.category.id}
-                aria-labelledby={`cat-${group.category.slug}`}
-                className="space-y-6"
+        {/* Right Luxury Printed Menu Ledger */}
+        <div className="min-w-0 space-y-12">
+          <AnimatePresence mode="popLayout">
+            {groupedSections.length === 0 ? (
+              <motion.div
+                key="empty-menu-results"
+                initial={reduced ? false : { opacity: 0.5, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.22 }}
               >
-                <div className="flex flex-col justify-between gap-2 border-b-2 border-[var(--text-primary)] pb-4 sm:flex-row sm:items-end">
-                  <div className="space-y-1">
-                    <h2
-                      id={`cat-${group.category.slug}`}
-                      className="font-[family-name:var(--font-display)] text-4xl font-normal text-[var(--text-primary)] sm:text-5xl"
-                    >
-                      {group.category.name}
-                    </h2>
-                    <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {group.category.description}
-                    </p>
+                <EmptyState
+                  icon={<UtensilsCrossed className="size-5" />}
+                  title="No matching dishes found"
+                  description="Try clearing a dietary filter, choosing All Sections, or searching with a broader ingredient name."
+                  action={
+                    <Button type="button" variant="primary" onClick={clearAllFilters}>
+                      Reset All Filters
+                    </Button>
+                  }
+                />
+              </motion.div>
+            ) : (
+              groupedSections.map((group) => (
+                <motion.section
+                  key={group.category.id}
+                  layout={!reduced}
+                  initial={reduced ? false : { opacity: 0.85, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? undefined : { opacity: 0 }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  aria-labelledby={`cat-${group.category.slug}`}
+                  className="space-y-6 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-xs)] sm:p-10"
+                >
+                  <div className="flex flex-col justify-between gap-2 border-b border-[#190F12] pb-5 sm:flex-row sm:items-end">
+                    <div className="space-y-1.5">
+                      <h2
+                        id={`cat-${group.category.slug}`}
+                        className="font-[family-name:var(--font-display)] text-4xl font-normal text-[#190F12] sm:text-5xl"
+                      >
+                        {group.category.name}
+                      </h2>
+                      <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+                        {group.category.description}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-[family-name:var(--font-mono)] text-xs text-[var(--accent-gold-ink)] uppercase tabular-nums">
+                      {group.items.length} {group.items.length === 1 ? 'plate' : 'plates'}
+                    </span>
                   </div>
-                  <span className="shrink-0 font-[family-name:var(--font-mono)] text-xs text-[var(--text-muted)] uppercase tabular-nums">
-                    {group.items.length} {group.items.length === 1 ? 'plate' : 'plates'}
-                  </span>
-                </div>
 
-                <div className="divide-y divide-[var(--border-hairline)]">
-                  {group.items.map((item) => (
-                    <MenuItemRow key={item.id} item={item} />
-                  ))}
-                </div>
-              </section>
-            ))
-          )}
+                  <div className="divide-y divide-[var(--border-hairline)]">
+                    {group.items.map((item) => (
+                      <MenuItemRow key={item.id} item={item} />
+                    ))}
+                  </div>
+                </motion.section>
+              ))
+            )}
+          </AnimatePresence>
 
           <Divider />
 
@@ -472,12 +517,19 @@ export function MenuExperience({
   );
 }
 
-function DietaryMarkerDot({ tag }: { tag: DietaryTag }) {
-  const colorClass =
-    tag === 'non-veg'
-      ? 'bg-[var(--accent-primary)]'
+function DietaryMarkerDot({
+  tag,
+  active = false,
+}: {
+  tag: DietaryTag;
+  active?: boolean;
+}) {
+  const colorClass = active
+    ? 'bg-[#C3A272]'
+    : tag === 'non-veg'
+      ? 'bg-[#A34537]'
       : tag === 'veg' || tag === 'vegan' || tag === 'jain'
-        ? 'bg-[var(--accent-secondary)]'
+        ? 'bg-[#7D5B2B]'
         : 'bg-[var(--text-muted)]';
 
   return (
@@ -489,23 +541,31 @@ function DietaryMarkerDot({ tag }: { tag: DietaryTag }) {
 }
 
 function MenuItemRow({ item }: { item: MenuItem }) {
+  const cropAdjustment = item.image?.src.includes('dish-mylari-dosa')
+    ? 'object-[42%_62%] scale-[1.12]'
+    : 'object-center';
+
   return (
     <article
       className={cn(
         'grid grid-cols-1 gap-5 py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start',
-        !item.isAvailable && 'opacity-70'
+        !item.isAvailable && 'opacity-65'
       )}
     >
       <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-baseline gap-2.5">
-          <h3 className="font-[family-name:var(--font-display)] text-2xl leading-snug font-medium text-[var(--text-primary)] sm:text-[1.75rem]">
+          <h3 className="font-[family-name:var(--font-display)] text-2xl leading-snug font-medium text-[#190F12] sm:text-[1.75rem]">
             {item.name}
           </h3>
           {item.isFeatured && item.isAvailable ? (
-            <StatusBadge variant="accent">House Signature</StatusBadge>
+            <span className="rounded-[var(--radius-sm)] border border-[#C3A272]/65 bg-[#F3E9D8] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[9.5px] font-medium tracking-[0.12em] text-[#7D5B2B] uppercase">
+              Chef Signature
+            </span>
           ) : null}
           {!item.isAvailable ? (
-            <StatusBadge variant="neutral">Unavailable Today</StatusBadge>
+            <span className="rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.1em] text-[var(--text-muted)] uppercase">
+              Unavailable Today
+            </span>
           ) : null}
           <span
             aria-hidden="true"
@@ -513,7 +573,7 @@ function MenuItemRow({ item }: { item: MenuItem }) {
           />
           <span
             className={cn(
-              'ml-auto shrink-0 font-[family-name:var(--font-mono)] text-base font-semibold text-[var(--text-primary)] tabular-nums',
+              'ml-auto shrink-0 font-[family-name:var(--font-mono)] text-base font-semibold text-[#190F12] tabular-nums',
               !item.isAvailable && 'line-through decoration-[var(--text-muted)]'
             )}
           >
@@ -525,7 +585,7 @@ function MenuItemRow({ item }: { item: MenuItem }) {
           {item.description}
         </p>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.08em] text-[var(--text-muted)] uppercase">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.1em] text-[var(--text-muted)] uppercase">
           {item.dietaryTags.map((tag) => (
             <span key={tag} className="inline-flex items-center gap-1.5">
               <DietaryMarkerDot tag={tag} />
@@ -545,13 +605,13 @@ function MenuItemRow({ item }: { item: MenuItem }) {
       </div>
 
       {item.image ? (
-        <figure className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] sm:w-28">
+        <figure className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[#190F12] sm:w-32">
           <Image
             src={item.image.src}
             alt={item.image.alt}
             fill
-            sizes="(max-width: 640px) 100vw, 112px"
-            className="object-cover object-center"
+            sizes="(max-width: 640px) 100vw, 128px"
+            className={cn('photo-editorial-grade object-cover', cropAdjustment)}
           />
         </figure>
       ) : null}

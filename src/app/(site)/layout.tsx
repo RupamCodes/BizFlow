@@ -1,5 +1,5 @@
 import { ThemeScope } from '@/components/ui/theme-scope';
-import { restaurantFontVariables } from '@/styles/fonts';
+import { restaurantFontStyle, restaurantFontVariables } from '@/styles/fonts';
 
 export default function SiteGroupLayout({
   children,
@@ -7,7 +7,11 @@ export default function SiteGroupLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ThemeScope theme="restaurant" className={restaurantFontVariables}>
+    <ThemeScope
+      theme="restaurant"
+      className={restaurantFontVariables}
+      style={restaurantFontStyle}
+    >
       {children}
     </ThemeScope>
   );

@@ -1,8 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { animate, useReducedMotion, useScroll, useSpring } from 'motion/react';
-import { motion } from 'motion/react';
+import { animate, motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { cn } from '@/lib/cn';
 
 /**
@@ -43,7 +42,6 @@ export function AnimatedNumber({
  * Thin top reading progress rule for editorial & flagship storytelling pages.
  */
 export function ScrollProgressRule({ className }: { className?: string }) {
-  const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 240,
@@ -51,16 +49,12 @@ export function ScrollProgressRule({ className }: { className?: string }) {
     restDelta: 0.001,
   });
 
-  if (reduced) {
-    return null;
-  }
-
   return (
     <motion.div
       aria-hidden="true"
       style={{ scaleX, transformOrigin: '0% 50%' }}
       className={cn(
-        'pointer-events-none fixed top-0 right-0 left-0 z-50 h-[2px] bg-[var(--accent-secondary)]',
+        'pointer-events-none fixed top-0 right-0 left-0 z-50 h-[2px] bg-[var(--accent-secondary)] motion-reduce:hidden',
         className
       )}
     />

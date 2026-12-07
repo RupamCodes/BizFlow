@@ -12,6 +12,7 @@ import {
   Plus,
   Users,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/cn';
 import {
   DemoSubmissionDisclosure,
@@ -21,7 +22,6 @@ import {
 } from '@/components/site/demo-form-feedback';
 import { RestaurantCta } from '@/components/site/restaurant-cta';
 import { Alert } from '@/components/ui/alert';
-import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
 import { Field } from '@/components/ui/field';
@@ -93,6 +93,7 @@ export function ReservationExperience({
   initialGuestCount = 2,
   initialParamNotice,
 }: ReservationExperienceProps) {
+  const reduced = useReducedMotion();
   const referenceNow = React.useMemo(() => new Date(initialNowIso), [initialNowIso]);
   const firstOpenDate = React.useMemo(
     () => findFirstOpenReservationDate(config, referenceNow),
@@ -258,20 +259,20 @@ export function ReservationExperience({
   const hasPastSameDaySlots = slotsForDate.some((slot) => !slot.isAvailable);
 
   return (
-    <main className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Split Editorial Hospitality Opening */}
-      <header className="grid border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:grid-cols-12">
+    <main className="luxury-paper-grain bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Oxblood Burgundy Private Dining Invitation Opening */}
+      <header className="grid border-b border-[#C3A272]/25 bg-gradient-to-br from-[#481923] via-[#2D0F17] to-[#190F12] text-[#F3E9D8] lg:grid-cols-12">
         <div className="flex flex-col justify-between gap-8 px-4 py-12 sm:px-10 sm:py-16 lg:col-span-6">
-          <p className="font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.14em] text-[var(--accent-primary)] uppercase">
-            {businessName} · {neighborhood} · Table Request
+          <p className="font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.18em] text-[#C3A272] uppercase">
+            {businessName} · {neighborhood} · Private Table Request
           </p>
           <div className="space-y-4">
-            <h1 className="font-[family-name:var(--font-display)] text-[clamp(3rem,6.5vw,5.5rem)] leading-[0.9] font-normal text-[var(--text-primary)]">
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(3rem,6.5vw,5.5rem)] leading-[0.9] font-normal">
               A table,
               <br />
-              <em className="italic text-[var(--accent-primary)]">a little time.</em>
+              <em className="italic text-[#C3A272]">a little time.</em>
             </h1>
-            <p className="max-w-md text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            <p className="max-w-md text-sm leading-relaxed text-[#D5C4B1] sm:text-base">
               Choose your date and seating, then tell us who’s joining. This workflow
               validates service rules in {config.timezoneLabel} without holding a live
               table.
@@ -279,21 +280,26 @@ export function ReservationExperience({
           </div>
           <a
             href="#guest-workflow"
-            className="inline-flex w-fit items-center gap-2 border-b border-[var(--text-primary)] pb-1.5 text-xs font-medium tracking-[0.08em] uppercase transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+            className="inline-flex w-fit items-center gap-2 border-b border-[#C3A272] pb-1.5 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.12em] text-[#F3E9D8] uppercase transition-colors hover:text-[#C3A272]"
           >
-            <span>Begin your table request</span>
+            <span>Begin your invitation</span>
             <span aria-hidden="true">↓</span>
           </a>
         </div>
 
-        <figure className="relative min-h-[300px] lg:col-span-6 lg:min-h-[460px]">
+        <figure className="relative min-h-[300px] border-t border-[#C3A272]/25 bg-[#190F12] lg:col-span-6 lg:min-h-[460px] lg:border-t-0 lg:border-l">
           <Image
             src={supportingImage.src}
             alt={supportingImage.alt}
             fill
             priority
+            loading="eager"
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover"
+            className="photo-editorial-grade object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#190F12]/45 via-transparent to-transparent"
           />
           <figcaption className="sr-only">{supportingImage.caption}</figcaption>
         </figure>
@@ -322,23 +328,26 @@ export function ReservationExperience({
             ) : null}
 
             {submissionResult ? (
-              <div
+              <motion.div
+                initial={reduced ? false : { opacity: 0.5, scale: 0.985, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
                 role="status"
                 aria-live="polite"
-                className="space-y-6 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 sm:p-8"
+                className="space-y-6 rounded-[var(--radius-sm)] border-2 border-[#C3A272]/70 bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-sm)] sm:p-10"
               >
-                <div className="space-y-3 border-b border-[var(--border-hairline)] pb-5">
-                  <StatusBadge variant="info" dot>
+                <div className="space-y-3 border-b border-[var(--border-strong)] pb-5">
+                  <span className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[#481923] bg-[#481923] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.12em] text-[#F3E9D8] uppercase">
                     Demonstration Only — Not Confirmed
-                  </StatusBadge>
+                  </span>
                   <h2
                     ref={confirmationHeadingRef}
                     tabIndex={-1}
-                    className="flex items-start gap-2.5 font-[family-name:var(--font-display)] text-3xl text-[var(--text-primary)] focus:outline-none sm:text-4xl"
+                    className="flex items-start gap-2.5 font-[family-name:var(--font-display)] text-3xl text-[#190F12] focus:outline-none sm:text-4xl"
                   >
                     <CheckCircle2
                       aria-hidden="true"
-                      className="mt-1 size-6 shrink-0 text-[var(--accent-secondary)]"
+                      className="mt-1 size-6 shrink-0 text-[#A34537]"
                     />
                     <span>{submissionResult.message}</span>
                   </h2>
@@ -405,7 +414,7 @@ export function ReservationExperience({
                     </Link>
                   </RestaurantCta>
                 </div>
-              </div>
+              </motion.div>
             ) : (
               <form noValidate onSubmit={handleSubmit} className="space-y-6">
                 <FormErrorSummary ref={errorSummaryRef} items={errorSummaryItems} />
@@ -525,98 +534,127 @@ export function ReservationExperience({
                       </span>
                     </div>
 
-                    {!dateAvailability.isAvailable ? (
-                      <div
-                        id="res-time-group"
-                        tabIndex={-1}
-                        role="status"
-                        className="space-y-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm text-[var(--text-secondary)]"
-                      >
-                        <p className="font-medium text-[var(--text-primary)]">
-                          No seating requests available for{' '}
-                          {dateAvailability.isValidFormat
-                            ? formatRestaurantDateDisplay(requestedDate, config.timezone)
-                            : 'the selected date'}
-                        </p>
-                        <p className="text-xs leading-relaxed">
-                          {dateAvailability.reason}
-                        </p>
-                        {requestedDate !== firstOpenDate ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleDateChange(firstOpenDate)}
-                          >
-                            Use Earliest Open Date (
-                            {formatRestaurantDateDisplay(firstOpenDate, config.timezone)})
-                          </Button>
-                        ) : null}
-                      </div>
-                    ) : (
-                      <div
-                        id="res-time-group"
-                        tabIndex={-1}
-                        role="radiogroup"
-                        aria-label={`Preferred seating times for ${formatRestaurantDateDisplay(requestedDate, config.timezone)}`}
-                        aria-invalid={Boolean(fieldErrors.timeSlot) || undefined}
-                        aria-describedby={
-                          fieldErrors.timeSlot ? 'res-time-error' : undefined
-                        }
-                        className="space-y-5 focus:outline-none"
-                      >
-                        {groupedSlots.map((group) => (
-                          <div key={group.id} className="space-y-2">
-                            <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
-                              {group.label}
-                            </p>
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-                              {group.slots.map((slot) => {
-                                const selected = effectiveTimeSlot === slot.value;
-                                return (
-                                  <button
-                                    key={slot.value}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={selected}
-                                    disabled={!slot.isAvailable}
-                                    title={slot.unavailableReason}
-                                    onClick={() => {
-                                      setTimeSlot(slot.value);
-                                      clearFieldError('timeSlot');
-                                    }}
-                                    className={cn(
-                                      'min-h-[44px] cursor-pointer rounded-[var(--radius-sm)] border px-3 font-[family-name:var(--font-mono)] text-xs font-medium whitespace-nowrap transition-colors tabular-nums',
-                                      selected
-                                        ? 'border-[var(--accent-primary)] bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
-                                        : slot.isAvailable
-                                          ? 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]'
-                                          : 'cursor-not-allowed border-[var(--border-hairline)] bg-[var(--bg-muted)] text-[var(--text-disabled)] line-through opacity-70'
-                                    )}
-                                  >
-                                    {slot.label}
-                                    {!slot.isAvailable ? (
-                                      <span className="sr-only">
-                                        {' '}
-                                        — unavailable ({slot.unavailableReason})
-                                      </span>
-                                    ) : null}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ))}
-
-                        {hasPastSameDaySlots ? (
-                          <p className="text-xs text-[var(--text-muted)]">
-                            Earlier slots today are disabled because same-day requests
-                            require at least {config.sameDayLeadMinutes} minutes notice in{' '}
-                            {config.timezoneLabel}.
+                    <AnimatePresence mode="wait">
+                      {!dateAvailability.isAvailable ? (
+                        <motion.div
+                          key={`closed-${requestedDate}`}
+                          initial={reduced ? false : { opacity: 0.4, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={reduced ? undefined : { opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          id="res-time-group"
+                          tabIndex={-1}
+                          role="status"
+                          className="space-y-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm text-[var(--text-secondary)]"
+                        >
+                          <p className="font-medium text-[var(--text-primary)]">
+                            No seating requests available for{' '}
+                            {dateAvailability.isValidFormat
+                              ? formatRestaurantDateDisplay(
+                                  requestedDate,
+                                  config.timezone
+                                )
+                              : 'the selected date'}
                           </p>
-                        ) : null}
-                      </div>
-                    )}
+                          <p className="text-xs leading-relaxed">
+                            {dateAvailability.reason}
+                          </p>
+                          {requestedDate !== firstOpenDate ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleDateChange(firstOpenDate)}
+                            >
+                              Use Earliest Open Date (
+                              {formatRestaurantDateDisplay(
+                                firstOpenDate,
+                                config.timezone
+                              )}
+                              )
+                            </Button>
+                          ) : null}
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key={`open-${requestedDate}`}
+                          initial={reduced ? false : { opacity: 0.6, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={reduced ? undefined : { opacity: 0 }}
+                          transition={{ duration: 0.22 }}
+                          id="res-time-group"
+                          tabIndex={-1}
+                          role="radiogroup"
+                          aria-label={`Preferred seating times for ${formatRestaurantDateDisplay(requestedDate, config.timezone)}`}
+                          aria-invalid={Boolean(fieldErrors.timeSlot) || undefined}
+                          aria-describedby={
+                            fieldErrors.timeSlot ? 'res-time-error' : undefined
+                          }
+                          className="space-y-5 focus:outline-none"
+                        >
+                          {groupedSlots.map((group) => (
+                            <div key={group.id} className="space-y-2">
+                              <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.14em] text-[var(--accent-gold-ink)] uppercase">
+                                {group.label}
+                              </p>
+                              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                                {group.slots.map((slot) => {
+                                  const selected = effectiveTimeSlot === slot.value;
+                                  return (
+                                    <button
+                                      key={slot.value}
+                                      type="button"
+                                      role="radio"
+                                      aria-checked={selected}
+                                      disabled={!slot.isAvailable}
+                                      title={slot.unavailableReason}
+                                      onClick={() => {
+                                        setTimeSlot(slot.value);
+                                        clearFieldError('timeSlot');
+                                      }}
+                                      className={cn(
+                                        'relative min-h-[44px] cursor-pointer overflow-hidden rounded-[var(--radius-sm)] border px-3 font-[family-name:var(--font-mono)] text-xs font-medium whitespace-nowrap transition-colors tabular-nums',
+                                        selected
+                                          ? 'border-[#481923] text-[#F3E9D8]'
+                                          : slot.isAvailable
+                                            ? 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]'
+                                            : 'cursor-not-allowed border-[var(--border-hairline)] bg-[var(--bg-muted)] text-[var(--text-disabled)] line-through opacity-70'
+                                      )}
+                                    >
+                                      {selected ? (
+                                        <motion.span
+                                          layoutId="res-slot-active"
+                                          transition={{
+                                            duration: reduced ? 0 : 0.22,
+                                            ease: [0.16, 1, 0.3, 1],
+                                          }}
+                                          className="absolute inset-0 bg-[#481923]"
+                                        />
+                                      ) : null}
+                                      <span className="relative z-10">{slot.label}</span>
+                                      {!slot.isAvailable ? (
+                                        <span className="sr-only">
+                                          {' '}
+                                          — unavailable ({slot.unavailableReason})
+                                        </span>
+                                      ) : null}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+
+                          {hasPastSameDaySlots ? (
+                            <p className="text-xs text-[var(--text-muted)]">
+                              Earlier slots today are disabled because same-day requests
+                              require at least {config.sameDayLeadMinutes} minutes notice
+                              in {config.timezoneLabel}.
+                            </p>
+                          ) : null}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
 
                     {fieldErrors.timeSlot ? (
                       <p
@@ -788,8 +826,8 @@ export function ReservationExperience({
                   </Field>
                 </fieldset>
 
-                {/* Sticky Action Ledger Footer */}
-                <div className="sticky bottom-3 z-10 flex flex-col justify-between gap-4 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-4 backdrop-blur-sm sm:flex-row sm:items-center">
+                {/* Anchored Action Ledger Footer */}
+                <div className="flex flex-col justify-between gap-4 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 sm:flex-row sm:items-center">
                   <p className="text-xs leading-relaxed text-[var(--text-muted)]">
                     Ephemeral validation only — never stored or transmitted.
                   </p>

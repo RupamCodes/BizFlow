@@ -1,4 +1,6 @@
+import type * as React from 'react';
 import {
+  Bodoni_Moda,
   Bricolage_Grotesque,
   Cormorant_Garamond,
   JetBrains_Mono,
@@ -34,6 +36,21 @@ export const cormorantGaramond = Cormorant_Garamond({
   display: 'swap',
 });
 
+export const bodoniModa = Bodoni_Moda({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-luxury-display',
+  display: 'swap',
+});
+
 export const dashboardFontVariables = `${bricolageGrotesque.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`;
-export const restaurantFontVariables = `${cormorantGaramond.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`;
-export const allFontVariables = `${bricolageGrotesque.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} ${cormorantGaramond.variable}`;
+export const restaurantFontVariables = `${bodoniModa.variable} ${cormorantGaramond.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`;
+export const allFontVariables = `${bricolageGrotesque.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} ${cormorantGaramond.variable} ${bodoniModa.variable}`;
+
+export const restaurantFontStyle = {
+  '--font-luxury-display': bodoniModa.style.fontFamily,
+  '--font-journal-display': cormorantGaramond.style.fontFamily,
+  '--font-ui': plusJakartaSans.style.fontFamily,
+  '--font-code': jetbrainsMono.style.fontFamily,
+} as React.CSSProperties;

@@ -4,6 +4,7 @@ import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, CalendarClock, CheckCircle2, MapPin, Send } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   DemoSubmissionDisclosure,
   DemoSummaryRow,
@@ -12,7 +13,6 @@ import {
 } from '@/components/site/demo-form-feedback';
 import { RestaurantCta } from '@/components/site/restaurant-cta';
 import { Alert } from '@/components/ui/alert';
-import { StatusBadge } from '@/components/ui/badge';
 import { Divider } from '@/components/ui/divider';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -80,6 +80,7 @@ export function ContactExperience({
   initialCategory = 'general',
   initialCategoryNotice = false,
 }: ContactExperienceProps) {
+  const reduced = useReducedMotion();
   const referenceNow = React.useMemo(() => new Date(initialNowIso), [initialNowIso]);
   const todayStr = React.useMemo(
     () => getZonedDateTimeParts(referenceNow, enquiryConfig.timezone).dateStr,
@@ -188,39 +189,40 @@ export function ContactExperience({
     }));
 
   return (
-    <main className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Warm Sandstone Split Editorial Masthead */}
-      <header className="grid border-b border-[var(--border-hairline)] bg-[#E3CEB1] text-[#171917] lg:grid-cols-12">
+    <main className="luxury-paper-grain bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Oxblood Burgundy Host Desk & Correspondence Opening */}
+      <header className="grid overflow-hidden border-b border-[#C3A272]/25 bg-gradient-to-br from-[#190F12] via-[#341018] to-[#481923] text-[#F3E9D8] lg:grid-cols-12">
         <div className="flex flex-col justify-between gap-8 px-4 py-12 sm:px-10 sm:py-16 lg:col-span-6">
-          <p className="font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.14em] text-[#963419] uppercase">
+          <p className="font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.18em] text-[#C3A272] uppercase">
             {businessName} · {neighborhood} · Host Desk
           </p>
           <div className="space-y-4">
-            <h1 className="font-[family-name:var(--font-display)] text-[clamp(3rem,6.5vw,5.5rem)] leading-[0.9] font-normal">
-              Good conversations <em className="italic text-[#963419]">start here.</em>
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.35rem,6.5vw,5.5rem)] leading-[0.94] font-normal sm:leading-[0.9]">
+              Good conversations <em className="italic text-[#C3A272]">start here.</em>
             </h1>
-            <p className="max-w-md text-sm leading-relaxed text-[#3D3A33] sm:text-base">
+            <p className="max-w-md text-sm leading-relaxed text-[#D5C4B1] sm:text-base">
               A private courtyard gathering, a dietary question, or a note for our coffee
               counter—write to the demonstration host desk below.
             </p>
           </div>
           <a
             href="#guest-workflow"
-            className="inline-flex w-fit items-center gap-2 border-b border-[#171917] pb-1.5 text-xs font-medium tracking-[0.08em] uppercase transition-colors hover:border-[#963419] hover:text-[#963419]"
+            className="inline-flex w-fit items-center gap-2 border-b border-[#C3A272] pb-1.5 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.12em] text-[#F3E9D8] uppercase transition-colors hover:text-[#C3A272]"
           >
             <span>Begin your enquiry</span>
             <span aria-hidden="true">↓</span>
           </a>
         </div>
 
-        <figure className="relative min-h-[300px] lg:col-span-6 lg:min-h-[460px]">
+        <figure className="relative min-h-[300px] border-t border-[#C3A272]/25 bg-[#190F12] lg:col-span-6 lg:min-h-[460px] lg:border-t-0 lg:border-l">
           <Image
             src={supportingImage.src}
             alt={supportingImage.alt}
             fill
             priority
+            loading="eager"
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover"
+            className="photo-editorial-grade object-cover object-center"
           />
           <figcaption className="sr-only">{supportingImage.caption}</figcaption>
         </figure>
@@ -328,23 +330,26 @@ export function ContactExperience({
             ) : null}
 
             {submissionResult ? (
-              <div
+              <motion.div
+                initial={reduced ? false : { opacity: 0.5, scale: 0.985, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
                 role="status"
                 aria-live="polite"
-                className="space-y-6 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 sm:p-8"
+                className="space-y-6 rounded-[var(--radius-sm)] border-2 border-[#C3A272]/70 bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-sm)] sm:p-10"
               >
-                <div className="space-y-3 border-b border-[var(--border-hairline)] pb-5">
-                  <StatusBadge variant="info" dot>
+                <div className="space-y-3 border-b border-[var(--border-strong)] pb-5">
+                  <span className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[#481923] bg-[#481923] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.12em] text-[#F3E9D8] uppercase">
                     Demonstration Only — Not Delivered
-                  </StatusBadge>
+                  </span>
                   <h2
                     ref={confirmationHeadingRef}
                     tabIndex={-1}
-                    className="flex items-start gap-2.5 font-[family-name:var(--font-display)] text-3xl text-[var(--text-primary)] focus:outline-none sm:text-4xl"
+                    className="flex items-start gap-2.5 font-[family-name:var(--font-display)] text-3xl text-[#190F12] focus:outline-none sm:text-4xl"
                   >
                     <CheckCircle2
                       aria-hidden="true"
-                      className="mt-1 size-6 shrink-0 text-[var(--accent-secondary)]"
+                      className="mt-1 size-6 shrink-0 text-[#A34537]"
                     />
                     <span>{submissionResult.message}</span>
                   </h2>
@@ -413,7 +418,7 @@ export function ContactExperience({
                     </Link>
                   </RestaurantCta>
                 </div>
-              </div>
+              </motion.div>
             ) : (
               <form noValidate onSubmit={handleSubmit} className="space-y-6">
                 <FormErrorSummary ref={errorSummaryRef} items={errorSummaryItems} />
@@ -465,77 +470,86 @@ export function ContactExperience({
                     </Select>
                   </Field>
 
-                  {categoryMeta.isEventRelated ? (
-                    <div className="space-y-4 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-                      <div className="space-y-0.5">
-                        <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.14em] text-[var(--accent-secondary)] uppercase">
-                          Event &amp; Group Details (Optional)
-                        </p>
-                        <p className="text-xs text-[var(--text-secondary)]">
-                          Share a tentative date or party size to help shape menu or
-                          courtyard seating recommendations.
-                        </p>
-                      </div>
+                  <AnimatePresence initial={false}>
+                    {categoryMeta.isEventRelated ? (
+                      <motion.div
+                        key="event-details-panel"
+                        initial={reduced ? false : { opacity: 0.4, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reduced ? undefined : { opacity: 0, y: -4 }}
+                        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                        className="space-y-4 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+                      >
+                        <div className="space-y-0.5">
+                          <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.14em] text-[var(--accent-secondary)] uppercase">
+                            Event &amp; Group Details (Optional)
+                          </p>
+                          <p className="text-xs text-[var(--text-secondary)]">
+                            Share a tentative date or party size to help shape menu or
+                            courtyard seating recommendations.
+                          </p>
+                        </div>
 
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <Field
-                          id="enq-event-date"
-                          label="Preferred Event Date"
-                          error={fieldErrors.eventDate}
-                          description={`Planning window in ${enquiryConfig.timezoneLabel}.`}
-                        >
-                          <Input
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field
                             id="enq-event-date"
-                            name="eventDate"
-                            type="date"
-                            min={todayStr}
-                            max={maxEventDate}
-                            value={eventDate}
-                            hasError={Boolean(fieldErrors.eventDate)}
-                            aria-describedby={
-                              fieldErrors.eventDate
-                                ? 'enq-event-date-error'
-                                : 'enq-event-date-description'
-                            }
-                            onChange={(e) => {
-                              setEventDate(e.target.value);
-                              clearFieldError('eventDate');
-                            }}
-                            className="min-h-[44px] min-w-0 tabular-nums"
-                          />
-                        </Field>
+                            label="Preferred Event Date"
+                            error={fieldErrors.eventDate}
+                            description={`Planning window in ${enquiryConfig.timezoneLabel}.`}
+                          >
+                            <Input
+                              id="enq-event-date"
+                              name="eventDate"
+                              type="date"
+                              min={todayStr}
+                              max={maxEventDate}
+                              value={eventDate}
+                              hasError={Boolean(fieldErrors.eventDate)}
+                              aria-describedby={
+                                fieldErrors.eventDate
+                                  ? 'enq-event-date-error'
+                                  : 'enq-event-date-description'
+                              }
+                              onChange={(e) => {
+                                setEventDate(e.target.value);
+                                clearFieldError('eventDate');
+                              }}
+                              className="min-h-[44px] min-w-0 tabular-nums"
+                            />
+                          </Field>
 
-                        <Field
-                          id="enq-event-guests"
-                          label="Approximate Guests"
-                          error={fieldErrors.approximateGuests}
-                          description={`Between ${enquiryConfig.minEventGuests} and ${enquiryConfig.maxEventGuests} guests.`}
-                        >
-                          <Input
+                          <Field
                             id="enq-event-guests"
-                            name="approximateGuests"
-                            type="number"
-                            inputMode="numeric"
-                            min={enquiryConfig.minEventGuests}
-                            max={enquiryConfig.maxEventGuests}
-                            placeholder="e.g., 16"
-                            value={approximateGuests}
-                            hasError={Boolean(fieldErrors.approximateGuests)}
-                            aria-describedby={
-                              fieldErrors.approximateGuests
-                                ? 'enq-event-guests-error'
-                                : 'enq-event-guests-description'
-                            }
-                            onChange={(e) => {
-                              setApproximateGuests(e.target.value);
-                              clearFieldError('approximateGuests');
-                            }}
-                            className="min-h-[44px] min-w-0 tabular-nums"
-                          />
-                        </Field>
-                      </div>
-                    </div>
-                  ) : null}
+                            label="Approximate Guests"
+                            error={fieldErrors.approximateGuests}
+                            description={`Between ${enquiryConfig.minEventGuests} and ${enquiryConfig.maxEventGuests} guests.`}
+                          >
+                            <Input
+                              id="enq-event-guests"
+                              name="approximateGuests"
+                              type="number"
+                              inputMode="numeric"
+                              min={enquiryConfig.minEventGuests}
+                              max={enquiryConfig.maxEventGuests}
+                              placeholder="e.g., 16"
+                              value={approximateGuests}
+                              hasError={Boolean(fieldErrors.approximateGuests)}
+                              aria-describedby={
+                                fieldErrors.approximateGuests
+                                  ? 'enq-event-guests-error'
+                                  : 'enq-event-guests-description'
+                              }
+                              onChange={(e) => {
+                                setApproximateGuests(e.target.value);
+                                clearFieldError('approximateGuests');
+                              }}
+                              className="min-h-[44px] min-w-0 tabular-nums"
+                            />
+                          </Field>
+                        </div>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
                 </fieldset>
 
                 {/* 2. Sender Contact Details */}
@@ -719,7 +733,7 @@ export function ContactExperience({
                   </Field>
                 </fieldset>
 
-                <div className="sticky bottom-3 z-10 flex flex-col justify-between gap-4 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-4 backdrop-blur-sm sm:flex-row sm:items-center">
+                <div className="flex flex-col justify-between gap-4 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 sm:flex-row sm:items-center">
                   <p className="text-xs leading-relaxed text-[var(--text-muted)]">
                     Ephemeral memory validation only — never stored or emailed.
                   </p>

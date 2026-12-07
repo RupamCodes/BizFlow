@@ -31,15 +31,13 @@ export function RestaurantShell({
       id="top"
       className="restaurant-shell min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)]"
     >
-      <ScrollProgressRule className="bg-[var(--accent-primary)]" />
+      <ScrollProgressRule className="z-50 bg-[#C3A272]" />
 
-      {/* Unobtrusive Demo Attribution Strip */}
+      {/* Restrained Luxury Demonstration Notice */}
       {identity.isDemo ? (
-        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-center text-xs text-[var(--text-secondary)]">
+        <div className="border-b border-[#C3A272]/18 bg-[#190F12] px-4 py-1.5 text-center font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[#D5C4B1] uppercase">
           <span>
-            <strong className="font-medium text-[var(--text-primary)]">
-              Demonstration Website:
-            </strong>{' '}
+            <strong className="font-semibold text-[#C3A272]">Demonstration Venue:</strong>{' '}
             {identity.demoNotice}
           </span>
         </div>

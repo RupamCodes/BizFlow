@@ -67,13 +67,13 @@ export const ALLOWED_MENU_IMAGES_BY_SLUG: Readonly<
       },
     },
     {
-      id: 'img-moka-brew',
-      label: 'Stovetop Moka Extraction',
+      id: 'img-saffron-kulhad',
+      label: 'Saffron Decoction in Kulhad',
       image: {
-        src: '/images/tenants/saffron-and-salt/coffee-moka.jpg',
-        alt: 'Matte black stovetop moka coffee brewer heating over a gentle blue flame',
-        width: 2048,
-        height: 1365,
+        src: '/images/tenants/saffron-and-salt/saffron-kulhad.jpg',
+        alt: 'Saffron threads steeping inside a hand-thrown terracotta clay cup',
+        width: 1350,
+        height: 1800,
       },
     },
     {

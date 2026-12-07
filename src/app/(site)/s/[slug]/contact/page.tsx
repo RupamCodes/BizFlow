@@ -50,11 +50,13 @@ export default async function TenantContactPage({
   const resolvedSearch = await searchParams;
   const parsedCategory = parseEnquiryCategoryParam(resolvedSearch.category);
   const gallery = getRestaurantGallery(slug);
-  const mokaEntry = gallery?.entries.find((entry) => entry.id === 'gal-moka-brew');
-  const supportingImage = mokaEntry
+  const saffronEntry = gallery?.entries.find(
+    (entry) => entry.id === 'gal-saffron-kulhad'
+  );
+  const supportingImage = saffronEntry
     ? {
-        ...mokaEntry.image,
-        caption: mokaEntry.caption,
+        ...saffronEntry.image,
+        caption: saffronEntry.caption,
       }
     : {
         ...content.diningExperience.spaces[1].image,

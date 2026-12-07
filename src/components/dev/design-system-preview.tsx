@@ -136,12 +136,12 @@ const DASHBOARD_SWATCHES = [
 ];
 
 const RESTAURANT_SWATCHES = [
-  { name: 'Warm Ivory', token: '--bg-canvas', hex: '#F7F3EB' },
-  { name: 'Linen Surface', token: '--bg-surface', hex: '#EEE8DC' },
-  { name: 'Charcoal Botanical', token: '--bg-dark-editorial', hex: '#161D19' },
-  { name: 'Graphite Ink', token: '--text-primary', hex: '#171917' },
-  { name: 'Terracotta Saffron', token: '--accent-primary', hex: '#B84222' },
-  { name: 'Botanical Forest', token: '--accent-secondary', hex: '#1B4332' },
+  { name: 'Black Cherry', token: '--bg-cherry', hex: '#190F12' },
+  { name: 'Oxblood Burgundy', token: '--bg-oxblood', hex: '#481923' },
+  { name: 'Champagne Ivory', token: '--bg-canvas', hex: '#F3E9D8' },
+  { name: 'Warm Parchment', token: '--bg-surface', hex: '#EADCC6' },
+  { name: 'Antique Gold', token: '--accent-gold', hex: '#C3A272' },
+  { name: 'Burnt Vermilion', token: '--accent-primary', hex: '#A34537' },
 ];
 
 const SPECIMEN_MENU = [
