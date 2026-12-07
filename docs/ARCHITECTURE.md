@@ -1,0 +1,117 @@
+# BizFlow — Technical Architecture
+
+## 1. Architectural Pattern: Modular Monolith
+
+BizFlow is structured as a **single Next.js (App Router) modular monolith** backed by **Supabase (PostgreSQL, Auth, Storage)**.
+
+- **Why a modular monolith?** It eliminates distributed-system overhead (network hops, separate deployments, service discovery) while enforcing strict internal boundaries between shared platform infrastructure (`src/core`) and business domain modules (`src/modules`).
+- **Multi-tenant readiness without overengineering:** Every domain table carries a `business_id` foreign key and PostgreSQL Row-Level Security (RLS) policies, allowing seamless expansion from one demo tenant to hundreds of businesses without re-architecting the data layer.
+
+## 2. Recommended Technology Stack
+
+| Layer      | Choice                           | Verified Version        | Purpose                                                                                                                                                                        |
+| :--------- | :------------------------------- | :---------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework  | Next.js (App Router)             | `16.5.0`                | SSR/RSC, route groups, server actions, image optimization                                                                                                                      |
+| UI Runtime | React & TypeScript               | `19.3.1` / `5.9.3`      | Strict-mode typed UI components and server/client boundaries (`typescript@5.9.3` chosen over `7.x` to satisfy `eslint-config-next` & `typescript-eslint` peer bounds `<6.0.0`) |
+| Styling    | Tailwind CSS                     | `4.3.5`                 | CSS-first design tokens and utility styling                                                                                                                                    |
+| Primitives | shadcn/ui + Lucide               | `4.24.1` CLI / `1.88.0` | Accessible Radix/Base primitives (custom-styled) & crisp icons                                                                                                                 |
+| Motion     | Motion (`motion`)                | `15.0.1`                | Declarative, reduced-motion-aware UI & editorial transitions                                                                                                                   |
+| Backend/DB | Supabase (`supabase-js` / `ssr`) | `2.120.0` / `0.12.7`    | Managed PostgreSQL, RLS, Auth, and Media Storage                                                                                                                               |
+| Validation | Zod                              | `4.6.7`                 | Shared request, form, and environment schema validation                                                                                                                        |
+| Testing    | Vitest & Playwright              | `5.1.2` / `1.65.2`      | Unit/integration tests and end-to-end browser verification                                                                                                                     |
+| Hosting    | Vercel + GitHub                  | —                       | Preview deployments, edge routing, CI/CD                                                                                                                                       |
+
+**Trade-off — `motion` vs `gsap`:** `motion` integrates natively with React 19 state and `AnimatePresence` with a smaller mental model for dashboard micro-interactions and subtle hospitality reveals; GSAP is reserved only if complex timeline scrubbing is ever required.
+
+## 3. Proposed Folder Structure
+
+```text
+bizflow/
+├── docs/                           # Product, architecture, design, roadmap docs
+├── supabase/
+│   ├── migrations/                 # Ordered SQL migrations & RLS policies
+│   └── seed.sql                    # Saffron & Salt demo tenant seed data
+├── src/
+│   ├── app/
+│   │   ├── (site)/                 # Interface 2: Customer-facing business website
+│   │   │   └── s/[slug]/           # Tenant-scoped public routes (menu, gallery, reserve, contact)
+│   │   ├── (dashboard)/            # Interface 3: Owner/staff workspace
+│   │   │   └── dashboard/          # Overview, menu, reservations, enquiries, content, settings
+│   │   ├── (auth)/                 # Sign-in, sign-out, auth callback routes
+│   │   ├── api/                    # Minimal HTTP endpoints (health, webhooks if needed)
+│   │   ├── layout.tsx              # Root layout & font/metadata setup
+│   │   └── page.tsx                # Root entry (redirects or links to flagship demo)
+│   ├── core/                       # Shared platform infrastructure
+│   │   ├── auth/                   # Session helpers, RBAC role checks
+│   │   ├── db/                     # Supabase server/browser/admin clients
+│   │   ├── tenant/                 # Tenant resolution (slug / future host header)
+│   │   ├── storage/                # Media upload & public URL helpers
+│   │   └── validation/             # Common Zod schemas (phone, INR, pagination)
+│   ├── modules/                    # Domain modules (business logic + queries + schemas)
+│   │   ├── business/               # Business profile, hours, branding config
+│   │   ├── website/                # Page sections & gallery items
+│   │   ├── menu/                   # Categories, dishes, dietary tags, availability
+│   │   ├── reservations/           # Booking requests & status state machine
+│   │   ├── enquiries/              # Customer enquiries & status workflow
+│   │   └── media/                  # Media asset metadata & storage references
+│   ├── components/
+│   │   ├── ui/                     # Selectively customized shadcn/ui primitives
+│   │   ├── site/                   # Hospitality website components
+│   │   └── dashboard/              # Dashboard shell, tables, drawers, forms
+│   └── lib/                        # Pure utilities (currency formatting, dates, cn)
+├── tests/
+│   ├── unit/                       # Vitest unit tests
+│   └── e2e/                        # Playwright E2E tests
+└── package.json
+```
+
+## 4. Routing & Multi-Tenant Strategy
+
+- **MVP Routing:** Path-based tenant resolution at `/s/[slug]` (e.g., `/s/saffron-and-salt`, `/s/saffron-and-salt/menu`, `/s/saffron-and-salt/reserve`). The root `/` can cleanly route or present entry to the flagship demo and dashboard login during Phase 02+.
+- **Future Custom Domains:** Request interception in Next.js can map incoming `Host` headers (`saffronandsalt.in` or `saffron.bizflow.app`) internally to `/s/[slug]` without changing page components.
+- **Dashboard Routing:** `/dashboard/*` resolves the active tenant from the authenticated user's `business_members` record (supporting a tenant switcher later if a user manages multiple outlets).
+
+**Trade-off:** Path-based `/s/[slug]` routing avoids wildcard DNS and TLS provisioning during MVP while keeping all URLs and data queries 100% tenant-isolated.
+
+## 5. Data Access & Authentication Strategy
+
+- **Server-First Data Fetching:** React Server Components fetch initial data directly via typed server-side Supabase clients (`@supabase/ssr`), avoiding unnecessary client-side waterfalls.
+- **Mutations:** Handled via Next.js Server Actions (or Route Handlers for public JSON endpoints if needed), each validating input with Zod and checking auth/tenant membership before touching the database.
+- **Authentication:** Supabase Auth with HTTP-only cookies managed by `@supabase/ssr`.
+- **Authorization (RBAC):** `business_members` maps `auth.users(id)` to `businesses(id)` with `role` (`owner`, `manager`, `staff`). Both PostgreSQL RLS policies and server-side guards verify membership before allowing reads/writes on private tables.
+
+## 6. Preliminary Database Entities
+
+All tables reside in PostgreSQL (`public` schema) with `created_at` and `updated_at` timestamps:
+
+| Entity             | Key Columns & Relationships                                                                                                                                                                                               | Access Model                                       |
+| :----------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------- |
+| `businesses`       | `id (uuid PK)`, `slug (unique)`, `name`, `tagline`, `vertical`, `currency ('INR')`, `timezone ('Asia/Kolkata')`, `phone`, `email`, `address_json`, `hours_json`, `branding_json`, `is_published`                          | Public read if `is_published = true`; Member write |
+| `business_members` | `id`, `business_id (FK)`, `user_id (FK auth.users)`, `role ('owner'\|'manager'\|'staff')`                                                                                                                                 | Member read; Owner manage                          |
+| `website_sections` | `id`, `business_id (FK)`, `page_key`, `section_key`, `content_json`, `sort_order`, `is_visible`                                                                                                                           | Public read if `is_visible = true`; Member write   |
+| `menu_categories`  | `id`, `business_id (FK)`, `name`, `description`, `sort_order`, `is_visible`                                                                                                                                               | Public read if visible; Member write               |
+| `menu_items`       | `id`, `business_id (FK)`, `category_id (FK)`, `name`, `description`, `price_paise (int)`, `dietary_tags (text[])`, `is_available`, `is_featured`, `image_url`, `sort_order`                                               | Public read if available/visible; Member write     |
+| `reservations`     | `id`, `business_id (FK)`, `reference_code`, `guest_name`, `guest_phone`, `guest_email`, `party_size`, `reservation_date`, `time_slot`, `notes`, `status ('pending'\|'confirmed'\|'declined'\|'cancelled')`, `staff_notes` | Public `INSERT` only; Member read/update           |
+| `enquiries`        | `id`, `business_id (FK)`, `sender_name`, `sender_phone`, `sender_email`, `subject`, `message`, `status ('new'\|'in_progress'\|'resolved')`, `staff_notes`                                                                 | Public `INSERT` only; Member read/update           |
+| `media_assets`     | `id`, `business_id (FK)`, `storage_path`, `public_url`, `alt_text`, `category ('hero'\|'dish'\|'gallery')`, `sort_order`                                                                                                  | Public read for published gallery; Member write    |
+
+_Note on Currency:_ Storing `price_paise` as an integer (`₹450` = `45000`) avoids floating-point rounding bugs.
+
+## 7. Security Considerations & Backend Requirements
+
+Future backend implementation (Phase 05) must enforce all of the following:
+
+1. **Dual-Layer Tenant Isolation:** Tenant isolation enforced at both the application layer (server-side tenant context and membership checks) and the database layer via PostgreSQL Row-Level Security (RLS) on every tenant-owned table.
+2. **Cross-Tenant Relationship Prevention:** Foreign keys and composite/check constraints must prevent cross-tenant references (e.g., a `menu_items` row cannot reference a `menu_categories` row belonging to a different `business_id`).
+3. **Validated, Rate-Limited Public Endpoints:** Public reservations and customer enquiries must be submitted through Zod-validated, rate-limited server endpoints (no direct unvalidated table writes).
+4. **No Unrestricted Anonymous Access:** Zero unrestricted anonymous `SELECT`, `UPDATE`, or `DELETE` access to private tables (`reservations`, `enquiries`, `business_members`).
+5. **Verified Server-Side Auth:** Server-side authentication and authorization must follow official Supabase SSR (`@supabase/ssr`) guidance, verifying user identity via `supabase.auth.getUser()` rather than trusting unverified session cookies.
+6. **Service-Role Key Isolation:** `SUPABASE_SERVICE_ROLE_KEY` must never be exposed to client-side code or `NEXT_PUBLIC_*` environment variables.
+7. **Demo Data Isolation:** Demonstration tenant data (_Saffron & Salt_) must remain isolated from real customer tenants via `business_id` scoping and environment/seed separation.
+8. **Strict CSP & Headers:** Configured in `next.config.ts` (`poweredByHeader: false`, plus strict CSP headers in Phase 05).
+
+## 8. Testing & Deployment Strategy
+
+- **Unit & Integration (`Vitest`):** Test Zod validation schemas, INR price formatting, reservation time-slot rules, and pure domain helpers.
+- **End-to-End (`Playwright`):** Verify public menu filtering, reservation/enquiry submission, dashboard authentication guard, and live menu/status updates.
+- **Deployment:** GitHub repository with protected `main` branch, Vercel preview deployments per PR, and Supabase migration workflow (`supabase/migrations/`) for reproducible schema changes.

@@ -1,0 +1,91 @@
+# BizFlow — Product Definition
+
+## 1. Product Objectives
+
+BizFlow enables independent hospitality businesses—starting with restaurants and cafés in India—to launch a high-craft customer-facing website and manage daily digital operations from a single, cohesive platform.
+
+**Immediate Commercial Objective:**
+Deliver a commercially convincing, end-to-end restaurant demo (_Saffron & Salt_, a contemporary Indian dining room and café) that demonstrates live website content updates, digital menu management, table reservation handling, and customer enquiry workflows to prospective paying clients.
+
+**Long-Term Platform Objective:**
+Grow into a multi-tenant SaaS platform supporting onboarding, custom domains, AI-assisted operations, and vertical expansion (salons, gyms, retail, hotels, manufacturing).
+
+## 2. Target Users
+
+| Persona                              | Role                           | Primary Goals                                                                                                                                        |
+| :----------------------------------- | :----------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Restaurant Owner / Founder**       | Primary buyer & decision-maker | Present an upscale brand online, update menus/prices instantly without a developer, and capture direct reservations & private-dining leads.          |
+| **Floor Manager / Host**             | Daily operator (staff)         | Review incoming reservation requests, confirm/decline bookings, manage enquiry follow-ups, and toggle sold-out dishes.                               |
+| **Diner / Guest**                    | End customer                   | Browse an inviting menu (with INR pricing & dietary filters), check hours/location, request a table reservation, or submit a catering/event enquiry. |
+| **BizFlow Super-Admin** _(Post-MVP)_ | Platform operator              | Provision new tenant workspaces, manage plans/subscriptions, and monitor platform health.                                                            |
+
+## 3. Core User Journeys
+
+### A. Diner — Discover & Book
+
+1. Lands on the restaurant website (`Saffron & Salt`), experiencing editorial storytelling, curated photography, hours, and location.
+2. Navigates to the **Menu**, filters by category (e.g., _Small Plates_, _Mains_, _Filter Coffee & Chai_) or dietary preference (_Veg_, _Vegan_, _Jain-friendly_, _Gluten-free_), and views transparent `₹` pricing.
+3. Submits a **Table Reservation Request** (date, time slot, party size, guest name, phone/email, dietary/seating notes) and receives an immediate reference confirmation.
+4. Submits a **Private Dining / General Enquiry** for group bookings or catering.
+
+### B. Restaurant Owner / Manager — Operate & Publish
+
+1. Signs into the **BizFlow Business Dashboard** via authenticated session.
+2. Reviews today's **Overview**: pending reservations, new enquiries, and active menu count.
+3. Opens **Menu Management**: adds a seasonal dish, updates a price, toggles `is_available` (86'd item), or reorders categories—changes reflect immediately on the public restaurant site.
+4. Opens **Reservations & Enquiries**: filters by status (`pending`, `confirmed`, `declined`, `cancelled`), updates booking status, and records internal staff notes.
+5. Opens **Website Content & Branding**: edits hero copy, about story, opening hours, contact details, or swaps curated gallery images.
+
+## 4. Initial MVP Scope (Prioritizing Interfaces 2 & 3)
+
+1. **Business Website (Interface 2):**
+   - Home / Brand Story page (hero, culinary philosophy, featured dishes, hours & location).
+   - Interactive Digital Menu page (categories, dietary tags, availability indicators, `₹` formatting).
+   - Gallery page (curated photography with captions/alt text).
+   - Reservations page (validated booking request form with confirmation state).
+   - Contact & Enquiries page (validated enquiry form + map/address/hours).
+2. **Business Dashboard (Interface 3):**
+   - Authentication (email/password or magic link sign-in, protected routes).
+   - Overview workspace (actionable queues for pending reservations and unread enquiries—no fabricated vanity charts).
+   - Menu Manager (CRUD for categories and menu items, price editing, availability toggle).
+   - Reservations Manager (list, filter by date/status, status transitions, staff notes).
+   - Enquiries Manager (list, status transitions: `new` → `in_progress` → `resolved`, staff notes).
+   - Website Content & Settings (business profile, opening hours, contact info, editable page sections, media library picker).
+
+## 5. Functional Requirements
+
+- **FR-1 Multi-Tenant Foundation:** Every business record, menu item, reservation, enquiry, and media asset is scoped to a `business_id`.
+- **FR-2 Live Content Sync:** Edits to menu items, prices, availability, hours, or page sections in the dashboard are reflected on the public business website without redeployment.
+- **FR-3 Input Validation:** All public forms (reservations, enquiries) and dashboard mutations are validated client- and server-side using Zod schemas.
+- **FR-4 Role-Based Access:** Only authenticated members of a business (`owner`, `manager`, `staff`) can access or mutate that business's dashboard data.
+- **FR-5 Indian Hospitality Localization:** Currency defaults to INR (`₹`), phone validation supports Indian mobile formats (`+91` / 10-digit), and dietary tags include _Veg_, _Non-Veg_, _Vegan_, _Jain_, and _Gluten-Free_.
+
+## 6. Non-Functional Requirements
+
+- **Performance:** Public restaurant pages target Lighthouse Performance ≥ 95, fast SSR/ISR delivery, optimized images (`next/image`), and minimal client JS.
+- **Security:** Strict tenant isolation via PostgreSQL Row-Level Security (RLS), HTTP-only session cookies, CSRF-safe server actions/route handlers, and zero client exposure of service-role keys.
+- **Accessibility:** WCAG 2.1 AA compliance—semantic HTML, keyboard navigation, visible focus states, sufficient color contrast, and screen-reader-friendly forms.
+- **Maintainability:** Strict TypeScript (`strict: true`), modular domain boundaries, and automated unit + E2E test coverage for critical flows.
+
+## 7. Explicitly Excluded from MVP
+
+To keep the initial release focused and commercially sharp, the following are **excluded** from the MVP:
+
+- BizFlow public marketing website (Interface 1) — placeholder/redirect only if needed.
+- Super-admin platform console (Interface 4).
+- Online payment gateway integration (Razorpay/Stripe) or paid table deposits.
+- Real-time POS / kitchen display system (KDS) integrations.
+- Automated WhatsApp/SMS/email notification pipelines (status updates are managed in-dashboard first; notifications are a post-MVP phase).
+- AI menu copywriting, demand forecasting, or automated chat assistants.
+- Self-serve billing, subscription tiers, and custom domain DNS automation.
+
+## 8. Demo Acceptance Criteria
+
+The MVP is ready for client presentation when:
+
+1. A prospective client can browse the _Saffron & Salt_ website on desktop and mobile with authentic editorial typography, zero layout shift, and zero generic template artifacts.
+2. A diner can filter the menu, submit a reservation request, and submit an enquiry with clear validation and confirmation feedback.
+3. An owner can sign into the BizFlow dashboard, see the newly submitted reservation and enquiry, change their statuses, and add/edit/disable a menu item.
+4. Refreshing the public _Saffron & Salt_ website immediately reflects the dashboard menu and content changes.
+5. Unauthorized users cannot access `/dashboard` or read/write another tenant's data.
+6. Automated unit tests (Zod schemas, core helpers) and Playwright E2E smoke tests pass against the demo seed data.
