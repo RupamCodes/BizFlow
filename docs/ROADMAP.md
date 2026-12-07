@@ -12,15 +12,21 @@ This roadmap breaks delivery into incremental, reviewable phases. Each phase req
 - **Status:** Complete (`1d41c01`).
 - **Deliverables:** Local Git initialization, `.gitignore`, Next.js App Router + React + strict TypeScript + Tailwind CSS v4 + ESLint + Prettier + Vitest setup, modular folder structure, scoped CSS design tokens for both interfaces, `.env.example`, minimal route placeholders (`/`, `/s/[slug]`, `/dashboard`, `/login`), and verified build/lint/typecheck/test/audit gates.
 
-## Phase 02B: Professional Design System & Component Foundations _(Current Phase)_
+## Phase 02B: Professional Design System & Component Foundations
 
-- **Status:** Complete (awaiting review).
+- **Status:** Complete (`f4ddd02`).
 - **Deliverables:** Engineering corrections (ESLint `9.39.5` peer compatibility, Vitest native ESM config `vitest.config.mts`, Node `>=22.0.0` LTS alignment, explicit demo tenant registry), semantic design token system (dashboard light + dark foundation, restaurant theme), route-scoped font loading, accessible Radix-backed UI primitives, dashboard & editorial layout foundations, `docs/DESIGN_SYSTEM.md`, and production-guarded `/dev/design-system` preview verified in headless Chromium across `390px`, `768px`, `1024px`, and `1440px`.
 
-## Phase 03: Customer-Facing Restaurant Website (Interface 2)
+## Phase 03A: Premium Restaurant Homepage _(Current Phase)_
 
-- Build `/s/[slug]` editorial navigation, footer, and responsive hospitality layout.
-- Implement Home / Brand Story, Interactive Digital Menu (category & dietary filtering, `₹` formatting), Gallery, Reservation Request form, and Contact & Enquiries form using structured demo data.
+- **Status:** Complete (awaiting review).
+- **Deliverables:** _Saffron & Salt_ brand mark and SVG favicon, structured demonstration content model (`src/modules/website/`), locally stored & documented CC0/CC-BY hospitality photography (`docs/MEDIA_ATTRIBUTION.md`), responsive editorial homepage (`/s/saffron-and-salt`) covering Hero, Our Story, Signature Dishes, Dining Experience, Gallery Preview, Visit & Demo Reservation dialog, and Footer, verified across `320px`–`1920px`.
+
+## Phase 03B: Interactive Digital Menu, Gallery & Guest Submissions
+
+- Implement dedicated `/s/[slug]/menu` with category and dietary filters.
+- Implement `/s/[slug]/gallery` curated photography collection.
+- Implement validated reservation request and customer enquiry UI flows.
 
 ## Phase 04: Business Management Dashboard (Interface 3)
 

@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cn } from '@/lib/cn';
 
 export interface MediaFrameProps {
-  aspect?: '4/3' | '3/2' | '4/5' | '16/9';
+  aspect?: '4/3' | '3/2' | '3/4' | '4/5' | '16/9';
   caption?: string;
   label?: string;
   children?: React.ReactNode;
@@ -12,6 +12,7 @@ export interface MediaFrameProps {
 const ASPECT_CLASSES: Record<NonNullable<MediaFrameProps['aspect']>, string> = {
   '4/3': 'aspect-[4/3]',
   '3/2': 'aspect-[3/2]',
+  '3/4': 'aspect-[3/4]',
   '4/5': 'aspect-[4/5]',
   '16/9': 'aspect-[16/9]',
 };

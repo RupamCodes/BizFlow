@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Menu as MenuIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { BrandMark } from '@/components/site/brand-mark';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -16,6 +17,7 @@ import {
 export interface RestaurantNavLink {
   key: string;
   label: string;
+  href?: string;
 }
 
 export interface RestaurantNavProps {
@@ -25,7 +27,9 @@ export interface RestaurantNavProps {
   activeKey?: string;
   onSelectLink?: (key: string) => void;
   ctaLabel?: string;
+  ctaHref?: string;
   onCtaClick?: () => void;
+  sticky?: boolean;
   className?: string;
 }
 
@@ -36,7 +40,9 @@ export function RestaurantNav({
   activeKey,
   onSelectLink,
   ctaLabel = 'Reserve a Table',
+  ctaHref,
   onCtaClick,
+  sticky = false,
   className,
 }: RestaurantNavProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -44,39 +50,59 @@ export function RestaurantNav({
   return (
     <header
       className={cn(
-        'w-full border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]',
+        'w-full border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-xs',
+        sticky && 'sticky top-0 z-30',
         className
       )}
     >
       <div className="mx-auto flex h-16 max-w-[var(--container-editorial)] items-center justify-between gap-4 px-5 sm:px-8">
-        <div className="flex items-baseline gap-3">
-          <span className="font-[family-name:var(--font-display)] text-2xl tracking-tight text-[var(--text-primary)]">
-            {brandName}
-          </span>
-          <span className="hidden text-xs tracking-[var(--tracking-wider)] text-[var(--text-muted)] uppercase sm:inline">
-            {locationLabel}
-          </span>
-        </div>
+        {links[0]?.href ? (
+          <a
+            href={links[0].href}
+            className="rounded-[var(--radius-sm)] focus-visible:outline-offset-4"
+            aria-label={`${brandName} — Return to top`}
+          >
+            <BrandMark name={brandName} subtitle={locationLabel} />
+          </a>
+        ) : (
+          <BrandMark name={brandName} subtitle={locationLabel} />
+        )}
 
         {/* Desktop Links */}
         <nav
           aria-label="Restaurant primary navigation"
-          className="hidden items-center gap-7 md:flex"
+          className="hidden items-center gap-5 md:flex lg:gap-7"
         >
           {links.map((link) => {
             const isActive = link.key === activeKey;
+            const classes = cn(
+              'cursor-pointer border-b pb-0.5 text-sm whitespace-nowrap transition-colors duration-[var(--duration-fast)]',
+              isActive
+                ? 'border-[var(--accent-primary)] font-medium text-[var(--text-primary)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+            );
+
+            if (link.href) {
+              return (
+                <a
+                  key={link.key}
+                  href={link.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => onSelectLink?.(link.key)}
+                  className={classes}
+                >
+                  {link.label}
+                </a>
+              );
+            }
+
             return (
               <button
                 key={link.key}
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onSelectLink?.(link.key)}
-                className={cn(
-                  'cursor-pointer border-b pb-0.5 text-sm transition-colors duration-[var(--duration-fast)]',
-                  isActive
-                    ? 'border-[var(--accent-primary)] font-medium text-[var(--text-primary)]'
-                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                )}
+                className={classes}
               >
                 {link.label}
               </button>
@@ -85,14 +111,20 @@ export function RestaurantNav({
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="primary"
-            size="md"
-            onClick={onCtaClick}
-            className="hidden sm:inline-flex"
-          >
-            {ctaLabel}
-          </Button>
+          {ctaHref ? (
+            <Button asChild variant="primary" size="md" className="hidden sm:inline-flex">
+              <a href={ctaHref}>{ctaLabel}</a>
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={onCtaClick}
+              className="hidden sm:inline-flex"
+            >
+              {ctaLabel}
+            </Button>
+          )}
 
           {/* Mobile Drawer Trigger */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -100,8 +132,8 @@ export function RestaurantNav({
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Open restaurant menu navigation"
-                className="md:hidden"
+                aria-label="Open restaurant navigation"
+                className="min-h-[var(--control-touch)] min-w-[var(--control-touch)] md:hidden"
               >
                 <MenuIcon />
               </Button>
@@ -119,6 +151,30 @@ export function RestaurantNav({
               >
                 {links.map((link) => {
                   const isActive = link.key === activeKey;
+                  const mobileClasses = cn(
+                    'flex min-h-[var(--control-touch)] cursor-pointer items-center justify-between border-b border-[var(--border-hairline)] px-1 text-left text-base transition-colors',
+                    isActive
+                      ? 'font-medium text-[var(--accent-primary)]'
+                      : 'text-[var(--text-primary)] hover:text-[var(--accent-primary)]'
+                  );
+
+                  if (link.href) {
+                    return (
+                      <a
+                        key={link.key}
+                        href={link.href}
+                        aria-current={isActive ? 'page' : undefined}
+                        onClick={() => {
+                          onSelectLink?.(link.key);
+                          setMobileOpen(false);
+                        }}
+                        className={mobileClasses}
+                      >
+                        <span>{link.label}</span>
+                      </a>
+                    );
+                  }
+
                   return (
                     <button
                       key={link.key}
@@ -128,12 +184,7 @@ export function RestaurantNav({
                         onSelectLink?.(link.key);
                         setMobileOpen(false);
                       }}
-                      className={cn(
-                        'flex min-h-[var(--control-touch)] cursor-pointer items-center justify-between border-b border-[var(--border-hairline)] px-1 text-left text-base transition-colors',
-                        isActive
-                          ? 'font-medium text-[var(--accent-primary)]'
-                          : 'text-[var(--text-primary)] hover:text-[var(--accent-primary)]'
-                      )}
+                      className={mobileClasses}
                     >
                       <span>{link.label}</span>
                     </button>
@@ -141,17 +192,30 @@ export function RestaurantNav({
                 })}
               </nav>
               <div className="mt-6">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  className="w-full"
-                  onClick={() => {
-                    onCtaClick?.();
-                    setMobileOpen(false);
-                  }}
-                >
-                  {ctaLabel}
-                </Button>
+                {ctaHref ? (
+                  <Button
+                    asChild
+                    variant="primary"
+                    size="lg"
+                    className="min-h-[var(--control-touch)] w-full"
+                  >
+                    <a href={ctaHref} onClick={() => setMobileOpen(false)}>
+                      {ctaLabel}
+                    </a>
+                  </Button>
+                ) : (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    className="min-h-[var(--control-touch)] w-full"
+                    onClick={() => {
+                      onCtaClick?.();
+                      setMobileOpen(false);
+                    }}
+                  >
+                    {ctaLabel}
+                  </Button>
+                )}
               </div>
             </SheetContent>
           </Sheet>
