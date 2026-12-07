@@ -7,16 +7,15 @@ This roadmap breaks delivery into incremental, reviewable phases. Each phase req
 - **Status:** Complete.
 - **Deliverables:** Workspace inspection, stack evaluation, product definition, technical architecture, visual direction, and planning documentation (`README.md`, `docs/*`).
 
-## Phase 02A: Engineering Foundation _(Current Phase)_
+## Phase 02A: Engineering Foundation
 
-- **Status:** Complete (awaiting review).
+- **Status:** Complete (`1d41c01`).
 - **Deliverables:** Local Git initialization, `.gitignore`, Next.js App Router + React + strict TypeScript + Tailwind CSS v4 + ESLint + Prettier + Vitest setup, modular folder structure, scoped CSS design tokens for both interfaces, `.env.example`, minimal route placeholders (`/`, `/s/[slug]`, `/dashboard`, `/login`), and verified build/lint/typecheck/test/audit gates.
 
-## Phase 02B: Professional Design System & Component Foundations
+## Phase 02B: Professional Design System & Component Foundations _(Current Phase)_
 
-- Selectively install and customize `shadcn/ui` primitives and `lucide-react` iconography.
-- Build reusable, WCAG 2.2 AA accessible UI primitives for both themes (`[data-theme="restaurant"]` and `[data-theme="dashboard"]`).
-- Establish layout shells, typography scales, form controls, table/drawer primitives, and motion presets (`motion`) without business logic yet.
+- **Status:** Complete (awaiting review).
+- **Deliverables:** Engineering corrections (ESLint `9.39.5` peer compatibility, Vitest native ESM config `vitest.config.mts`, Node `>=22.0.0` LTS alignment, explicit demo tenant registry), semantic design token system (dashboard light + dark foundation, restaurant theme), route-scoped font loading, accessible Radix-backed UI primitives, dashboard & editorial layout foundations, `docs/DESIGN_SYSTEM.md`, and production-guarded `/dev/design-system` preview verified in headless Chromium across `390px`, `768px`, `1024px`, and `1440px`.
 
 ## Phase 03: Customer-Facing Restaurant Website (Interface 2)
 
