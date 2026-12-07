@@ -190,12 +190,12 @@ export function MenuExperience({
   };
 
   return (
-    <main>
+    <main className="restaurant-menu-experience">
       {/* Editorial Menu Header */}
       <EditorialSection
         spacing="sm"
         surface="stone"
-        className="border-b border-[var(--border-hairline)] pt-10 pb-10 sm:pt-14 sm:pb-12"
+        className="restaurant-menu-masthead border-b border-[var(--border-hairline)] pt-10 pb-10 sm:pt-14 sm:pb-12"
       >
         <EditorialContainer>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">

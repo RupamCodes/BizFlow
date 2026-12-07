@@ -265,12 +265,12 @@ export function ReservationExperience({
   const hasPastSameDaySlots = slotsForDate.some((slot) => !slot.isAvailable);
 
   return (
-    <main>
+    <main className="restaurant-reservation-experience">
       {/* Editorial Header */}
       <EditorialSection
         spacing="sm"
         surface="stone"
-        className="border-b border-[var(--border-hairline)] pt-10 pb-10 sm:pt-14 sm:pb-12"
+        className="restaurant-form-masthead border-b border-[var(--border-hairline)] pt-10 pb-10 sm:pt-14 sm:pb-12"
       >
         <EditorialContainer>
           <div className="max-w-2xl space-y-3">

@@ -51,11 +51,11 @@ export default async function TenantCreditsPage({ params }: TenantCreditsPagePro
 
   return (
     <RestaurantShell content={content} activeNavKey="credits">
-      <main>
+      <main className="restaurant-credits">
         <EditorialSection
           spacing="sm"
           surface="stone"
-          className="border-b border-[var(--border-hairline)] pt-10 pb-10 sm:pt-14 sm:pb-12"
+          className="restaurant-credits-masthead border-b border-[var(--border-hairline)] pt-10 pb-10 sm:pt-14 sm:pb-12"
         >
           <EditorialContainer>
             <div className="max-w-2xl space-y-3">

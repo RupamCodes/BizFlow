@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Expand } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { motion } from 'motion/react';
 import {
   EditorialContainer,
   EditorialSection,
@@ -170,8 +171,13 @@ export function GalleryExperience({
         <EditorialContainer className="space-y-12">
           <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-12 md:items-start">
             {filteredEntries.map((entry, index) => (
-              <figure
+              <motion.figure
                 key={entry.id}
+                layout
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                 className={cn(
                   'group flex flex-col gap-3',
                   entry.spanHint === 'wide' ? 'md:col-span-6' : 'md:col-span-4'
@@ -221,7 +227,7 @@ export function GalleryExperience({
                     {entry.caption}
                   </p>
                 </figcaption>
-              </figure>
+              </motion.figure>
             ))}
           </div>
 

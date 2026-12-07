@@ -3,12 +3,14 @@
 import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export function CinematicHero({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
+      gsap.registerPlugin(ScrollTrigger);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduce) return;
       gsap.fromTo(
@@ -24,6 +26,19 @@ export function CinematicHero({ children }: { children: React.ReactNode }) {
           delay: 0.08,
         }
       );
+      gsap.utils.toArray<HTMLElement>('[data-story-reveal]').forEach((section) => {
+        gsap.fromTo(
+          section,
+          { opacity: 0, y: 34 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.85,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: section, start: 'top 82%', once: true },
+          }
+        );
+      });
       gsap.fromTo(
         '[data-hero-image]',
         { scale: 1.08, opacity: 0 },
@@ -33,5 +48,9 @@ export function CinematicHero({ children }: { children: React.ReactNode }) {
     { scope: root }
   );
 
-  return <div ref={root}>{children}</div>;
+  return (
+    <div ref={root} className="cinematic-story">
+      {children}
+    </div>
+  );
 }
