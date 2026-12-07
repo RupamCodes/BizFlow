@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { formatInrFromPaise } from '@/lib/currency';
 import {
@@ -9,53 +10,38 @@ import { EditorialGrid, SectionHeading } from '@/components/site/editorial-grid'
 import { MediaFrame } from '@/components/site/media-frame';
 import { ReservationPreviewTrigger } from '@/components/site/reservation-preview-trigger';
 import { RestaurantCta } from '@/components/site/restaurant-cta';
-import { RestaurantFooter } from '@/components/site/restaurant-footer';
-import { RestaurantNav } from '@/components/site/restaurant-nav';
+import { RestaurantShell } from '@/components/site/restaurant-shell';
 import { Divider } from '@/components/ui/divider';
 import { Surface } from '@/components/ui/surface';
+import type { GalleryEntry } from '@/modules/gallery/types';
+import type { FeaturedMenuSections } from '@/modules/menu/queries';
+import { DIETARY_TAG_META } from '@/modules/menu/types';
 import type { RestaurantSiteContent } from '@/modules/website/types';
 
 export interface RestaurantHomepageProps {
   content: RestaurantSiteContent;
+  featuredMenu: FeaturedMenuSections;
+  galleryPreview: readonly GalleryEntry[];
 }
 
-export function RestaurantHomepage({ content }: RestaurantHomepageProps) {
+export function RestaurantHomepage({
+  content,
+  featuredMenu,
+  galleryPreview,
+}: RestaurantHomepageProps) {
   const {
     identity,
-    navigation,
     hero,
     story,
-    signatureDishes,
+    signatureDishesSection,
     diningExperience,
-    galleryPreview,
+    galleryPreviewSection,
     visitAndReserve,
     visibility,
   } = content;
 
   return (
-    <div id="top" className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Unobtrusive Demo Attribution Strip */}
-      {identity.isDemo ? (
-        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-2 text-center text-xs text-[var(--text-secondary)]">
-          <span>
-            <strong className="font-medium text-[var(--text-primary)]">
-              Demonstration Website:
-            </strong>{' '}
-            {identity.demoNotice}
-          </span>
-        </div>
-      ) : null}
-
-      <RestaurantNav
-        sticky
-        brandName={identity.name}
-        locationLabel={identity.neighborhood}
-        links={navigation}
-        activeKey="home"
-        ctaLabel={hero.primaryCtaLabel}
-        ctaHref={hero.primaryCtaHref}
-      />
-
+    <RestaurantShell content={content} activeNavKey="home">
       <main>
         {/* 1. Editorial Hero */}
         {visibility.hero ? (
@@ -82,10 +68,10 @@ export function RestaurantHomepage({ content }: RestaurantHomepageProps) {
                       <a href={hero.primaryCtaHref}>{hero.primaryCtaLabel}</a>
                     </RestaurantCta>
                     <RestaurantCta asChild tone="secondary">
-                      <a href={hero.secondaryCtaHref}>
+                      <Link href={hero.secondaryCtaHref}>
                         <span>{hero.secondaryCtaLabel}</span>
                         <ArrowRight aria-hidden="true" />
-                      </a>
+                      </Link>
                     </RestaurantCta>
                   </div>
                   <p className="border-t border-[var(--border-hairline)] pt-4 text-xs tracking-wide text-[var(--text-muted)] tabular-nums">
@@ -121,7 +107,6 @@ export function RestaurantHomepage({ content }: RestaurantHomepageProps) {
                       src={story.image.src}
                       alt={story.image.alt}
                       fill
-                      loading="eager"
                       sizes="(max-width: 1024px) 100vw, 40vw"
                       className="object-cover object-center"
                     />
@@ -158,54 +143,68 @@ export function RestaurantHomepage({ content }: RestaurantHomepageProps) {
           </EditorialSection>
         ) : null}
 
-        {/* 3. Signature Dishes & Specialty Beverages */}
+        {/* 3. Signature Dishes & Specialty Beverages (pulled from canonical menu dataset) */}
         {visibility.signatureDishes ? (
           <EditorialSection id="menu" spacing="md" surface="canvas">
             <EditorialContainer>
               <div className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-6 md:flex-row md:items-end md:justify-between">
                 <SectionHeading
-                  eyebrow={signatureDishes.eyebrow}
-                  title={signatureDishes.title}
-                  description={signatureDishes.description}
+                  eyebrow={signatureDishesSection.eyebrow}
+                  title={signatureDishesSection.title}
+                  description={signatureDishesSection.description}
                   withRule={false}
                 />
-                <p className="max-w-xs text-xs leading-relaxed text-[var(--text-muted)]">
-                  {signatureDishes.fullMenuNote}
-                </p>
+                <RestaurantCta
+                  asChild
+                  tone="secondary"
+                  className="shrink-0 self-start md:self-end"
+                >
+                  <Link href={signatureDishesSection.ctaHref}>
+                    <span>{signatureDishesSection.ctaLabel}</span>
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </RestaurantCta>
               </div>
 
               {/* Photographed Highlight Dishes — Controlled Editorial Trio */}
               <div className="mt-10 grid gap-8 md:grid-cols-3">
-                {signatureDishes.photographed.map((dish) => (
-                  <article key={dish.id} className="group flex flex-col">
-                    {dish.image ? (
-                      <MediaFrame aspect="4/3" className="mb-4">
-                        <Image
-                          src={dish.image.src}
-                          alt={dish.image.alt}
-                          fill
-                          loading="eager"
-                          sizes="(max-width: 768px) 100vw, 33vw"
-                          className="object-cover object-center transition-transform duration-[var(--duration-editorial)] ease-[var(--ease-editorial)] group-hover:scale-[1.02]"
-                        />
-                      </MediaFrame>
-                    ) : null}
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h3 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--text-primary)]">
-                        {dish.name}
-                      </h3>
-                      <span className="shrink-0 text-base font-medium text-[var(--text-primary)] tabular-nums">
-                        {formatInrFromPaise(dish.pricePaise)}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {dish.description}
-                    </p>
-                    <p className="mt-3 text-[11px] font-medium tracking-[var(--tracking-wide)] text-[var(--text-muted)] uppercase">
-                      {dish.category} · {dish.dietaryTags.join(' · ')}
-                    </p>
-                  </article>
-                ))}
+                {featuredMenu.photographed.map((dish) => {
+                  const categoryLabel =
+                    featuredMenu.categoryNamesById[dish.categoryId] ?? '';
+                  const dietaryLabels = dish.dietaryTags.map(
+                    (tag) => DIETARY_TAG_META[tag].label
+                  );
+
+                  return (
+                    <article key={dish.id} className="group flex flex-col">
+                      {dish.image ? (
+                        <MediaFrame aspect="4/3" className="mb-4">
+                          <Image
+                            src={dish.image.src}
+                            alt={dish.image.alt}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 33vw"
+                            className="object-cover object-center transition-transform duration-[var(--duration-editorial)] ease-[var(--ease-editorial)] group-hover:scale-[1.02]"
+                          />
+                        </MediaFrame>
+                      ) : null}
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h3 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--text-primary)]">
+                          {dish.name}
+                        </h3>
+                        <span className="shrink-0 text-base font-medium text-[var(--text-primary)] tabular-nums">
+                          {formatInrFromPaise(dish.pricePaise)}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                        {dish.description}
+                      </p>
+                      <p className="mt-3 text-[11px] font-medium tracking-[var(--tracking-wide)] text-[var(--text-muted)] uppercase">
+                        {categoryLabel} · {dietaryLabels.join(' · ')}
+                      </p>
+                    </article>
+                  );
+                })}
               </div>
 
               {/* Print-Inspired Two-Column Editorial List */}
@@ -214,27 +213,35 @@ export function RestaurantHomepage({ content }: RestaurantHomepageProps) {
                   Additional Seasonal Plates &amp; Drinks
                 </p>
                 <div className="grid gap-x-12 gap-y-6 md:grid-cols-2">
-                  {signatureDishes.printList.map((dish) => (
-                    <div
-                      key={dish.id}
-                      className="flex items-start justify-between gap-6 border-b border-[var(--border-hairline)] pb-5"
-                    >
-                      <div className="space-y-1">
-                        <h3 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--text-primary)]">
-                          {dish.name}
-                        </h3>
-                        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                          {dish.description}
-                        </p>
-                        <p className="pt-1 text-[11px] font-medium tracking-[var(--tracking-wide)] text-[var(--text-muted)] uppercase">
-                          {dish.category} · {dish.dietaryTags.join(' · ')}
-                        </p>
+                  {featuredMenu.printList.map((dish) => {
+                    const categoryLabel =
+                      featuredMenu.categoryNamesById[dish.categoryId] ?? '';
+                    const dietaryLabels = dish.dietaryTags.map(
+                      (tag) => DIETARY_TAG_META[tag].label
+                    );
+
+                    return (
+                      <div
+                        key={dish.id}
+                        className="flex items-start justify-between gap-6 border-b border-[var(--border-hairline)] pb-5"
+                      >
+                        <div className="space-y-1">
+                          <h3 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--text-primary)]">
+                            {dish.name}
+                          </h3>
+                          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                            {dish.description}
+                          </p>
+                          <p className="pt-1 text-[11px] font-medium tracking-[var(--tracking-wide)] text-[var(--text-muted)] uppercase">
+                            {categoryLabel} · {dietaryLabels.join(' · ')}
+                          </p>
+                        </div>
+                        <span className="shrink-0 pt-1 text-base font-medium text-[var(--text-primary)] tabular-nums">
+                          {formatInrFromPaise(dish.pricePaise)}
+                        </span>
                       </div>
-                      <span className="shrink-0 pt-1 text-base font-medium text-[var(--text-primary)] tabular-nums">
-                        {formatInrFromPaise(dish.pricePaise)}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </EditorialContainer>
@@ -252,14 +259,12 @@ export function RestaurantHomepage({ content }: RestaurantHomepageProps) {
               />
 
               <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-start">
-                {/* Primary Wide Dining Room Block */}
                 <article className="space-y-4 lg:col-span-7">
                   <MediaFrame aspect="16/9">
                     <Image
                       src={diningExperience.spaces[0].image.src}
                       alt={diningExperience.spaces[0].image.alt}
                       fill
-                      loading="eager"
                       sizes="(max-width: 1024px) 100vw, 58vw"
                       className="object-cover object-center"
                     />
@@ -277,14 +282,12 @@ export function RestaurantHomepage({ content }: RestaurantHomepageProps) {
                   </div>
                 </article>
 
-                {/* Staggered Coffee Counter Block */}
                 <article className="space-y-4 lg:col-span-5 lg:pt-12">
                   <MediaFrame aspect="4/3">
                     <Image
                       src={diningExperience.spaces[1].image.src}
                       alt={diningExperience.spaces[1].image.alt}
                       fill
-                      loading="eager"
                       sizes="(max-width: 1024px) 100vw, 40vw"
                       className="object-cover object-center"
                     />
@@ -306,31 +309,37 @@ export function RestaurantHomepage({ content }: RestaurantHomepageProps) {
           </EditorialSection>
         ) : null}
 
-        {/* 5. Gallery Preview */}
+        {/* 5. Gallery Preview (pulled from canonical gallery dataset) */}
         {visibility.galleryPreview ? (
           <EditorialSection id="gallery" spacing="md" surface="canvas">
             <EditorialContainer>
               <div className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-6 md:flex-row md:items-end md:justify-between">
                 <SectionHeading
-                  eyebrow={galleryPreview.eyebrow}
-                  title={galleryPreview.title}
-                  description={galleryPreview.description}
+                  eyebrow={galleryPreviewSection.eyebrow}
+                  title={galleryPreviewSection.title}
+                  description={galleryPreviewSection.description}
                   withRule={false}
                 />
-                <p className="max-w-xs text-xs leading-relaxed text-[var(--text-muted)]">
-                  {galleryPreview.phaseNote}
-                </p>
+                <RestaurantCta
+                  asChild
+                  tone="secondary"
+                  className="shrink-0 self-start md:self-end"
+                >
+                  <Link href={galleryPreviewSection.ctaHref}>
+                    <span>{galleryPreviewSection.ctaLabel}</span>
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </RestaurantCta>
               </div>
 
               <div className="mt-10 grid gap-6 md:grid-cols-12 md:items-start">
                 <div className="md:col-span-6">
-                  <MediaFrame aspect="3/2" caption={galleryPreview.images[0]?.caption}>
-                    {galleryPreview.images[0] ? (
+                  <MediaFrame aspect="3/2" caption={galleryPreview[0]?.caption}>
+                    {galleryPreview[0] ? (
                       <Image
-                        src={galleryPreview.images[0].src}
-                        alt={galleryPreview.images[0].alt}
+                        src={galleryPreview[0].image.src}
+                        alt={galleryPreview[0].image.alt}
                         fill
-                        loading="eager"
                         sizes="(max-width: 768px) 100vw, 50vw"
                         className="object-cover object-center"
                       />
@@ -338,13 +347,12 @@ export function RestaurantHomepage({ content }: RestaurantHomepageProps) {
                   </MediaFrame>
                 </div>
                 <div className="md:col-span-3">
-                  <MediaFrame aspect="3/4" caption={galleryPreview.images[1]?.caption}>
-                    {galleryPreview.images[1] ? (
+                  <MediaFrame aspect="3/4" caption={galleryPreview[1]?.caption}>
+                    {galleryPreview[1] ? (
                       <Image
-                        src={galleryPreview.images[1].src}
-                        alt={galleryPreview.images[1].alt}
+                        src={galleryPreview[1].image.src}
+                        alt={galleryPreview[1].image.alt}
                         fill
-                        loading="eager"
                         sizes="(max-width: 768px) 100vw, 25vw"
                         className="object-cover object-center"
                       />
@@ -352,13 +360,12 @@ export function RestaurantHomepage({ content }: RestaurantHomepageProps) {
                   </MediaFrame>
                 </div>
                 <div className="md:col-span-3">
-                  <MediaFrame aspect="3/4" caption={galleryPreview.images[2]?.caption}>
-                    {galleryPreview.images[2] ? (
+                  <MediaFrame aspect="3/4" caption={galleryPreview[2]?.caption}>
+                    {galleryPreview[2] ? (
                       <Image
-                        src={galleryPreview.images[2].src}
-                        alt={galleryPreview.images[2].alt}
+                        src={galleryPreview[2].image.src}
+                        alt={galleryPreview[2].image.alt}
                         fill
-                        loading="eager"
                         sizes="(max-width: 768px) 100vw, 25vw"
                         className="object-cover object-center"
                       />
@@ -450,13 +457,6 @@ export function RestaurantHomepage({ content }: RestaurantHomepageProps) {
           </EditorialSection>
         ) : null}
       </main>
-
-      <RestaurantFooter
-        identity={identity}
-        navigation={navigation}
-        hours={visitAndReserve.hours}
-        contact={visitAndReserve.contact}
-      />
-    </div>
+    </RestaurantShell>
   );
 }

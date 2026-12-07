@@ -44,14 +44,20 @@ export function RestaurantFooter({
             </p>
             <nav aria-label="Footer navigation" className="flex flex-col gap-2">
               {navigation.map((item) => (
-                <a
+                <Link
                   key={item.key}
                   href={item.href}
                   className="w-fit text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)]"
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
+              <Link
+                href={`/s/${identity.slug}/credits`}
+                className="w-fit text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)]"
+              >
+                Photography Credits
+              </Link>
             </nav>
           </div>
 
@@ -92,7 +98,13 @@ export function RestaurantFooter({
 
         <div className="flex flex-col items-start justify-between gap-3 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
           <p>
-            {identity.name} · {identity.establishedNote} ({identity.city})
+            {identity.name} · {identity.establishedNote} ({identity.city}) ·{' '}
+            <Link
+              href={`/s/${identity.slug}/credits`}
+              className="underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--accent-primary)]"
+            >
+              Media &amp; CC Attribution
+            </Link>
           </p>
           <p>
             Website architecture &amp; operations powered by{' '}

@@ -2,7 +2,7 @@
 
 BizFlow is a modular, multi-tenant business management and web presence platform for small and medium-sized businesses. Its initial focus is restaurants and cafés in India, pairing a bespoke customer-facing hospitality website (_Saffron & Salt_ demo) with an owner-facing operational dashboard.
 
-> **Current Phase:** Phase 03A — Premium Restaurant Homepage (_Saffron & Salt_ customer-facing editorial homepage at `/s/saffron-and-salt`, typed demonstration content model, locally hosted licensed photography, and responsive verification).
+> **Current Phase:** Phase 03B — Interactive Digital Menu & Editorial Gallery (canonical shared menu & gallery modules, `/s/saffron-and-salt/menu`, `/s/saffron-and-salt/gallery` with accessible lightbox, `/s/saffron-and-salt/credits` public CC attribution, `noindex` demo metadata, and unified navigation shell).
 
 ## Documentation
 
@@ -10,8 +10,8 @@ BizFlow is a modular, multi-tenant business management and web presence platform
 - [Technical Architecture](docs/ARCHITECTURE.md) — Modular monolith design, folder structure, routing, multi-tenancy, auth, preliminary database schema, security requirements, testing, and deployment strategy.
 - [Design Direction](docs/DESIGN_DIRECTION.md) — Brand personality and art direction for the hospitality website (_Saffron & Salt_ demo) and BizFlow dashboard.
 - [Design System](docs/DESIGN_SYSTEM.md) — Semantic tokens, typography, spacing, shared UI primitives, layout foundations, and accessibility conventions.
-- [Media Attribution](docs/MEDIA_ATTRIBUTION.md) — Sources, creators, and Creative Commons licenses for local hospitality photography.
-- [Implementation Roadmap](docs/ROADMAP.md) — Incremental, gated delivery phases (`02A` → `02B` → `03A` → `03B` → `04` → `05` → post-MVP expansion).
+- [Media Attribution](docs/MEDIA_ATTRIBUTION.md) — Sources, creators, dimensions, and Creative Commons licenses for local hospitality photography.
+- [Implementation Roadmap](docs/ROADMAP.md) — Incremental, gated delivery phases (`02A` → `02B` → `03A` → `03B` → `03C` → `04` → `05` → post-MVP expansion).
 
 ## Tech Stack (Phase 02B Baseline)
 

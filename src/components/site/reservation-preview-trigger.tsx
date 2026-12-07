@@ -39,8 +39,8 @@ export function ReservationPreviewTrigger({
             {businessName} — Table Reservations
           </DialogTitle>
           <DialogDescription>
-            This homepage is a Phase 03A visual demonstration. No live booking is
-            submitted from this preview.
+            Demonstration preview only — no live table reservation is submitted from this
+            view.
           </DialogDescription>
         </DialogHeader>
         <div className="mt-4 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]">

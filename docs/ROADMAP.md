@@ -17,16 +17,19 @@ This roadmap breaks delivery into incremental, reviewable phases. Each phase req
 - **Status:** Complete (`f4ddd02`).
 - **Deliverables:** Engineering corrections (ESLint `9.39.5` peer compatibility, Vitest native ESM config `vitest.config.mts`, Node `>=22.0.0` LTS alignment, explicit demo tenant registry), semantic design token system (dashboard light + dark foundation, restaurant theme), route-scoped font loading, accessible Radix-backed UI primitives, dashboard & editorial layout foundations, `docs/DESIGN_SYSTEM.md`, and production-guarded `/dev/design-system` preview verified in headless Chromium across `390px`, `768px`, `1024px`, and `1440px`.
 
-## Phase 03A: Premium Restaurant Homepage _(Current Phase)_
+## Phase 03A: Premium Restaurant Homepage
 
-- **Status:** Complete (awaiting review).
+- **Status:** Complete (`a3736c8`).
 - **Deliverables:** _Saffron & Salt_ brand mark and SVG favicon, structured demonstration content model (`src/modules/website/`), locally stored & documented CC0/CC-BY hospitality photography (`docs/MEDIA_ATTRIBUTION.md`), responsive editorial homepage (`/s/saffron-and-salt`) covering Hero, Our Story, Signature Dishes, Dining Experience, Gallery Preview, Visit & Demo Reservation dialog, and Footer, verified across `320px`–`1920px`.
 
-## Phase 03B: Interactive Digital Menu, Gallery & Guest Submissions
+## Phase 03B: Interactive Digital Menu & Editorial Gallery _(Current Phase)_
 
-- Implement dedicated `/s/[slug]/menu` with category and dietary filters.
-- Implement `/s/[slug]/gallery` curated photography collection.
-- Implement validated reservation request and customer enquiry UI flows.
+- **Status:** Complete (awaiting review).
+- **Deliverables:** Canonical menu data & query layer (`src/modules/menu/`, 28 items across 6 categories), interactive QR-ready `/s/[slug]/menu` with category tabs, case-insensitive search, AND-combined dietary filters, allergy guidance, URL state sync, and copy-link button; canonical gallery module (`src/modules/gallery/`, 10 images across 4 categories) + `/s/[slug]/gallery` with keyboard-accessible Radix `Dialog` lightbox; public CC attribution page `/s/[slug]/credits`; unified `RestaurantShell` + `noindex` demo metadata + lazy loading below the fold; verified across `320px`–`1920px`.
+
+## Phase 03C: Guest Reservation & Enquiry Flows
+
+- Implement validated table reservation request and customer enquiry UI flows on `/s/[slug]/reserve` and `/s/[slug]/contact` backed by Zod schemas and demonstration confirmation states.
 
 ## Phase 04: Business Management Dashboard (Interface 3)
 

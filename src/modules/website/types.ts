@@ -56,16 +56,6 @@ export interface StoryContent {
   image: MediaItem;
 }
 
-export interface FeaturedDish {
-  id: string;
-  name: string;
-  category: string;
-  description: string;
-  pricePaise: number;
-  dietaryTags: readonly string[];
-  image?: MediaItem;
-}
-
 export interface DiningExperienceSpace {
   eyebrow: string;
   title: string;
@@ -102,13 +92,12 @@ export interface RestaurantSiteContent {
   navigation: readonly SiteNavItem[];
   hero: HeroContent;
   story: StoryContent;
-  signatureDishes: {
+  signatureDishesSection: {
     eyebrow: string;
     title: string;
     description: string;
-    fullMenuNote: string;
-    photographed: readonly FeaturedDish[];
-    printList: readonly FeaturedDish[];
+    ctaLabel: string;
+    ctaHref: string;
   };
   diningExperience: {
     eyebrow: string;
@@ -116,12 +105,12 @@ export interface RestaurantSiteContent {
     description: string;
     spaces: readonly [DiningExperienceSpace, DiningExperienceSpace];
   };
-  galleryPreview: {
+  galleryPreviewSection: {
     eyebrow: string;
     title: string;
     description: string;
-    phaseNote: string;
-    images: readonly MediaItem[];
+    ctaLabel: string;
+    ctaHref: string;
   };
   visitAndReserve: {
     eyebrow: string;

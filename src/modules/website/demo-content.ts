@@ -1,5 +1,15 @@
 import { resolveTenantBySlug } from '@/core/tenant/resolve-tenant';
-import type { RestaurantSiteContent } from './types';
+import type { RestaurantSiteContent, SiteNavItem } from './types';
+
+export function buildRestaurantNavLinks(slug: string): readonly SiteNavItem[] {
+  return [
+    { key: 'home', label: 'Home', href: `/s/${slug}`, available: true },
+    { key: 'menu', label: 'Menu', href: `/s/${slug}/menu`, available: true },
+    { key: 'story', label: 'Our Story', href: `/s/${slug}#story`, available: true },
+    { key: 'gallery', label: 'Gallery', href: `/s/${slug}/gallery`, available: true },
+    { key: 'visit', label: 'Visit Us', href: `/s/${slug}#visit`, available: true },
+  ];
+}
 
 const SAFFRON_AND_SALT_CONTENT: RestaurantSiteContent = {
   identity: {
@@ -7,29 +17,23 @@ const SAFFRON_AND_SALT_CONTENT: RestaurantSiteContent = {
     name: 'Saffron & Salt',
     concept: 'Contemporary Indian Dining Room & Specialty Coffee Bar',
     city: 'Bengaluru',
-    neighborhood: 'Indiranagar',
+    neighborhood: 'Indiranagar (Showcase)',
     establishedNote: 'Fictional Hospitality Demonstration',
     isDemo: true,
     demoNotice:
       'Saffron & Salt is a fictional restaurant created to demonstrate BizFlow hospitality websites.',
   },
-  navigation: [
-    { key: 'home', label: 'Home', href: '#top', available: true },
-    { key: 'menu', label: 'Menu', href: '#menu', available: true },
-    { key: 'story', label: 'Our Story', href: '#story', available: true },
-    { key: 'gallery', label: 'Gallery', href: '#gallery', available: true },
-    { key: 'visit', label: 'Visit Us', href: '#visit', available: true },
-  ],
+  navigation: buildRestaurantNavLinks('saffron-and-salt'),
   hero: {
-    eyebrow: 'Indiranagar · Bengaluru',
+    eyebrow: 'Fictional Showcase · Bengaluru',
     headline: 'Regional Indian kitchens, ',
     headlineAccent: 'served at an unhurried pace.',
     subheadline:
       'Whole spices roasted each morning, coastal seafood and slow-simmered lentils by evening, and single-estate Chikmagalur coffee poured through the afternoon.',
     primaryCtaLabel: 'Reserve a Table',
     primaryCtaHref: '#visit',
-    secondaryCtaLabel: 'View Signature Dishes',
-    secondaryCtaHref: '#menu',
+    secondaryCtaLabel: 'Explore the Menu',
+    secondaryCtaHref: '/s/saffron-and-salt/menu',
     hoursSummary: 'Tue – Sun · Coffee Bar 09:00 AM · Dining Room 12:00 PM – 11:00 PM',
     image: {
       src: '/images/tenants/saffron-and-salt/hero-dining-room.jpg',
@@ -66,103 +70,18 @@ const SAFFRON_AND_SALT_CONTENT: RestaurantSiteContent = {
     image: {
       src: '/images/tenants/saffron-and-salt/story-spice-mortar.jpg',
       alt: 'Marble mortar and pestle with fresh red chillies, curry leaves, garlic cloves, cumin seeds, and a carved wooden spoon on dark stone',
-      width: 1280,
-      height: 1645,
+      width: 1593,
+      height: 2048,
       caption: 'Morning spice preparation on black granite before service.',
     },
   },
-  signatureDishes: {
+  signatureDishesSection: {
     eyebrow: 'Signature Dishes & Bar',
     title: 'From the Hearth & Coffee Counter',
     description:
       'A curated preview of dishes and pours defining the current season. Every price is listed in Indian Rupees (INR).',
-    fullMenuNote:
-      'Preview selection — full interactive menu with filters arrives in Phase 03B.',
-    photographed: [
-      {
-        id: 'dish-coastal-fish',
-        name: 'Kundapura Curry-Leaf Seared Catch',
-        category: 'Coastal Hearth',
-        description:
-          'Whole catch marinated in roasted coriander, black pepper, tamarind, and blistered curry leaves, pan-seared crisp.',
-        pricePaise: 72000,
-        dietaryTags: ['Pescatarian', 'Gluten-Free'],
-        image: {
-          src: '/images/tenants/saffron-and-salt/dish-coastal-fish.jpg',
-          alt: 'Pan-seared whole coastal fish finished with crispy dark-green curry leaves and roasted spices on a ceramic plate',
-          width: 1280,
-          height: 914,
-        },
-      },
-      {
-        id: 'dish-mylari-dosa',
-        name: 'Mylari Butter & Coconut Set Dosa',
-        category: 'Fermented & Griddle',
-        description:
-          'Soft-centred fermented rice and lentil dosa griddled with cultured white butter, served on banana leaf with fresh coconut chutney.',
-        pricePaise: 38000,
-        dietaryTags: ['Vegetarian', 'Gluten-Free'],
-        image: {
-          src: '/images/tenants/saffron-and-salt/dish-mylari-dosa.jpg',
-          alt: 'Golden crisp folded Mylari dosa topped with melting white butter beside fresh coconut chutney on a banana leaf',
-          width: 1280,
-          height: 1707,
-        },
-      },
-      {
-        id: 'dish-filter-kaapi',
-        name: 'Chikmagalur Brass-Davara Filter Kaapi',
-        category: 'Specialty Coffee Bar',
-        description:
-          'Slow-dripped dark-medium Chikmagalur arabica pulled with farm milk to a fine foam in traditional steel tumblers.',
-        pricePaise: 24000,
-        dietaryTags: ['Vegetarian'],
-        image: {
-          src: '/images/tenants/saffron-and-salt/filter-kaapi.jpg',
-          alt: 'Row of foaming South Indian filter coffee served in gleaming stainless steel tumblers on a tray',
-          width: 1280,
-          height: 1678,
-        },
-      },
-    ],
-    printList: [
-      {
-        id: 'dish-aubergine-bharta',
-        name: 'Charred Aubergine & Sesame Bharta',
-        category: 'Small Plates',
-        description:
-          'Ember-roasted brinjal folded with toasted white sesame, charred shallots, green chilli, and cold-pressed mustard oil.',
-        pricePaise: 44000,
-        dietaryTags: ['Vegan', 'Gluten-Free'],
-      },
-      {
-        id: 'dish-ghee-mushroom',
-        name: 'Mangalorean Ghee Roast Oyster Mushrooms',
-        category: 'Small Plates',
-        description:
-          'Hand-torn oyster mushrooms glazed in aged cow ghee, Byadagi chilli paste, fenugreek, and jaggery.',
-        pricePaise: 48000,
-        dietaryTags: ['Vegetarian', 'Jain option'],
-      },
-      {
-        id: 'dish-kokum-spritz',
-        name: 'Smoked Kokum & Nannari Tonic',
-        category: 'Zero-Proof Bar',
-        description:
-          'Sun-dried Ratnagiri kokum reduction layered with wild sarsaparilla root syrup, lime zest, and sparkling water.',
-        pricePaise: 29000,
-        dietaryTags: ['Vegan'],
-      },
-      {
-        id: 'dish-cardamom-custard',
-        name: 'Palm Jaggery & Green Cardamom Baked Custard',
-        category: 'Desserts',
-        description:
-          'Silky baked custard infused with crushed Idukki green cardamom pods and finished with salted palm-sugar caramel.',
-        pricePaise: 34000,
-        dietaryTags: ['Vegetarian', 'Gluten-Free'],
-      },
-    ],
+    ctaLabel: 'Browse Complete Digital Menu',
+    ctaHref: '/s/saffron-and-salt/menu',
   },
   diningExperience: {
     eyebrow: 'Atmosphere & Spaces',
@@ -198,35 +117,13 @@ const SAFFRON_AND_SALT_CONTENT: RestaurantSiteContent = {
       },
     ],
   },
-  galleryPreview: {
+  galleryPreviewSection: {
     eyebrow: 'Visual Journal',
     title: 'Inside the Kitchen & Dining Room',
     description:
       'Fragments of morning espresso calibrations, hand-ground spice prep, and candlelit tables.',
-    phaseNote: 'Curated preview — full filterable gallery arrives in Phase 03B.',
-    images: [
-      {
-        src: '/images/tenants/saffron-and-salt/gallery-espresso.jpg',
-        alt: 'Close-up espresso extraction pouring into a dark stoneware cup at the coffee bar',
-        width: 1280,
-        height: 853,
-        caption: 'Morning espresso calibration · Chikmagalur estate roast',
-      },
-      {
-        src: '/images/tenants/saffron-and-salt/filter-kaapi.jpg',
-        alt: 'Foaming South Indian filter coffee in stainless steel tumblers',
-        width: 1280,
-        height: 1678,
-        caption: 'Freshly pulled filter kaapi at the morning counter',
-      },
-      {
-        src: '/images/tenants/saffron-and-salt/story-spice-mortar.jpg',
-        alt: 'Stone mortar with whole chillies, garlic, cumin, and curry leaves',
-        width: 1280,
-        height: 1645,
-        caption: 'Whole spices ground before each dinner service',
-      },
-    ],
+    ctaLabel: 'Open Full Editorial Gallery',
+    ctaHref: '/s/saffron-and-salt/gallery',
   },
   visitAndReserve: {
     eyebrow: 'Visit & Reservations',
@@ -247,15 +144,15 @@ const SAFFRON_AND_SALT_CONTENT: RestaurantSiteContent = {
       { days: 'Monday', hours: 'Closed', note: 'Kitchen rest & spice roasting' },
     ],
     contact: {
-      addressLine1: '42, 12th Main Road (Demo Address)',
-      addressLine2: 'Indiranagar, Bengaluru 560038',
-      phoneDisplay: '+91 80 0000 0142 (Demo line)',
-      email: 'reservations@saffronandsalt.demo',
+      addressLine1: 'Plot 00, Demo Hospitality Lane',
+      addressLine2: 'Fictional Showcase District, Bengaluru 560000',
+      phoneDisplay: '+91 80 0000 0000 (Demonstration Only)',
+      email: 'reservations@saffron-and-salt.example',
       demoDisclaimer:
-        'Demonstration contact details only — Saffron & Salt is a fictional showcase restaurant.',
+        'Fictional demonstration details only — this address, phone number, and email do not belong to an operating restaurant.',
     },
     reservationNote:
-      'Interactive reservation requests and private dining enquiries are scheduled for Phase 03B & Phase 05.',
+      'Interactive table booking and private-dining enquiry submissions are unavailable in this static preview and will be enabled in an upcoming release.',
     reservationCtaLabel: 'Request a Table (Demo Preview)',
   },
   visibility: {

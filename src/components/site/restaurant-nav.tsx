@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { Menu as MenuIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { BrandMark } from '@/components/site/brand-mark';
@@ -23,6 +24,7 @@ export interface RestaurantNavLink {
 export interface RestaurantNavProps {
   brandName: string;
   locationLabel?: string;
+  homeHref?: string;
   links: readonly RestaurantNavLink[];
   activeKey?: string;
   onSelectLink?: (key: string) => void;
@@ -33,9 +35,14 @@ export interface RestaurantNavProps {
   className?: string;
 }
 
+function isRouteHref(href: string): boolean {
+  return href.startsWith('/');
+}
+
 export function RestaurantNav({
   brandName,
   locationLabel = 'Bengaluru',
+  homeHref,
   links,
   activeKey,
   onSelectLink,
@@ -46,6 +53,7 @@ export function RestaurantNav({
   className,
 }: RestaurantNavProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const resolvedHomeHref = homeHref ?? links[0]?.href;
 
   return (
     <header
@@ -56,14 +64,24 @@ export function RestaurantNav({
       )}
     >
       <div className="mx-auto flex h-16 max-w-[var(--container-editorial)] items-center justify-between gap-4 px-5 sm:px-8">
-        {links[0]?.href ? (
-          <a
-            href={links[0].href}
-            className="rounded-[var(--radius-sm)] focus-visible:outline-offset-4"
-            aria-label={`${brandName} — Return to top`}
-          >
-            <BrandMark name={brandName} subtitle={locationLabel} />
-          </a>
+        {resolvedHomeHref ? (
+          isRouteHref(resolvedHomeHref) ? (
+            <Link
+              href={resolvedHomeHref}
+              className="rounded-[var(--radius-sm)] focus-visible:outline-offset-4"
+              aria-label={`${brandName} — Home`}
+            >
+              <BrandMark name={brandName} subtitle={locationLabel} />
+            </Link>
+          ) : (
+            <a
+              href={resolvedHomeHref}
+              className="rounded-[var(--radius-sm)] focus-visible:outline-offset-4"
+              aria-label={`${brandName} — Return to top`}
+            >
+              <BrandMark name={brandName} subtitle={locationLabel} />
+            </a>
+          )
         ) : (
           <BrandMark name={brandName} subtitle={locationLabel} />
         )}
@@ -83,6 +101,19 @@ export function RestaurantNav({
             );
 
             if (link.href) {
+              if (isRouteHref(link.href)) {
+                return (
+                  <Link
+                    key={link.key}
+                    href={link.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => onSelectLink?.(link.key)}
+                    className={classes}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              }
               return (
                 <a
                   key={link.key}
@@ -113,7 +144,11 @@ export function RestaurantNav({
         <div className="flex items-center gap-2">
           {ctaHref ? (
             <Button asChild variant="primary" size="md" className="hidden sm:inline-flex">
-              <a href={ctaHref}>{ctaLabel}</a>
+              {isRouteHref(ctaHref) ? (
+                <Link href={ctaHref}>{ctaLabel}</Link>
+              ) : (
+                <a href={ctaHref}>{ctaLabel}</a>
+              )}
             </Button>
           ) : (
             <Button
@@ -159,6 +194,22 @@ export function RestaurantNav({
                   );
 
                   if (link.href) {
+                    if (isRouteHref(link.href)) {
+                      return (
+                        <Link
+                          key={link.key}
+                          href={link.href}
+                          aria-current={isActive ? 'page' : undefined}
+                          onClick={() => {
+                            onSelectLink?.(link.key);
+                            setMobileOpen(false);
+                          }}
+                          className={mobileClasses}
+                        >
+                          <span>{link.label}</span>
+                        </Link>
+                      );
+                    }
                     return (
                       <a
                         key={link.key}
@@ -199,9 +250,15 @@ export function RestaurantNav({
                     size="lg"
                     className="min-h-[var(--control-touch)] w-full"
                   >
-                    <a href={ctaHref} onClick={() => setMobileOpen(false)}>
-                      {ctaLabel}
-                    </a>
+                    {isRouteHref(ctaHref) ? (
+                      <Link href={ctaHref} onClick={() => setMobileOpen(false)}>
+                        {ctaLabel}
+                      </Link>
+                    ) : (
+                      <a href={ctaHref} onClick={() => setMobileOpen(false)}>
+                        {ctaLabel}
+                      </a>
+                    )}
                   </Button>
                 ) : (
                   <Button

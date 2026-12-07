@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { RestaurantHomepage } from '@/components/site/restaurant-homepage';
+import { getHomepageGalleryPreview } from '@/modules/gallery/demo-gallery';
+import { getFeaturedMenuSections } from '@/modules/menu/queries';
 import { getRestaurantSiteContent } from '@/modules/website/demo-content';
 
 interface TenantSitePageProps {
@@ -16,12 +18,16 @@ export async function generateMetadata({
   if (!content) {
     return {
       title: 'Restaurant Not Found | BizFlow',
+      robots: { index: false, follow: false },
     };
   }
 
   return {
     title: `${content.identity.name} — ${content.identity.concept}`,
     description: `${content.hero.subheadline} (${content.identity.establishedNote})`,
+    robots: content.identity.isDemo
+      ? { index: false, follow: false, nocache: true }
+      : undefined,
     openGraph: {
       title: `${content.identity.name} | ${content.identity.neighborhood}, ${content.identity.city}`,
       description: content.hero.subheadline,
@@ -33,10 +39,19 @@ export async function generateMetadata({
 export default async function TenantSitePage({ params }: TenantSitePageProps) {
   const { slug } = await params;
   const content = getRestaurantSiteContent(slug);
+  const featuredMenu = getFeaturedMenuSections(slug);
 
-  if (!content) {
+  if (!content || !featuredMenu) {
     notFound();
   }
 
-  return <RestaurantHomepage content={content} />;
+  const galleryPreview = getHomepageGalleryPreview(slug);
+
+  return (
+    <RestaurantHomepage
+      content={content}
+      featuredMenu={featuredMenu}
+      galleryPreview={galleryPreview}
+    />
+  );
 }

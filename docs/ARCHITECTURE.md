@@ -34,7 +34,7 @@ bizflow/
 ├── src/
 │   ├── app/
 │   │   ├── (site)/                 # Interface 2: Customer-facing business website
-│   │   │   └── s/[slug]/           # Tenant-scoped public routes (menu, gallery, reserve, contact)
+│   │   │   └── s/[slug]/           # Tenant-scoped public routes (home, menu, gallery, credits; reserve/contact in Phase 03C)
 │   │   ├── (dashboard)/            # Interface 3: Owner/staff workspace
 │   │   │   └── dashboard/          # Overview, menu, reservations, enquiries, content, settings
 │   │   ├── (auth)/                 # Sign-in, sign-out, auth callback routes
@@ -49,8 +49,9 @@ bizflow/
 │   │   └── validation/             # Common Zod schemas (phone, INR, pagination)
 │   ├── modules/                    # Domain modules (business logic + queries + schemas)
 │   │   ├── business/               # Business profile, hours, branding config
-│   │   ├── website/                # Page sections & gallery items
-│   │   ├── menu/                   # Categories, dishes, dietary tags, availability
+│   │   ├── website/                # Page sections & shared nav builder
+│   │   ├── menu/                   # Categories, dishes, dietary tags, filters, repository queries
+│   │   ├── gallery/                # Curated photo collection & CC attribution metadata
 │   │   ├── reservations/           # Booking requests & status state machine
 │   │   ├── enquiries/              # Customer enquiries & status workflow
 │   │   └── media/                  # Media asset metadata & storage references
@@ -67,7 +68,7 @@ bizflow/
 
 ## 4. Routing & Multi-Tenant Strategy
 
-- **MVP Routing:** Path-based tenant resolution at `/s/[slug]` (e.g., `/s/saffron-and-salt`, `/s/saffron-and-salt/menu`, `/s/saffron-and-salt/reserve`). The root `/` can cleanly route or present entry to the flagship demo and dashboard login during Phase 02+.
+- **MVP Routing:** Path-based tenant resolution at `/s/[slug]` (e.g., `/s/saffron-and-salt`, `/s/saffron-and-salt/menu`, `/s/saffron-and-salt/gallery`, `/s/saffron-and-salt/credits`, plus `/reserve` and `/contact` in Phase 03C). All public demonstration routes set `robots: { index: false, follow: false }` via `s/[slug]/layout.tsx` and route `generateMetadata`. The root `/` cleanly links to the flagship demo and workspace placeholders.
 - **Future Custom Domains:** Request interception in Next.js can map incoming `Host` headers (`saffronandsalt.in` or `saffron.bizflow.app`) internally to `/s/[slug]` without changing page components.
 - **Dashboard Routing:** `/dashboard/*` resolves the active tenant from the authenticated user's `business_members` record (supporting a tenant switcher later if a user manages multiple outlets).
 
