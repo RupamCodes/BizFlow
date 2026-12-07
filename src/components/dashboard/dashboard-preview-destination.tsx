@@ -16,7 +16,9 @@ export function DashboardPreviewDestination({
   preview,
 }: DashboardPreviewDestinationProps) {
   return (
-    <div className="space-y-6">
+    <div
+      className={`dashboard-preview dashboard-preview-${preview.sectionKey} space-y-7`}
+    >
       <DashboardPageHeader
         as="h1"
         title={preview.title}

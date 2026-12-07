@@ -93,6 +93,109 @@
   transform-origin: top right;
 }
 
+/* R2: page-level dashboard compositions */
+[data-theme='dashboard'] .dashboard-overview > :is(section, div) {
+  position: relative;
+}
+
+[data-theme='dashboard'] .overview-command-strip > div {
+  gap: 0.75rem;
+}
+
+[data-theme='dashboard'] .overview-command-strip [class*='rounded'] {
+  min-height: 8.25rem;
+  border-top: 2px solid transparent;
+  background:
+    linear-gradient(var(--bg-surface), var(--bg-surface)) padding-box,
+    linear-gradient(90deg, var(--accent-primary), transparent 55%) border-box;
+  box-shadow: 0 12px 28px rgb(9 24 23 / 0.045);
+}
+
+[data-theme='dashboard'] .overview-primary-grid > section:first-child {
+  border-top: 2px solid var(--accent-primary);
+  padding-top: 0.25rem;
+}
+
+[data-theme='dashboard'] .overview-primary-grid > section:nth-child(2) {
+  border-top: 2px solid rgb(168 62 37 / 0.55);
+  padding-top: 0.25rem;
+}
+
+[data-theme='dashboard']
+  .menu-workbench
+  [aria-label='Catalog operational summary']
+  > div
+  > div {
+  position: relative;
+  overflow: hidden;
+  border-color: rgb(11 107 99 / 0.18);
+  box-shadow: 0 10px 24px rgb(9 24 23 / 0.04);
+}
+
+[data-theme='dashboard']
+  .menu-workbench
+  [aria-label='Catalog operational summary']
+  > div
+  > div::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent-primary);
+  content: '';
+  opacity: 0.7;
+}
+
+[data-theme='dashboard'] .menu-filter-deck {
+  border-color: rgb(11 107 99 / 0.22);
+  background:
+    linear-gradient(135deg, rgb(11 107 99 / 0.055), transparent 36%), var(--bg-surface);
+  box-shadow: 0 14px 32px rgb(9 24 23 / 0.04);
+}
+
+[data-theme='dashboard'] .category-workbench > section,
+[data-theme='dashboard'] .qr-studio > section,
+[data-theme='dashboard'] .dashboard-preview > section {
+  border-top: 2px solid rgb(11 107 99 / 0.38);
+  box-shadow: 0 12px 30px rgb(9 24 23 / 0.035);
+}
+
+[data-theme='dashboard'] .qr-studio [data-testid='qr-print-signage'] {
+  box-shadow:
+    18px 18px 0 rgb(11 107 99 / 0.1),
+    0 18px 40px rgb(9 24 23 / 0.12);
+}
+
+[data-theme='dashboard'] .dashboard-preview-reservations > section:first-of-type {
+  border-top-color: #b7791f;
+}
+[data-theme='dashboard'] .dashboard-preview-enquiries > section:first-of-type {
+  border-top-color: #406b93;
+}
+[data-theme='dashboard'] .dashboard-preview-website > section:first-of-type {
+  border-top-color: #a83e25;
+}
+
+[data-theme='dashboard'] .menu-editor-sheet {
+  background:
+    linear-gradient(180deg, rgb(11 107 99 / 0.08), transparent 10rem), var(--bg-surface);
+  box-shadow: -24px 0 70px rgb(9 24 23 / 0.18);
+}
+
+[data-theme='dashboard'] .menu-editor-heading {
+  position: relative;
+}
+[data-theme='dashboard'] .menu-editor-heading::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--accent-primary);
+  content: '';
+}
+
 .editorial-hero::before {
   position: absolute;
   inset: 0 auto 0 7%;

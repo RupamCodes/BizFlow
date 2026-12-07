@@ -271,10 +271,10 @@ function MenuItemFormSheetBody({
           setConfirmingDiscard(true);
         }
       }}
-      className="w-full max-w-lg overflow-hidden p-0 sm:max-w-xl"
+      className="menu-editor-sheet w-full max-w-lg overflow-hidden p-0 sm:max-w-xl"
     >
       <form onSubmit={handleSubmit} noValidate className="flex h-full flex-col">
-        <SheetHeader className="border-b border-[var(--border-subtle)] px-6 py-4">
+        <SheetHeader className="menu-editor-heading border-b border-[var(--border-subtle)] px-6 py-5">
           <SheetTitle>{modeTitle}</SheetTitle>
           <SheetDescription>{modeDescription}</SheetDescription>
         </SheetHeader>

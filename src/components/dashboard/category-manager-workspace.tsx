@@ -220,7 +220,7 @@ export function CategoryManagerWorkspace() {
     : { total: 0, available: 0 };
 
   return (
-    <div className="space-y-6">
+    <div className="category-workbench space-y-7">
       <Alert variant="info" title="Category Ordering & Deletion Safeguards">
         Reorder menu sections cleanly, toggle section visibility for digital display, or
         add new seasonal sections. Non-empty categories are protected against deletion

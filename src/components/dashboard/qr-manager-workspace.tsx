@@ -175,7 +175,7 @@ export function QrManagerWorkspace({ configuredAppUrl }: QrManagerWorkspaceProps
   };
 
   return (
-    <div className="space-y-6">
+    <div className="qr-studio space-y-7">
       {/* Screen-only workspace guidance and header */}
       <div className="space-y-6 print:hidden">
         <DashboardPageHeader

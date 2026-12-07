@@ -198,7 +198,7 @@ export function MenuManagerWorkspace({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="menu-workbench space-y-7">
       <Alert variant="info" title="Temporary Demonstration Workspace">
         Edits made in Menu Manager update your active workspace session in memory
         (including sidebar counts and Overview metrics) and clear automatically on full
@@ -332,7 +332,7 @@ export function MenuManagerWorkspace({
       ) : null}
 
       {/* Search, Filter & Sort Toolbar */}
-      <Surface padding="md" className="space-y-4">
+      <Surface padding="md" className="menu-filter-deck space-y-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-5">
             <label htmlFor="menu-manager-search" className="sr-only">

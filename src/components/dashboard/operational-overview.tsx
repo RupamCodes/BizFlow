@@ -74,7 +74,7 @@ export function OperationalOverview({ overview }: OperationalOverviewProps) {
   } = overview;
 
   return (
-    <div className="space-y-6">
+    <div className="dashboard-overview space-y-8">
       <Alert variant="info" title="Demonstration Workspace (Unauthenticated Preview)">
         {disclaimer} Public demonstration routes apply{' '}
         <code className="font-[family-name:var(--font-mono)] text-[11px]">noindex</code>{' '}
@@ -111,7 +111,10 @@ export function OperationalOverview({ overview }: OperationalOverviewProps) {
       />
 
       {/* Restrained Operational KPI Strip */}
-      <section aria-label="Operational summary metrics">
+      <section
+        aria-label="Operational summary metrics"
+        className="overview-command-strip"
+      >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <OverviewMenuKpiCards />
           <MetricDisplay
@@ -128,7 +131,7 @@ export function OperationalOverview({ overview }: OperationalOverviewProps) {
       </section>
 
       {/* Primary Operational Queues: Reservations + Enquiries */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <div className="overview-primary-grid grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Reservation Requests Queue */}
         <section
           aria-labelledby="overview-reservations-heading"
