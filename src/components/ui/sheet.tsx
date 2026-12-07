@@ -20,7 +20,7 @@ export const SheetContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   SheetContentProps
 >(({ className, children, side = 'right', ...props }, ref) => {
-  const { theme, mode } = useThemeScope();
+  const { theme, mode, scopeClassName } = useThemeScope();
 
   return (
     <DialogPrimitive.Portal>
@@ -39,6 +39,7 @@ export const SheetContent = React.forwardRef<
           side === 'right'
             ? 'right-0 border-l border-[var(--border-subtle)]'
             : 'left-0 max-w-xs border-r border-[var(--border-subtle)]',
+          scopeClassName,
           className
         )}
         {...props}

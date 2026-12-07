@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import { Check, Link2, Search, UtensilsCrossed, X } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Check, Link2, Search, UtensilsCrossed, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { formatInrFromPaise } from '@/lib/currency';
 import {
@@ -10,13 +11,19 @@ import {
   EditorialSection,
 } from '@/components/site/editorial-container';
 import { MediaFrame } from '@/components/site/media-frame';
+import { RestaurantCta } from '@/components/site/restaurant-cta';
 import { Alert } from '@/components/ui/alert';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
-import { filterMenuItems, groupMenuItemsByCategory } from '@/modules/menu/filters';
+import {
+  filterMenuItems,
+  groupMenuItemsByCategory,
+  resolveDietaryToggle,
+  sanitizeRawSearchInput,
+} from '@/modules/menu/filters';
 import {
   DIETARY_TAG_META,
   DIETARY_TAG_ORDER,
@@ -28,26 +35,38 @@ import {
 export interface MenuExperienceProps {
   businessName: string;
   neighborhood: string;
+  reserveHref?: string;
   menu: RestaurantMenuData;
   initialCategorySlug?: string;
   initialQuery?: string;
   initialDietary?: readonly DietaryTag[];
+  initialParamNotice?: string;
 }
 
 export function MenuExperience({
   businessName,
   neighborhood,
+  reserveHref,
   menu,
   initialCategorySlug = 'all',
   initialQuery = '',
   initialDietary = [],
+  initialParamNotice,
 }: MenuExperienceProps) {
   const [selectedCategory, setSelectedCategory] =
     React.useState<string>(initialCategorySlug);
   const [searchQuery, setSearchQuery] = React.useState<string>(initialQuery);
   const [selectedDietary, setSelectedDietary] =
     React.useState<readonly DietaryTag[]>(initialDietary);
-  const [copiedLink, setCopiedLink] = React.useState(false);
+  const [filterNotice, setFilterNotice] = React.useState<string | undefined>(
+    initialParamNotice
+  );
+  const [copyFeedback, setCopyFeedback] = React.useState<{
+    status: 'idle' | 'copied' | 'fallback';
+    url: string;
+  }>({ status: 'idle', url: '' });
+  const copyTimerRef = React.useRef<number | null>(null);
+  const fallbackInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const visibleCategories = React.useMemo(
     () =>
@@ -96,27 +115,78 @@ export function MenuExperience({
     window.history.replaceState(null, '', nextUrl);
   }, [selectedCategory, searchQuery, selectedDietary]);
 
+  React.useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (copyFeedback.status === 'fallback' && fallbackInputRef.current) {
+      fallbackInputRef.current.focus();
+      fallbackInputRef.current.select();
+    }
+  }, [copyFeedback.status]);
+
   const toggleDietary = (tag: DietaryTag) => {
-    setSelectedDietary((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
+    const result = resolveDietaryToggle(selectedDietary, tag);
+    setSelectedDietary(result.tags);
+    setFilterNotice(result.notice);
   };
 
   const clearAllFilters = () => {
     setSelectedCategory('all');
     setSearchQuery('');
     setSelectedDietary([]);
+    setFilterNotice(undefined);
   };
 
   const handleCopyMenuLink = async () => {
     if (typeof window === 'undefined') return;
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2000);
-    } catch {
-      setCopiedLink(false);
+    const shareUrl = window.location.href;
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
     }
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        setCopyFeedback({ status: 'copied', url: shareUrl });
+        copyTimerRef.current = window.setTimeout(() => {
+          setCopyFeedback({ status: 'idle', url: '' });
+        }, 2500);
+        return;
+      } catch {
+        setCopyFeedback({ status: 'fallback', url: shareUrl });
+        return;
+      }
+    }
+
+    // Fallback when modern Clipboard API is absent (for example insecure HTTP origin)
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareUrl;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const succeeded = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      if (succeeded) {
+        setCopyFeedback({ status: 'copied', url: shareUrl });
+        copyTimerRef.current = window.setTimeout(() => {
+          setCopyFeedback({ status: 'idle', url: '' });
+        }, 2500);
+        return;
+      }
+    } catch {
+      // Fall through to manual copy box
+    }
+
+    setCopyFeedback({ status: 'fallback', url: shareUrl });
   };
 
   return (
@@ -150,7 +220,7 @@ export function MenuExperience({
                 onClick={handleCopyMenuLink}
                 className="min-h-[var(--control-touch)]"
               >
-                {copiedLink ? (
+                {copyFeedback.status === 'copied' ? (
                   <>
                     <Check
                       aria-hidden="true"
@@ -165,11 +235,54 @@ export function MenuExperience({
                   </>
                 )}
               </Button>
+              {reserveHref ? (
+                <RestaurantCta asChild tone="primary" size="md">
+                  <Link href={reserveHref}>
+                    <span>Reserve a Table</span>
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </RestaurantCta>
+              ) : null}
               <span aria-live="polite" className="sr-only">
-                {copiedLink ? 'Menu URL copied to clipboard' : ''}
+                {copyFeedback.status === 'copied'
+                  ? 'Menu URL copied to clipboard'
+                  : copyFeedback.status === 'fallback'
+                    ? 'Automatic clipboard copy unavailable. Use the share link field below to copy manually.'
+                    : ''}
               </span>
             </div>
           </div>
+
+          {copyFeedback.status === 'fallback' ? (
+            <div
+              role="status"
+              className="mt-5 flex flex-col gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="text-xs font-medium text-[var(--text-primary)]">
+                  Clipboard permission is unavailable here — copy the shareable link
+                  below:
+                </p>
+                <Input
+                  ref={fallbackInputRef}
+                  readOnly
+                  aria-label="Shareable menu URL"
+                  value={copyFeedback.url}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="h-9 text-xs"
+                />
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setCopyFeedback({ status: 'idle', url: '' })}
+                className="self-end sm:self-center"
+              >
+                Dismiss
+              </Button>
+            </div>
+          ) : null}
         </EditorialContainer>
       </EditorialSection>
 
@@ -193,8 +306,9 @@ export function MenuExperience({
                 id="menu-search"
                 type="search"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => setSearchQuery(sanitizeRawSearchInput(e.target.value))}
                 placeholder="Search dish, spice, or ingredient..."
+                maxLength={80}
                 className="min-h-[var(--control-touch)] pr-10 pl-9"
               />
               {searchQuery.length > 0 ? (
@@ -303,6 +417,21 @@ export function MenuExperience({
               );
             })}
           </div>
+
+          {filterNotice ? (
+            <Alert variant="info" title="Dietary & Link Filter Notice">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>{filterNotice}</span>
+                <button
+                  type="button"
+                  onClick={() => setFilterNotice(undefined)}
+                  className="cursor-pointer font-medium text-[var(--text-primary)] underline underline-offset-4"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </Alert>
+          ) : null}
         </EditorialContainer>
       </section>
 

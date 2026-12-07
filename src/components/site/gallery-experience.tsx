@@ -225,15 +225,31 @@ export function GalleryExperience({
             ))}
           </div>
 
-          <div className="border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-muted)]">
-            All photographs are openly licensed and credited on our{' '}
-            <Link
-              href={`/s/${businessSlug}/credits`}
-              className="text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)]"
-            >
-              Photography &amp; Attribution Credits
-            </Link>{' '}
-            page.
+          <div className="flex flex-col justify-between gap-3 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
+            <p>
+              All photographs are openly licensed and credited on our{' '}
+              <Link
+                href={`/s/${businessSlug}/credits`}
+                className="text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)]"
+              >
+                Photography &amp; Attribution Credits
+              </Link>{' '}
+              page.
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                href={`/s/${businessSlug}/reservations`}
+                className="font-medium text-[var(--accent-primary)] underline underline-offset-4 hover:text-[var(--accent-primary-hover)]"
+              >
+                Reserve a Table
+              </Link>
+              <Link
+                href={`/s/${businessSlug}/contact?category=private-dining`}
+                className="text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)]"
+              >
+                Private Dining Enquiries
+              </Link>
+            </div>
           </div>
         </EditorialContainer>
       </EditorialSection>

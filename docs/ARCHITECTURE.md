@@ -34,7 +34,7 @@ bizflow/
 ├── src/
 │   ├── app/
 │   │   ├── (site)/                 # Interface 2: Customer-facing business website
-│   │   │   └── s/[slug]/           # Tenant-scoped public routes (home, menu, gallery, credits; reserve/contact in Phase 03C)
+│   │   │   └── s/[slug]/           # Tenant-scoped public routes (home, menu, gallery, reservations, contact, credits)
 │   │   ├── (dashboard)/            # Interface 3: Owner/staff workspace
 │   │   │   └── dashboard/          # Overview, menu, reservations, enquiries, content, settings
 │   │   ├── (auth)/                 # Sign-in, sign-out, auth callback routes
@@ -46,14 +46,14 @@ bizflow/
 │   │   ├── db/                     # Supabase server/browser/admin clients
 │   │   ├── tenant/                 # Tenant resolution (slug / future host header)
 │   │   ├── storage/                # Media upload & public URL helpers
-│   │   └── validation/             # Common Zod schemas (phone, INR, pagination)
+│   │   ├── validation/             # Common Zod schemas (phone, email, contact, sanitization)
 │   ├── modules/                    # Domain modules (business logic + queries + schemas)
 │   │   ├── business/               # Business profile, hours, branding config
 │   │   ├── website/                # Page sections & shared nav builder
 │   │   ├── menu/                   # Categories, dishes, dietary tags, filters, repository queries
 │   │   ├── gallery/                # Curated photo collection & CC attribution metadata
-│   │   ├── reservations/           # Booking requests & status state machine
-│   │   ├── enquiries/              # Customer enquiries & status workflow
+│   │   ├── reservations/           # Restaurant timezone schedule, Zod validation, status types, demo submit
+│   │   ├── enquiries/              # Category metadata, conditional event validation, status types, demo submit
 │   │   └── media/                  # Media asset metadata & storage references
 │   ├── components/
 │   │   ├── ui/                     # Selectively customized shadcn/ui primitives
@@ -68,7 +68,7 @@ bizflow/
 
 ## 4. Routing & Multi-Tenant Strategy
 
-- **MVP Routing:** Path-based tenant resolution at `/s/[slug]` (e.g., `/s/saffron-and-salt`, `/s/saffron-and-salt/menu`, `/s/saffron-and-salt/gallery`, `/s/saffron-and-salt/credits`, plus `/reserve` and `/contact` in Phase 03C). All public demonstration routes set `robots: { index: false, follow: false }` via `s/[slug]/layout.tsx` and route `generateMetadata`. The root `/` cleanly links to the flagship demo and workspace placeholders.
+- **MVP Routing:** Path-based tenant resolution at `/s/[slug]` (e.g., `/s/saffron-and-salt`, `/s/saffron-and-salt/menu`, `/s/saffron-and-salt/reservations`, `/s/saffron-and-salt/gallery`, `/s/saffron-and-salt/contact`, `/s/saffron-and-salt/credits`). All public demonstration routes set `robots: { index: false, follow: false, nocache: true }` via `s/[slug]/layout.tsx` and route `generateMetadata`. The root `/` cleanly links to the flagship demo and workspace placeholders.
 - **Future Custom Domains:** Request interception in Next.js can map incoming `Host` headers (`saffronandsalt.in` or `saffron.bizflow.app`) internally to `/s/[slug]` without changing page components.
 - **Dashboard Routing:** `/dashboard/*` resolves the active tenant from the authenticated user's `business_members` record (supporting a tenant switcher later if a user manages multiple outlets).
 
@@ -85,16 +85,16 @@ bizflow/
 
 All tables reside in PostgreSQL (`public` schema) with `created_at` and `updated_at` timestamps:
 
-| Entity             | Key Columns & Relationships                                                                                                                                                                                               | Access Model                                       |
-| :----------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------- |
-| `businesses`       | `id (uuid PK)`, `slug (unique)`, `name`, `tagline`, `vertical`, `currency ('INR')`, `timezone ('Asia/Kolkata')`, `phone`, `email`, `address_json`, `hours_json`, `branding_json`, `is_published`                          | Public read if `is_published = true`; Member write |
-| `business_members` | `id`, `business_id (FK)`, `user_id (FK auth.users)`, `role ('owner'\|'manager'\|'staff')`                                                                                                                                 | Member read; Owner manage                          |
-| `website_sections` | `id`, `business_id (FK)`, `page_key`, `section_key`, `content_json`, `sort_order`, `is_visible`                                                                                                                           | Public read if `is_visible = true`; Member write   |
-| `menu_categories`  | `id`, `business_id (FK)`, `name`, `description`, `sort_order`, `is_visible`                                                                                                                                               | Public read if visible; Member write               |
-| `menu_items`       | `id`, `business_id (FK)`, `category_id (FK)`, `name`, `description`, `price_paise (int)`, `dietary_tags (text[])`, `is_available`, `is_featured`, `image_url`, `sort_order`                                               | Public read if available/visible; Member write     |
-| `reservations`     | `id`, `business_id (FK)`, `reference_code`, `guest_name`, `guest_phone`, `guest_email`, `party_size`, `reservation_date`, `time_slot`, `notes`, `status ('pending'\|'confirmed'\|'declined'\|'cancelled')`, `staff_notes` | Public `INSERT` only; Member read/update           |
-| `enquiries`        | `id`, `business_id (FK)`, `sender_name`, `sender_phone`, `sender_email`, `subject`, `message`, `status ('new'\|'in_progress'\|'resolved')`, `staff_notes`                                                                 | Public `INSERT` only; Member read/update           |
-| `media_assets`     | `id`, `business_id (FK)`, `storage_path`, `public_url`, `alt_text`, `category ('hero'\|'dish'\|'gallery')`, `sort_order`                                                                                                  | Public read for published gallery; Member write    |
+| Entity             | Key Columns & Relationships                                                                                                                                                                                                                                   | Access Model                                       |
+| :----------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------- |
+| `businesses`       | `id (uuid PK)`, `slug (unique)`, `name`, `tagline`, `vertical`, `currency ('INR')`, `timezone ('Asia/Kolkata')`, `phone`, `email`, `address_json`, `hours_json`, `branding_json`, `is_published`                                                              | Public read if `is_published = true`; Member write |
+| `business_members` | `id`, `business_id (FK)`, `user_id (FK auth.users)`, `role ('owner'\|'manager'\|'staff')`                                                                                                                                                                     | Member read; Owner manage                          |
+| `website_sections` | `id`, `business_id (FK)`, `page_key`, `section_key`, `content_json`, `sort_order`, `is_visible`                                                                                                                                                               | Public read if `is_visible = true`; Member write   |
+| `menu_categories`  | `id`, `business_id (FK)`, `name`, `description`, `sort_order`, `is_visible`                                                                                                                                                                                   | Public read if visible; Member write               |
+| `menu_items`       | `id`, `business_id (FK)`, `category_id (FK)`, `name`, `description`, `price_paise (int)`, `dietary_tags (text[])`, `is_available`, `is_featured`, `image_url`, `sort_order`                                                                                   | Public read if available/visible; Member write     |
+| `reservations`     | `id`, `business_id (FK)`, `reference_code`, `guest_name`, `guest_phone`, `guest_email`, `party_size`, `reservation_date`, `time_slot`, `occasion`, `special_requests`, `status ('pending'\|'confirmed'\|'rejected'\|'cancelled'\|'completed')`, `staff_notes` | Public `INSERT` only; Member read/update           |
+| `enquiries`        | `id`, `business_id (FK)`, `reference_code`, `sender_name`, `sender_phone`, `sender_email`, `category`, `event_date`, `approximate_guests`, `subject`, `message`, `status ('new'\|'in_progress'\|'resolved'\|'archived')`, `staff_notes`                       | Public `INSERT` only; Member read/update           |
+| `media_assets`     | `id`, `business_id (FK)`, `storage_path`, `public_url`, `alt_text`, `category ('hero'\|'dish'\|'gallery')`, `sort_order`                                                                                                                                      | Public read for published gallery; Member write    |
 
 _Note on Currency:_ Storing `price_paise` as an integer (`₹450` = `45000`) avoids floating-point rounding bugs.
 
@@ -110,6 +110,12 @@ Future backend implementation (Phase 05) must enforce all of the following:
 6. **Service-Role Key Isolation:** `SUPABASE_SERVICE_ROLE_KEY` must never be exposed to client-side code or `NEXT_PUBLIC_*` environment variables.
 7. **Demo Data Isolation:** Demonstration tenant data (_Saffron & Salt_) must remain isolated from real customer tenants via `business_id` scoping and environment/seed separation.
 8. **Strict CSP & Headers:** Configured in `next.config.ts` (`poweredByHeader: false`, plus strict CSP headers in Phase 05).
+
+9. **Reservation & Enquiry Architecture (`src/modules/reservations/`, `src/modules/enquiries/`):**
+   - **Shared Zod Validation:** `src/core/validation/contact.ts` defines reusable schemas for names (`2–80` chars), Indian `+91`/10-digit and E.164 `+` phone numbers (rejecting repeated single-digit dummy runs like `0000000000`), and optional emails (`guest@example.com`). Both `reservations/schema.ts` (`validateReservationRequest`) and `enquiries/schema.ts` (`validateEnquiryRequest`) validate all fields cleanly in a single pass—including cross-field rules (at least one valid phone or email for enquiries; service window & lead-time verification for reservations) and sanitized URL query parameters (`parseReservationSearchParams`, `parseEnquiryCategoryParam`).
+   - **Restaurant Timezone Handling (`Asia/Kolkata`):** `src/modules/reservations/timezone.ts` uses `Intl.DateTimeFormat(..., { timeZone: 'Asia/Kolkata', hourCycle: 'h23' })` and UTC calendar arithmetic to evaluate current date, weekday closures (`Monday` closed for spice roasting), the `30`-day advance booking window, configured seating periods (_Morning Coffee & Tiffin_, _Lunch Dining Room_, _Evening Dining Room_), and `60`-minute same-day lead times independently of visitor browser timezone.
+   - **Demonstration Submission Boundaries & Privacy:** `submitDemoReservationRequest` and `submitDemoEnquiryRequest` run strictly locally in memory, returning ephemeral reference IDs (`DEMO-RES-*` / `DEMO-ENQ-*`) and `status: 'demonstration_validated'`. Zero external network requests, zero `localStorage`/`sessionStorage`/cookie/telemetry writes, zero email/SMS delivery, and non-dialable fictional demonstration contacts (`Plot 00`, `+91 80 0000 0000`, `.example` domain) are enforced.
+   - **Future Backend Integration Requirements & Remaining Limitations:** Today's implementation is a frontend demonstration workflow rather than live table inventory or persisted booking management. In Phase 05, `submitDemoReservationRequest` and `submitDemoEnquiryRequest` will be replaced with Zod-validated, rate-limited Server Actions / Route Handlers persisting `pending` reservations and `new` enquiries to Supabase PostgreSQL under RLS, followed by staff confirmation workflows in Phase 04 and notification automation in Phase 06.
 
 ## 8. Testing & Deployment Strategy
 

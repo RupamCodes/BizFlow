@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  areDietaryTagsCompatible,
   filterMenuItems,
   groupMenuItemsByCategory,
   isDietaryTag,
   normalizeSearchQuery,
+  parseMenuSearchParams,
+  resolveDietaryToggle,
 } from '@/modules/menu/filters';
 import { getFeaturedMenuSections, getRestaurantMenu } from '@/modules/menu/queries';
 
@@ -130,5 +133,59 @@ describe('menu search & dietary filtering behaviour', () => {
     expect(
       filterMenuItems(menu.items, menu.categories, { categorySlug: 'unknown-cat' })
     ).toEqual([]);
+  });
+
+  it('rejects contradictory dietary filter combinations and sanitizes malformed URL params', () => {
+    const menu = getRestaurantMenu('saffron-and-salt');
+    expect(menu).not.toBeNull();
+    if (!menu) return;
+
+    expect(areDietaryTagsCompatible(['veg', 'gluten-free'])).toBe(true);
+    expect(areDietaryTagsCompatible(['non-veg', 'gluten-free'])).toBe(true);
+    expect(areDietaryTagsCompatible(['non-veg', 'veg'])).toBe(false);
+    expect(areDietaryTagsCompatible(['non-veg', 'vegan', 'jain'])).toBe(false);
+
+    // Direct call with contradictory filters returns empty deterministically
+    expect(
+      filterMenuItems(menu.items, menu.categories, { dietary: ['non-veg', 'veg'] })
+    ).toEqual([]);
+
+    // Interactive toggle resolves mutual exclusion cleanly
+    const switchedToNonVeg = resolveDietaryToggle(['veg', 'gluten-free'], 'non-veg');
+    expect(switchedToNonVeg.tags).toEqual(['gluten-free', 'non-veg']);
+    expect(switchedToNonVeg.notice).toBeTruthy();
+
+    const switchedToVegan = resolveDietaryToggle(['non-veg'], 'vegan');
+    expect(switchedToVegan.tags).toEqual(['vegan']);
+    expect(switchedToVegan.notice).toBeTruthy();
+
+    // Malformed query params are sanitized without crashing
+    const longQuery = 'a'.repeat(140);
+    const parsedMalformed = parseMenuSearchParams(
+      {
+        category: 'nonexistent-category',
+        q: `\u0000${longQuery}`,
+        dietary: 'veg,non-veg,keto,gluten-free,gluten-free',
+      },
+      menu.categories
+    );
+    expect(parsedMalformed.categorySlug).toBe('all');
+    expect(parsedMalformed.query.length).toBe(80);
+    expect(parsedMalformed.dietary).toEqual(['gluten-free']);
+    expect(parsedMalformed.notice).toBeTruthy();
+
+    // Array parameters are safely ignored
+    const parsedArrays = parseMenuSearchParams(
+      {
+        category: ['small-plates', 'rice-breads'],
+        q: ['dosa', 'kaapi'],
+        dietary: ['veg', 'vegan'],
+      },
+      menu.categories
+    );
+    expect(parsedArrays.categorySlug).toBe('all');
+    expect(parsedArrays.query).toBe('');
+    expect(parsedArrays.dietary).toEqual([]);
+    expect(parsedArrays.notice).toBeTruthy();
   });
 });

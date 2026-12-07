@@ -8,7 +8,6 @@ import {
 } from '@/components/site/editorial-container';
 import { EditorialGrid, SectionHeading } from '@/components/site/editorial-grid';
 import { MediaFrame } from '@/components/site/media-frame';
-import { ReservationPreviewTrigger } from '@/components/site/reservation-preview-trigger';
 import { RestaurantCta } from '@/components/site/restaurant-cta';
 import { RestaurantShell } from '@/components/site/restaurant-shell';
 import { Divider } from '@/components/ui/divider';
@@ -65,7 +64,7 @@ export function RestaurantHomepage({
                   </p>
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <RestaurantCta asChild tone="primary">
-                      <a href={hero.primaryCtaHref}>{hero.primaryCtaLabel}</a>
+                      <Link href={hero.primaryCtaHref}>{hero.primaryCtaLabel}</Link>
                     </RestaurantCta>
                     <RestaurantCta asChild tone="secondary">
                       <Link href={hero.secondaryCtaHref}>
@@ -445,11 +444,23 @@ export function RestaurantHomepage({
                       {visitAndReserve.reservationNote}
                     </p>
 
-                    <ReservationPreviewTrigger
-                      label={visitAndReserve.reservationCtaLabel}
-                      businessName={identity.name}
-                      demoNote={visitAndReserve.reservationNote}
-                    />
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <RestaurantCta asChild tone="primary" className="w-full sm:w-auto">
+                        <Link href={visitAndReserve.reservationCtaHref}>
+                          <span>{visitAndReserve.reservationCtaLabel}</span>
+                          <ArrowRight aria-hidden="true" />
+                        </Link>
+                      </RestaurantCta>
+                      <RestaurantCta
+                        asChild
+                        tone="secondary"
+                        className="w-full sm:w-auto"
+                      >
+                        <Link href={visitAndReserve.enquiryCtaHref}>
+                          <span>{visitAndReserve.enquiryCtaLabel}</span>
+                        </Link>
+                      </RestaurantCta>
+                    </div>
                   </Surface>
                 </div>
               </EditorialGrid>

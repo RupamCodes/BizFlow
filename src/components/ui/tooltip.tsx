@@ -13,7 +13,7 @@ export const TooltipContent = React.forwardRef<
   React.ComponentRef<typeof TooltipPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>
 >(({ className, sideOffset = 6, ...props }, ref) => {
-  const { theme, mode } = useThemeScope();
+  const { theme, mode, scopeClassName } = useThemeScope();
 
   return (
     <TooltipPrimitive.Portal>
@@ -24,6 +24,7 @@ export const TooltipContent = React.forwardRef<
         sideOffset={sideOffset}
         className={cn(
           'z-50 max-w-xs rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] shadow-[var(--shadow-sm)]',
+          scopeClassName,
           className
         )}
         {...props}

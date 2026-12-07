@@ -120,6 +120,9 @@ export interface RestaurantSiteContent {
     contact: ContactConfig;
     reservationNote: string;
     reservationCtaLabel: string;
+    reservationCtaHref: string;
+    enquiryCtaLabel: string;
+    enquiryCtaHref: string;
   };
   visibility: SectionVisibility;
 }

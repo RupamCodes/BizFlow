@@ -22,14 +22,15 @@ This roadmap breaks delivery into incremental, reviewable phases. Each phase req
 - **Status:** Complete (`a3736c8`).
 - **Deliverables:** _Saffron & Salt_ brand mark and SVG favicon, structured demonstration content model (`src/modules/website/`), locally stored & documented CC0/CC-BY hospitality photography (`docs/MEDIA_ATTRIBUTION.md`), responsive editorial homepage (`/s/saffron-and-salt`) covering Hero, Our Story, Signature Dishes, Dining Experience, Gallery Preview, Visit & Demo Reservation dialog, and Footer, verified across `320px`–`1920px`.
 
-## Phase 03B: Interactive Digital Menu & Editorial Gallery _(Current Phase)_
+## Phase 03B: Interactive Digital Menu & Editorial Gallery
 
-- **Status:** Complete (awaiting review).
+- **Status:** Complete (`913bcb5`).
 - **Deliverables:** Canonical menu data & query layer (`src/modules/menu/`, 28 items across 6 categories), interactive QR-ready `/s/[slug]/menu` with category tabs, case-insensitive search, AND-combined dietary filters, allergy guidance, URL state sync, and copy-link button; canonical gallery module (`src/modules/gallery/`, 10 images across 4 categories) + `/s/[slug]/gallery` with keyboard-accessible Radix `Dialog` lightbox; public CC attribution page `/s/[slug]/credits`; unified `RestaurantShell` + `noindex` demo metadata + lazy loading below the fold; verified across `320px`–`1920px`.
 
-## Phase 03C: Guest Reservation & Enquiry Flows
+## Phase 03C: Guest Reservation & Enquiry Flows _(Current Phase)_
 
-- Implement validated table reservation request and customer enquiry UI flows on `/s/[slug]/reserve` and `/s/[slug]/contact` backed by Zod schemas and demonstration confirmation states.
+- **Status:** Complete (awaiting review).
+- **Deliverables:** Zod `4.6.7` validation schemas (`src/core/validation/contact.ts`, `src/modules/reservations/`, `src/modules/enquiries/`), restaurant-local `Asia/Kolkata` timezone & schedule availability engine (closed Monday handling, 30-day advance window, 60-minute same-day notice), validated `/s/[slug]/reservations` and `/s/[slug]/contact` experiences with safe ephemeral demonstration submissions, shared navigation/homepage/footer integration, clipboard fallback & contradictory dietary filter refinements, verified across `320px`–`1920px` in headless Chromium.
 
 ## Phase 04: Business Management Dashboard (Interface 3)
 

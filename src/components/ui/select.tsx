@@ -42,7 +42,7 @@ export const SelectContent = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
 >(({ className, children, position = 'popper', ...props }, ref) => {
-  const { theme, mode } = useThemeScope();
+  const { theme, mode, scopeClassName } = useThemeScope();
 
   return (
     <SelectPrimitive.Portal>
@@ -55,6 +55,7 @@ export const SelectContent = React.forwardRef<
         className={cn(
           'z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-overlay)]',
           position === 'popper' && 'w-[var(--radix-select-trigger-width)]',
+          scopeClassName,
           className
         )}
         {...props}

@@ -8,6 +8,7 @@ export type ThemeMode = 'light' | 'dark';
 interface ThemeScopeValue {
   theme: ThemeName;
   mode: ThemeMode;
+  scopeClassName?: string;
 }
 
 const ThemeScopeContext = React.createContext<ThemeScopeValue>({
@@ -27,16 +28,21 @@ export interface ThemeScopeProps extends React.HTMLAttributes<HTMLDivElement> {
 export function ThemeScope({
   theme,
   mode = 'light',
+  className,
   children,
   ...props
 }: ThemeScopeProps) {
-  const value = React.useMemo(() => ({ theme, mode }), [theme, mode]);
+  const value = React.useMemo(
+    () => ({ theme, mode, scopeClassName: className }),
+    [theme, mode, className]
+  );
 
   return (
     <ThemeScopeContext.Provider value={value}>
       <div
         data-theme={theme}
         data-mode={theme === 'dashboard' ? mode : undefined}
+        className={className}
         {...props}
       >
         {children}

@@ -33,7 +33,7 @@ Grow into a multi-tenant SaaS platform supporting onboarding, custom domains, AI
 1. Signs into the **BizFlow Business Dashboard** via authenticated session.
 2. Reviews today's **Overview**: pending reservations, new enquiries, and active menu count.
 3. Opens **Menu Management**: adds a seasonal dish, updates a price, toggles `is_available` (86'd item), or reorders categories—changes reflect immediately on the public restaurant site.
-4. Opens **Reservations & Enquiries**: filters by status (`pending`, `confirmed`, `declined`, `cancelled`), updates booking status, and records internal staff notes.
+4. Opens **Reservations & Enquiries**: filters by status (`pending`, `confirmed`, `rejected`, `cancelled`, `completed` for reservations; `new`, `in_progress`, `resolved`, `archived` for enquiries), updates statuses, and records internal staff notes.
 5. Opens **Website Content & Branding**: edits hero copy, about story, opening hours, contact details, or swaps curated gallery images.
 
 ## 4. Initial MVP Scope (Prioritizing Interfaces 2 & 3)
@@ -41,9 +41,9 @@ Grow into a multi-tenant SaaS platform supporting onboarding, custom domains, AI
 1. **Business Website (Interface 2):**
    - Home / Brand Story page (hero, culinary philosophy, featured dishes, hours & location).
    - Interactive Digital Menu page (categories, dietary tags, availability indicators, `₹` formatting).
-   - Gallery page (curated photography with captions/alt text).
-   - Reservations page (validated booking request form with confirmation state).
-   - Contact & Enquiries page (validated enquiry form + map/address/hours).
+   - Gallery page (`/s/[slug]/gallery`, curated photography with lightbox & public `/credits` CC attribution).
+   - Reservations page (`/s/[slug]/reservations`, validated `Asia/Kolkata` request form with ephemeral demonstration confirmation; live host confirmation arrives in Phase 04/05).
+   - Contact & Enquiries page (`/s/[slug]/contact`, validated enquiry form with conditional private-dining event fields, fictional contact details, and opening hours—without fabricated Google Maps embeds).
 2. **Business Dashboard (Interface 3):**
    - Authentication (email/password or magic link sign-in, protected routes).
    - Overview workspace (actionable queues for pending reservations and unread enquiries—no fabricated vanity charts).
@@ -58,7 +58,8 @@ Grow into a multi-tenant SaaS platform supporting onboarding, custom domains, AI
 - **FR-2 Live Content Sync:** Edits to menu items, prices, availability, hours, or page sections in the dashboard are reflected on the public business website without redeployment.
 - **FR-3 Input Validation:** All public forms (reservations, enquiries) and dashboard mutations are validated client- and server-side using Zod schemas.
 - **FR-4 Role-Based Access:** Only authenticated members of a business (`owner`, `manager`, `staff`) can access or mutate that business's dashboard data.
-- **FR-5 Indian Hospitality Localization:** Currency defaults to INR (`₹`), phone validation supports Indian mobile formats (`+91` / 10-digit), and dietary tags include _Veg_, _Non-Veg_, _Vegan_, _Jain_, and _Gluten-Free_.
+- **FR-5 Indian Hospitality Localization:** Currency defaults to INR (`₹`), restaurant schedules evaluate strictly in `Asia/Kolkata` (`IST`), phone validation supports Indian `+91`/10-digit formats as well as `+` international numbers, and dietary tags include _Veg_, _Non-Veg_, _Vegan_, _Jain_, and _Gluten-Free_.
+- **FR-6 Demonstration Boundaries & Privacy:** Prior to Phase 05 database integration, reservation and enquiry submissions run strictly client-side in-memory (`demonstration_validated` status) with no live table inventory, zero external SMS/email delivery, zero `localStorage`/`sessionStorage`/cookie/log persistence, and non-routable fictional demonstration contacts (`+91 80 0000 0000`, `.example` email).
 
 ## 6. Non-Functional Requirements
 

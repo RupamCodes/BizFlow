@@ -5,9 +5,14 @@ export function buildRestaurantNavLinks(slug: string): readonly SiteNavItem[] {
   return [
     { key: 'home', label: 'Home', href: `/s/${slug}`, available: true },
     { key: 'menu', label: 'Menu', href: `/s/${slug}/menu`, available: true },
-    { key: 'story', label: 'Our Story', href: `/s/${slug}#story`, available: true },
+    {
+      key: 'reservations',
+      label: 'Reservations',
+      href: `/s/${slug}/reservations`,
+      available: true,
+    },
     { key: 'gallery', label: 'Gallery', href: `/s/${slug}/gallery`, available: true },
-    { key: 'visit', label: 'Visit Us', href: `/s/${slug}#visit`, available: true },
+    { key: 'contact', label: 'Contact', href: `/s/${slug}/contact`, available: true },
   ];
 }
 
@@ -31,7 +36,7 @@ const SAFFRON_AND_SALT_CONTENT: RestaurantSiteContent = {
     subheadline:
       'Whole spices roasted each morning, coastal seafood and slow-simmered lentils by evening, and single-estate Chikmagalur coffee poured through the afternoon.',
     primaryCtaLabel: 'Reserve a Table',
-    primaryCtaHref: '#visit',
+    primaryCtaHref: '/s/saffron-and-salt/reservations',
     secondaryCtaLabel: 'Explore the Menu',
     secondaryCtaHref: '/s/saffron-and-salt/menu',
     hoursSummary: 'Tue – Sun · Coffee Bar 09:00 AM · Dining Room 12:00 PM – 11:00 PM',
@@ -152,8 +157,11 @@ const SAFFRON_AND_SALT_CONTENT: RestaurantSiteContent = {
         'Fictional demonstration details only — this address, phone number, and email do not belong to an operating restaurant.',
     },
     reservationNote:
-      'Interactive table booking and private-dining enquiry submissions are unavailable in this static preview and will be enabled in an upcoming release.',
-    reservationCtaLabel: 'Request a Table (Demo Preview)',
+      'Submit a demonstration table request online (1–8 guests) or send a private dining enquiry for larger gatherings. Requests validate service rules locally without holding live tables.',
+    reservationCtaLabel: 'Reserve a Table',
+    reservationCtaHref: '/s/saffron-and-salt/reservations',
+    enquiryCtaLabel: 'Private Dining & Enquiries',
+    enquiryCtaHref: '/s/saffron-and-salt/contact?category=private-dining',
   },
   visibility: {
     hero: true,

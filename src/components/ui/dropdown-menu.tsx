@@ -12,7 +12,7 @@ export const DropdownMenuContent = React.forwardRef<
   React.ComponentRef<typeof DropdownMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
 >(({ className, sideOffset = 6, ...props }, ref) => {
-  const { theme, mode } = useThemeScope();
+  const { theme, mode, scopeClassName } = useThemeScope();
 
   return (
     <DropdownMenuPrimitive.Portal>
@@ -23,6 +23,7 @@ export const DropdownMenuContent = React.forwardRef<
         sideOffset={sideOffset}
         className={cn(
           'z-50 min-w-[11rem] overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 text-[var(--text-primary)] shadow-[var(--shadow-overlay)]',
+          scopeClassName,
           className
         )}
         {...props}

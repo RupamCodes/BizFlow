@@ -5,7 +5,15 @@ import type { RestaurantSiteContent } from '@/modules/website/types';
 
 export interface RestaurantShellProps {
   content: RestaurantSiteContent;
-  activeNavKey: 'home' | 'menu' | 'story' | 'gallery' | 'visit' | 'credits';
+  activeNavKey:
+    | 'home'
+    | 'menu'
+    | 'story'
+    | 'gallery'
+    | 'visit'
+    | 'reservations'
+    | 'contact'
+    | 'credits';
   children: ReactNode;
 }
 
@@ -38,7 +46,7 @@ export function RestaurantShell({
         links={navigation}
         activeKey={activeNavKey}
         ctaLabel={hero.primaryCtaLabel}
-        ctaHref={`/s/${identity.slug}#visit`}
+        ctaHref={`/s/${identity.slug}/reservations`}
       />
 
       {children}

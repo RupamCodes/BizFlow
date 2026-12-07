@@ -21,7 +21,7 @@ const DEMO_TENANTS: Readonly<Record<string, TenantProfile>> = {
     name: 'Saffron & Salt',
     tagline: 'Contemporary Coastal & Regional Indian Dining Room',
     city: 'Bengaluru',
-    neighborhood: 'Indiranagar, 100 Feet Road',
+    neighborhood: 'Indiranagar (Showcase)',
     currency: 'INR',
     theme: 'restaurant',
   },

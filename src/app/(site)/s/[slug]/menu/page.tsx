@@ -2,18 +2,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { MenuExperience } from '@/components/site/menu-experience';
 import { RestaurantShell } from '@/components/site/restaurant-shell';
-import { isDietaryTag } from '@/modules/menu/filters';
+import { parseMenuSearchParams } from '@/modules/menu/filters';
 import { getRestaurantMenu } from '@/modules/menu/queries';
-import type { DietaryTag } from '@/modules/menu/types';
 import { getRestaurantSiteContent } from '@/modules/website/demo-content';
 
 interface TenantMenuPageProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-function pickString(value: string | string[] | undefined): string | undefined {
-  return typeof value === 'string' ? value : undefined;
 }
 
 export async function generateMetadata({
@@ -51,31 +46,19 @@ export default async function TenantMenuPage({
   }
 
   const resolvedSearch = await searchParams;
-  const rawCategory = pickString(resolvedSearch.category);
-  const rawQuery = pickString(resolvedSearch.q);
-  const rawDietary = pickString(resolvedSearch.dietary);
-
-  const initialCategorySlug =
-    rawCategory && menu.categories.some((c) => c.slug === rawCategory && c.isVisible)
-      ? rawCategory
-      : 'all';
-
-  const initialDietary: DietaryTag[] = rawDietary
-    ? rawDietary
-        .split(',')
-        .map((t) => t.trim())
-        .filter(isDietaryTag)
-    : [];
+  const parsed = parseMenuSearchParams(resolvedSearch, menu.categories);
 
   return (
     <RestaurantShell content={content} activeNavKey="menu">
       <MenuExperience
         businessName={content.identity.name}
         neighborhood={content.identity.neighborhood}
+        reserveHref={`/s/${content.identity.slug}/reservations`}
         menu={menu}
-        initialCategorySlug={initialCategorySlug}
-        initialQuery={rawQuery ?? ''}
-        initialDietary={initialDietary}
+        initialCategorySlug={parsed.categorySlug}
+        initialQuery={parsed.query}
+        initialDietary={parsed.dietary}
+        initialParamNotice={parsed.notice}
       />
     </RestaurantShell>
   );

@@ -20,8 +20,21 @@ describe('restaurant site, gallery, and featured menu integration', () => {
       true
     );
     expect(
+      content?.navigation.some((n) => n.href === '/s/saffron-and-salt/reservations')
+    ).toBe(true);
+    expect(
       content?.navigation.some((n) => n.href === '/s/saffron-and-salt/gallery')
     ).toBe(true);
+    expect(
+      content?.navigation.some((n) => n.href === '/s/saffron-and-salt/contact')
+    ).toBe(true);
+    expect(content?.hero.primaryCtaHref).toBe('/s/saffron-and-salt/reservations');
+    expect(content?.visitAndReserve.reservationCtaHref).toBe(
+      '/s/saffron-and-salt/reservations'
+    );
+    expect(content?.visitAndReserve.enquiryCtaHref).toBe(
+      '/s/saffron-and-salt/contact?category=private-dining'
+    );
   });
 
   it('returns null for unknown or malformed tenant slugs across website and gallery', () => {

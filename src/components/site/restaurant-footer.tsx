@@ -53,6 +53,12 @@ export function RestaurantFooter({
                 </Link>
               ))}
               <Link
+                href={`/s/${identity.slug}#story`}
+                className="w-fit text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)]"
+              >
+                Our Story
+              </Link>
+              <Link
                 href={`/s/${identity.slug}/credits`}
                 className="w-fit text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)]"
               >

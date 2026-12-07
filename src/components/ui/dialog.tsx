@@ -36,7 +36,7 @@ export const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, ...props }, ref) => {
-  const { theme, mode } = useThemeScope();
+  const { theme, mode, scopeClassName } = useThemeScope();
 
   return (
     <DialogPrimitive.Portal>
@@ -49,6 +49,7 @@ export const DialogContent = React.forwardRef<
           'fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2',
           'rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 text-[var(--text-primary)] shadow-[var(--shadow-overlay)]',
           'focus:outline-none',
+          scopeClassName,
           className
         )}
         {...props}
