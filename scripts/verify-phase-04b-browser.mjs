@@ -4,7 +4,8 @@ import jsQR from 'jsqr';
 
 const CDP_PORT = Number(process.env.CDP_PORT || 9235);
 const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:3012';
-const OUT_DIR = '/Users/rupamdolui/bizflow/review/screenshots/phase-04b';
+const OUT_DIR =
+  process.env.OUT_DIR || '/Users/rupamdolui/bizflow/review/screenshots/phase-04b';
 
 async function getPageWsUrl() {
   const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`);
@@ -407,7 +408,19 @@ async function main() {
   })()`);
   await waitForText(cdp, 'while dishes remain assigned');
   await captureViewport(cdp, '07-categories-nonempty-blocked.png');
-  await clickByText(cdp, 'button', 'Close');
+  // Escape is the accessible dialog dismissal path and avoids relying on a visual
+  // button label after responsive layout assertions.
+  await cdp.send('Input.dispatchKeyEvent', {
+    type: 'keyDown',
+    key: 'Escape',
+    code: 'Escape',
+  });
+  await cdp.send('Input.dispatchKeyEvent', {
+    type: 'keyUp',
+    key: 'Escape',
+    code: 'Escape',
+  });
+  await new Promise((r) => setTimeout(r, 150));
 
   // Create new empty category, reorder up, toggle visibility, then delete cleanly
   await clickByText(cdp, 'button', 'Add Category');
