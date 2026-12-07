@@ -1,0 +1,478 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  FolderKanban,
+  Printer,
+  ShieldCheck,
+} from 'lucide-react';
+import { DashboardPageHeader } from '@/components/dashboard/dashboard-shell';
+import { useMenuDemoState } from '@/components/dashboard/menu-demo-state-provider';
+import { BrandMark } from '@/components/site/brand-mark';
+import { Alert } from '@/components/ui/alert';
+import { StatusBadge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Surface } from '@/components/ui/surface';
+import { ThemeScope } from '@/components/ui/theme-scope';
+import { sanitizePlainText } from '@/core/validation/contact';
+import { buildTenantMenuQrDestination, generateMenuQrArtifacts } from '@/modules/menu/qr';
+
+type SignagePresetKey = 'table-tent' | 'counter-stand' | 'takeaway-card';
+
+const SIGNAGE_PRESET_META: Readonly<
+  Record<
+    SignagePresetKey,
+    {
+      label: string;
+      headline: string;
+      subcopy: string;
+      badgeLabel: string;
+    }
+  >
+> = {
+  'table-tent': {
+    label: 'Dining Table Tent Card',
+    headline: 'Scan to explore our menu',
+    subcopy:
+      'Coastal small plates, fermented dosa & single-estate coffee · allergen & dietary filters included.',
+    badgeLabel: 'Table Menu',
+  },
+  'counter-stand': {
+    label: 'Reception & Host Stand Signage',
+    headline: 'Preview today’s seasonal kitchen menu',
+    subcopy:
+      'Browse live availability, Jain & gluten-free selections, and evening specials before you’re seated.',
+    badgeLabel: 'Host Desk',
+  },
+  'takeaway-card': {
+    label: 'Takeaway & Hospitality Card',
+    headline: 'Discover Saffron & Salt online',
+    subcopy:
+      'Bookmark our full menu, seasonal tastings, and Bengaluru courtyard hours anytime.',
+    badgeLabel: 'Digital Menu',
+  },
+};
+
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  window.setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+
+export interface QrManagerWorkspaceProps {
+  configuredAppUrl?: string;
+}
+
+const subscribeNoop = () => () => {};
+
+export function QrManagerWorkspace({ configuredAppUrl }: QrManagerWorkspaceProps) {
+  const { businessSlug, menuSummary } = useMenuDemoState();
+  const runtimeOrigin = React.useSyncExternalStore(
+    subscribeNoop,
+    () => window.location.origin,
+    () => undefined
+  );
+  const [presetKey, setPresetKey] = React.useState<SignagePresetKey>('table-tent');
+  const [tableLabelInput, setTableLabelInput] = React.useState('');
+  const [copyStatus, setCopyStatus] = React.useState<'idle' | 'copied' | 'fallback'>(
+    'idle'
+  );
+  const [downloadStatus, setDownloadStatus] = React.useState<string | null>(null);
+  const manualLinkInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  const destination = React.useMemo(
+    () =>
+      buildTenantMenuQrDestination(businessSlug, {
+        configuredBaseUrl: configuredAppUrl,
+        runtimeOrigin,
+      }),
+    [businessSlug, configuredAppUrl, runtimeOrigin]
+  );
+
+  const artifacts = React.useMemo(() => {
+    if (!destination) return null;
+    return generateMenuQrArtifacts(
+      destination.destinationUrl,
+      `Scannable QR code linking to ${destination.businessName} digital menu at ${destination.destinationUrl}`
+    );
+  }, [destination]);
+
+  if (!destination || !artifacts) {
+    return (
+      <Alert variant="destructive" title="Unable to resolve QR destination">
+        No valid tenant workspace could be resolved for QR generation.
+      </Alert>
+    );
+  }
+
+  const preset = SIGNAGE_PRESET_META[presetKey];
+  const safeTableBadge = sanitizePlainText(tableLabelInput).slice(0, 24);
+
+  const handleCopyLink = async () => {
+    setDownloadStatus(null);
+    try {
+      if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+        throw new Error('Clipboard API unavailable');
+      }
+      await navigator.clipboard.writeText(destination.destinationUrl);
+      setCopyStatus('copied');
+      window.setTimeout(() => {
+        setCopyStatus((curr) => (curr === 'copied' ? 'idle' : curr));
+      }, 2500);
+    } catch {
+      setCopyStatus('fallback');
+      window.setTimeout(() => {
+        manualLinkInputRef.current?.focus();
+        manualLinkInputRef.current?.select();
+      }, 20);
+    }
+  };
+
+  const handleDownloadPng = () => {
+    const pngBlob = new Blob([Uint8Array.from(artifacts.pngBytes)], {
+      type: 'image/png',
+    });
+    const filename = `${businessSlug}-menu-qr.png`;
+    triggerBlobDownload(pngBlob, filename);
+    setDownloadStatus(
+      `Downloaded ${filename} (${artifacts.pngPixelSize}×${artifacts.pngPixelSize} px PNG).`
+    );
+  };
+
+  const handleDownloadSvg = () => {
+    const svgBlob = new Blob([artifacts.svgMarkup], {
+      type: 'image/svg+xml;charset=utf-8',
+    });
+    const filename = `${businessSlug}-menu-qr.svg`;
+    triggerBlobDownload(svgBlob, filename);
+    setDownloadStatus(`Downloaded ${filename} (crisp vector SVG).`);
+  };
+
+  const handlePrintSignage = () => {
+    window.print();
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Screen-only workspace guidance and header */}
+      <div className="space-y-6 print:hidden">
+        <DashboardPageHeader
+          as="h1"
+          title="Menu QR Code & Table Signage"
+          description="Generate local high-contrast SVG/PNG QR codes and printable hospitality table tents pointing directly to Saffron & Salt's public menu."
+          actions={
+            <>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/dashboard/menu">
+                  <ArrowLeft aria-hidden="true" />
+                  <span>Back to Menu Manager</span>
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/dashboard/menu/categories">
+                  <FolderKanban aria-hidden="true" />
+                  <span>Categories</span>
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link
+                  href={destination.relativeMenuPath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink aria-hidden="true" />
+                  <span>Open Target Menu</span>
+                </Link>
+              </Button>
+              <Button variant="primary" size="sm" onClick={handlePrintSignage}>
+                <Printer aria-hidden="true" />
+                <span>Print Table Signage</span>
+              </Button>
+            </>
+          }
+        />
+
+        {destination.isLocalDevelopmentUrl && destination.limitationNotice ? (
+          <Alert
+            variant="warning"
+            title="Local Preview URL Encoded (Smartphone Limitation)"
+          >
+            {destination.limitationNotice}
+          </Alert>
+        ) : (
+          <Alert variant="success" title="Public HTTPS Destination Active">
+            This QR code points to your verified public digital menu URL (
+            <code className="font-[family-name:var(--font-mono)] text-[11px]">
+              {destination.destinationUrl}
+            </code>
+            ) and is ready for table printing.
+          </Alert>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 print:block">
+        {/* Left Column: Controls, Target URL, Downloads (Hidden during Print) */}
+        <div className="space-y-5 xl:col-span-5 print:hidden">
+          <Surface padding="md" className="space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                  QR Destination &amp; Specifications
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  Generated locally in your workspace with Level H (30%) error correction
+                  and 4-module quiet zone.
+                </p>
+              </div>
+              <StatusBadge variant="success" className="shrink-0 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <ShieldCheck aria-hidden="true" className="size-3 shrink-0" />
+                  <span>ECC H</span>
+                </span>
+              </StatusBadge>
+            </div>
+
+            <div className="space-y-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-3">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--text-muted)] uppercase">
+                <span>Encoded Menu URL</span>
+                <span className="font-[family-name:var(--font-mono)]">
+                  {destination.isLocalDevelopmentUrl ? 'Local Dev' : 'Public HTTPS'}
+                </span>
+              </div>
+              <p
+                data-testid="qr-destination-url"
+                className="font-[family-name:var(--font-mono)] text-xs font-medium break-words text-[var(--text-primary)]"
+              >
+                {destination.destinationUrl}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="primary" size="sm" onClick={handleDownloadPng}>
+                <Download aria-hidden="true" />
+                <span>Download PNG ({artifacts.pngPixelSize}px)</span>
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleDownloadSvg}>
+                <Download aria-hidden="true" />
+                <span>Download SVG</span>
+              </Button>
+              <Button variant="secondary" size="sm" onClick={handleCopyLink}>
+                {copyStatus === 'copied' ? (
+                  <>
+                    <Check aria-hidden="true" />
+                    <span>Copied Link</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy aria-hidden="true" />
+                    <span>Copy Menu Link</span>
+                  </>
+                )}
+              </Button>
+            </div>
+
+            {copyStatus === 'fallback' ? (
+              <div
+                role="region"
+                aria-label="Manual link copy fallback"
+                className="space-y-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-3"
+              >
+                <p className="text-xs font-medium text-[var(--text-primary)]">
+                  Clipboard permission unavailable — copy the link manually below:
+                </p>
+                <div className="flex items-center gap-2">
+                  <Input
+                    ref={manualLinkInputRef}
+                    readOnly
+                    value={destination.destinationUrl}
+                    aria-label="Manual menu URL copy field"
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="font-[family-name:var(--font-mono)] text-xs"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      manualLinkInputRef.current?.focus();
+                      manualLinkInputRef.current?.select();
+                    }}
+                  >
+                    Select
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+
+            {downloadStatus ? (
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-xs font-medium text-[var(--status-success-fg)]"
+              >
+                {downloadStatus}
+              </p>
+            ) : null}
+
+            <div className="grid grid-cols-2 gap-3 border-t border-[var(--border-subtle)] pt-3 text-xs">
+              <div>
+                <p className="text-[var(--text-muted)]">Matrix Resolution</p>
+                <p className="mt-0.5 font-[family-name:var(--font-mono)] font-medium text-[var(--text-primary)] tabular-nums">
+                  {artifacts.moduleCount} × {artifacts.moduleCount} modules
+                </p>
+              </div>
+              <div>
+                <p className="text-[var(--text-muted)]">Catalog Context</p>
+                <p className="mt-0.5 font-[family-name:var(--font-mono)] font-medium text-[var(--text-primary)] tabular-nums">
+                  {menuSummary.availableItems} dishes ·{' '}
+                  {menuSummary.visibleCategoriesCount} sections
+                </p>
+              </div>
+            </div>
+          </Surface>
+
+          <Surface padding="md" className="space-y-4">
+            <div>
+              <h2 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                Signage Card Options
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                Customize printed card framing before clicking Print Table Signage.
+              </p>
+            </div>
+
+            <Field id="signage-preset" label="Card Placement Preset">
+              <Select
+                value={presetKey}
+                onValueChange={(value) => setPresetKey(value as SignagePresetKey)}
+              >
+                <SelectTrigger id="signage-preset" aria-label="Card placement preset">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="table-tent">Dining Table Tent Card</SelectItem>
+                  <SelectItem value="counter-stand">
+                    Reception &amp; Host Stand
+                  </SelectItem>
+                  <SelectItem value="takeaway-card">Takeaway Card</SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
+
+            <Field
+              id="signage-table-label"
+              label="Optional Table / Location Tag"
+              description="Leave blank for general table tents, or enter a short tag like Table 04 or Courtyard."
+            >
+              <Input
+                id="signage-table-label"
+                maxLength={24}
+                value={tableLabelInput}
+                onChange={(e) => setTableLabelInput(e.target.value)}
+                placeholder="e.g., Table 04 · Courtyard"
+              />
+            </Field>
+          </Surface>
+        </div>
+
+        {/* Right Column / Print Target: Saffron & Salt Editorial Table Signage */}
+        <div className="xl:col-span-7 print:w-full">
+          <div className="mb-2 flex items-center justify-between text-xs text-[var(--text-muted)] print:hidden">
+            <span className="font-medium tracking-wider uppercase">
+              Print Signage Preview
+            </span>
+            <span>{preset.label} · High-contrast white quiet zone</span>
+          </div>
+
+          <ThemeScope theme="restaurant">
+            <article
+              data-testid="qr-print-signage"
+              aria-label="Printable Saffron and Salt digital menu table signage"
+              className="mx-auto flex w-full max-w-md flex-col items-center rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-7 py-8 text-center text-[var(--text-primary)] shadow-[var(--shadow-sm)] sm:px-10 sm:py-10 print:mx-auto print:my-6 print:max-w-[120mm] print:border print:border-zinc-900 print:bg-white print:p-8 print:shadow-none"
+            >
+              <div className="flex items-center gap-2 text-[11px] font-medium tracking-[var(--tracking-wider)] text-[var(--accent-primary)] uppercase">
+                <span>{preset.badgeLabel}</span>
+                {safeTableBadge ? (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{safeTableBadge}</span>
+                  </>
+                ) : null}
+              </div>
+
+              <div className="mt-4">
+                <BrandMark name={destination.businessName} subtitle="Indiranagar" />
+              </div>
+
+              <h2 className="mt-5 font-[family-name:var(--font-display)] text-2xl tracking-tight text-[var(--text-primary)] sm:text-[1.75rem]">
+                {preset.headline}
+              </h2>
+
+              <p className="mt-2 max-w-xs text-xs leading-relaxed text-[var(--text-secondary)]">
+                {preset.subcopy}
+              </p>
+
+              {/* High-contrast isolated QR container with strict white backdrop */}
+              <div className="mt-6 rounded-[var(--radius-md)] border border-zinc-200 bg-white p-3.5 shadow-2xs print:border-zinc-900/20 print:shadow-none">
+                <svg
+                  data-testid="qr-code-svg"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox={`0 0 ${artifacts.moduleCount} ${artifacts.moduleCount}`}
+                  shapeRendering="crispEdges"
+                  role="img"
+                  aria-label={`QR code linking to ${destination.destinationUrl}`}
+                  className="size-56 sm:size-64 print:size-56"
+                >
+                  <rect
+                    width={artifacts.moduleCount}
+                    height={artifacts.moduleCount}
+                    fill="#FFFFFF"
+                  />
+                  <path d={artifacts.svgPathData} fill="#09090B" />
+                </svg>
+              </div>
+
+              <p className="mt-4 font-[family-name:var(--font-mono)] text-[11px] break-all text-[var(--text-secondary)]">
+                {destination.destinationUrl}
+              </p>
+
+              {destination.isLocalDevelopmentUrl ? (
+                <p className="mt-2 max-w-xs text-[10px] leading-relaxed text-[var(--text-muted)]">
+                  Preview link (local development host) — deploy under a public HTTPS
+                  domain before table printing for external guest phones.
+                </p>
+              ) : null}
+
+              <div className="mt-6 flex w-full items-center justify-between border-t border-[var(--border-subtle)] pt-4 text-[10px] tracking-wider text-[var(--text-muted)] uppercase">
+                <span>100 Feet Road, Indiranagar</span>
+                <span>Powered by BizFlow</span>
+              </div>
+            </article>
+          </ThemeScope>
+        </div>
+      </div>
+    </div>
+  );
+}

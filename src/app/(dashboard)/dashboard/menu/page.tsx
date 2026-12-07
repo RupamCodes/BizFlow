@@ -1,17 +1,27 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { DashboardPreviewDestination } from '@/components/dashboard/dashboard-preview-destination';
-import { getDashboardSectionPreview } from '@/modules/dashboard/queries';
+import { MenuManagerWorkspace } from '@/components/dashboard/menu-manager-workspace';
+import { sanitizeRawSearchInput } from '@/modules/menu/filters';
 
 export const metadata: Metadata = {
-  title: 'Menu Management Preview',
+  title: 'Menu Manager',
+  description:
+    'Interactive restaurant menu management workspace for updating dishes, INR pricing, daily availability, and featured placements.',
 };
 
-export default function DashboardMenuPreviewPage() {
-  const preview = getDashboardSectionPreview('menu');
-  if (!preview) {
-    notFound();
-  }
+interface DashboardMenuPageProps {
+  searchParams: Promise<{ category?: string }>;
+}
 
-  return <DashboardPreviewDestination preview={preview} />;
+export default async function DashboardMenuPage({
+  searchParams,
+}: DashboardMenuPageProps) {
+  const resolved = await searchParams;
+  const initialCategorySlug = sanitizeRawSearchInput(resolved.category).trim() || 'all';
+
+  return (
+    <MenuManagerWorkspace
+      key={initialCategorySlug}
+      initialCategorySlug={initialCategorySlug}
+    />
+  );
 }

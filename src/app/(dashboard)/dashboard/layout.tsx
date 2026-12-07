@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { DashboardAppShell } from '@/components/dashboard/dashboard-app-shell';
+import { MenuDemoStateProvider } from '@/components/dashboard/menu-demo-state-provider';
 import { getDashboardOverview } from '@/modules/dashboard/queries';
+import { getRestaurantMenu } from '@/modules/menu/queries';
 
 export const metadata: Metadata = {
   title: {
@@ -27,16 +29,23 @@ export default function DashboardRootLayout({
     notFound();
   }
 
+  const initialMenu = getRestaurantMenu(overview.workspace.businessSlug);
+  if (!initialMenu) {
+    notFound();
+  }
+
   return (
-    <DashboardAppShell
-      workspace={overview.workspace}
-      navCounts={{
-        menuItems: overview.metrics.totalMenuItems,
-        pendingReservations: overview.metrics.pendingReservationsCount,
-        newEnquiries: overview.metrics.newEnquiriesCount,
-      }}
-    >
-      {children}
-    </DashboardAppShell>
+    <MenuDemoStateProvider initialMenu={initialMenu}>
+      <DashboardAppShell
+        workspace={overview.workspace}
+        navCounts={{
+          menuItems: overview.metrics.totalMenuItems,
+          pendingReservations: overview.metrics.pendingReservationsCount,
+          newEnquiries: overview.metrics.newEnquiriesCount,
+        }}
+      >
+        {children}
+      </DashboardAppShell>
+    </MenuDemoStateProvider>
   );
 }

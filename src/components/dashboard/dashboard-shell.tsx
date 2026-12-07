@@ -65,6 +65,7 @@ export interface DashboardShellProps {
   businessName: string;
   businessLocation?: string;
   activeKey?: DashboardNavKey;
+  breadcrumbTrail?: readonly string[];
   onSelectNav?: (key: DashboardNavKey) => void;
   navItems?: readonly DashboardNavItem[];
   isDemoMode?: boolean;
@@ -80,6 +81,7 @@ export function DashboardShell({
   businessName,
   businessLocation = 'Bengaluru',
   activeKey = 'overview',
+  breadcrumbTrail,
   onSelectNav,
   navItems = DEFAULT_DASHBOARD_NAV_ITEMS,
   isDemoMode = true,
@@ -94,6 +96,8 @@ export function DashboardShell({
 
   const activeItem = navItems.find((item) => item.key === activeKey);
   const activeLabel = activeItem?.label ?? activeKey;
+  const resolvedBreadcrumbs =
+    breadcrumbTrail && breadcrumbTrail.length > 0 ? breadcrumbTrail : [activeLabel];
 
   const initials = businessName
     .split(/\s+/)
@@ -249,7 +253,7 @@ export function DashboardShell({
   return (
     <div
       className={cn(
-        'flex w-full bg-[var(--bg-canvas)] text-[var(--text-primary)]',
+        'flex w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] print:block print:min-h-0 print:bg-white',
         embedded
           ? 'min-h-[34rem] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)]'
           : 'min-h-dvh',
@@ -259,7 +263,7 @@ export function DashboardShell({
       {/* Persistent Desktop Sidebar */}
       <aside
         aria-label="Workspace sidebar"
-        className="hidden w-[var(--sidebar-width)] shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:sticky lg:top-0 lg:flex lg:h-dvh"
+        className="hidden w-[var(--sidebar-width)] shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:sticky lg:top-0 lg:flex lg:h-dvh print:hidden"
       >
         <div className="flex h-[var(--topbar-height)] items-center justify-between border-b border-[var(--border-subtle)] px-4">
           <Link
@@ -277,7 +281,7 @@ export function DashboardShell({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-[var(--topbar-height)] items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 backdrop-blur-xs sm:px-6">
+        <header className="sticky top-0 z-20 flex h-[var(--topbar-height)] items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 backdrop-blur-xs sm:px-6 print:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
@@ -310,15 +314,32 @@ export function DashboardShell({
               <span className="hidden truncate text-xs font-medium text-[var(--text-muted)] sm:inline">
                 {businessName}
               </span>
-              <span
-                aria-hidden="true"
-                className="hidden text-[var(--border-strong)] sm:inline"
-              >
-                /
-              </span>
-              <span className="truncate text-sm font-medium text-[var(--text-primary)]">
-                {activeLabel}
-              </span>
+              {resolvedBreadcrumbs.map((segment, index) => {
+                const isLast = index === resolvedBreadcrumbs.length - 1;
+                return (
+                  <React.Fragment key={`${segment}-${index}`}>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'text-[var(--border-strong)]',
+                        index === 0 ? 'hidden sm:inline' : 'inline'
+                      )}
+                    >
+                      /
+                    </span>
+                    <span
+                      className={cn(
+                        'truncate text-sm',
+                        isLast
+                          ? 'font-medium text-[var(--text-primary)]'
+                          : 'font-medium text-[var(--text-secondary)]'
+                      )}
+                    >
+                      {segment}
+                    </span>
+                  </React.Fragment>
+                );
+              })}
             </nav>
           </div>
 
@@ -327,8 +348,8 @@ export function DashboardShell({
           ) : null}
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-[var(--container-dashboard)]">
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
+          <div className="mx-auto w-full max-w-[var(--container-dashboard)] print:max-w-none">
             {children}
           </div>
         </main>

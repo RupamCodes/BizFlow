@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { DashboardPageHeader } from '@/components/dashboard/dashboard-shell';
+import {
+  OverviewMenuAvailabilitySection,
+  OverviewMenuDemoNotice,
+  OverviewMenuKpiCards,
+} from '@/components/dashboard/overview-menu-live-slots';
 import { Alert } from '@/components/ui/alert';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -61,7 +66,6 @@ export function OperationalOverview({ overview }: OperationalOverviewProps) {
     workspace,
     businessLocalDateDisplay,
     metrics,
-    menuSummary,
     reservationQueue,
     enquiryInbox,
     websiteSummary,
@@ -77,6 +81,8 @@ export function OperationalOverview({ overview }: OperationalOverviewProps) {
         search metadata for preview isolation; authentication and role-based database
         access are deferred to Phase 05.
       </Alert>
+
+      <OverviewMenuDemoNotice />
 
       <DashboardPageHeader
         as="h1"
@@ -107,16 +113,7 @@ export function OperationalOverview({ overview }: OperationalOverviewProps) {
       {/* Restrained Operational KPI Strip */}
       <section aria-label="Operational summary metrics">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <MetricDisplay
-            label="Total Menu Items"
-            value={metrics.totalMenuItems}
-            caption={`${metrics.visibleMenuCategories} active categories in catalog`}
-          />
-          <MetricDisplay
-            label="Available Dishes"
-            value={metrics.availableMenuItems}
-            caption={`${metrics.unavailableMenuItems} unavailable today`}
-          />
+          <OverviewMenuKpiCards />
           <MetricDisplay
             label="Pending Reservations"
             value={metrics.pendingReservationsCount}
@@ -327,76 +324,8 @@ export function OperationalOverview({ overview }: OperationalOverviewProps) {
 
       {/* Secondary Row: Menu Availability + Website Overview + Recent Activity */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-12">
-        {/* Menu Availability Summary */}
-        <section
-          aria-labelledby="overview-menu-heading"
-          className="min-w-0 space-y-3 xl:col-span-5"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2
-                id="overview-menu-heading"
-                className="text-base font-semibold tracking-tight text-[var(--text-primary)]"
-              >
-                Menu Availability Summary
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Live counts from canonical catalog ({menuSummary.featuredItemsCount}{' '}
-                homepage signatures).
-              </p>
-            </div>
-            <Link
-              href="/dashboard/menu"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] transition-colors hover:text-[var(--accent-primary-hover)]"
-            >
-              <span>Menu preview</span>
-              <ArrowRight aria-hidden="true" className="size-3.5" />
-            </Link>
-          </div>
-
-          <Surface padding="md" className="space-y-4">
-            <div className="space-y-3">
-              {menuSummary.categoryBreakdown.map((category) => {
-                const ratioPercent =
-                  category.totalCount > 0
-                    ? Math.round((category.availableCount / category.totalCount) * 100)
-                    : 0;
-                return (
-                  <div key={category.id} className="space-y-1.5">
-                    <div className="flex items-baseline justify-between gap-2 text-xs">
-                      <span className="font-medium text-[var(--text-primary)]">
-                        {category.name}
-                      </span>
-                      <span className="font-[family-name:var(--font-mono)] text-[var(--text-secondary)] tabular-nums">
-                        {category.availableCount}/{category.totalCount} available
-                      </span>
-                    </div>
-                    <div
-                      aria-hidden="true"
-                      className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]"
-                    >
-                      <div
-                        className="h-full bg-[var(--accent-primary)]"
-                        style={{ width: `${ratioPercent}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {menuSummary.unavailableItemNames.length > 0 ? (
-              <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3 py-2.5 text-xs text-[var(--text-secondary)]">
-                <p className="font-medium text-[var(--text-primary)]">
-                  Unavailable items ({menuSummary.unavailableItems})
-                </p>
-                <p className="mt-0.5 leading-relaxed">
-                  {menuSummary.unavailableItemNames.join(' · ')}
-                </p>
-              </div>
-            ) : null}
-          </Surface>
-        </section>
+        {/* Menu Availability Summary (Live Workspace State Slot) */}
+        <OverviewMenuAvailabilitySection />
 
         {/* Website Surfaces Overview */}
         <section

@@ -47,7 +47,7 @@ Grow into a multi-tenant SaaS platform supporting onboarding, custom domains, AI
 2. **Business Dashboard (Interface 3):**
    - Authentication (email/password or magic link sign-in, protected routes — deferred until Phase 05; currently `/dashboard` operates as an unauthenticated demonstration workspace).
    - Operational Overview workspace (`/dashboard`, derived canonical menu metrics paired with synthetic queues for pending reservations, recent enquiry previews, website surface status, and derived activity—no fabricated revenue/sales charts).
-   - Menu & QR Manager (`/dashboard/menu`, Phase 04B preview).
+   - Menu & QR Manager (`/dashboard/menu`, `/dashboard/menu/categories`, `/dashboard/menu/qr` — interactive in-memory workspace menu CRUD, category ordering/safeguards, local SVG/PNG QR export, and print-only table signage; public `/s/[slug]/menu` remains on the canonical catalog snapshot until backend persistence ships in Phase 05).
    - Reservations Manager (`/dashboard/reservations`, Phase 04C preview).
    - Enquiries Manager (`/dashboard/enquiries`, Phase 04C preview).
    - Website Content & Settings (`/dashboard/website` & `/dashboard/settings`, Phase 04D previews).
@@ -60,6 +60,7 @@ Grow into a multi-tenant SaaS platform supporting onboarding, custom domains, AI
 - **FR-4 Role-Based Access:** Only authenticated members of a business (`owner`, `manager`, `staff`) can access or mutate that business's dashboard data.
 - **FR-5 Indian Hospitality Localization:** Currency defaults to INR (`₹`), restaurant schedules evaluate strictly in `Asia/Kolkata` (`IST`), phone validation supports Indian `+91`/10-digit formats as well as `+` international numbers, and dietary tags include _Veg_, _Non-Veg_, _Vegan_, _Jain_, and _Gluten-Free_.
 - **FR-6 Demonstration Boundaries & Privacy:** Prior to Phase 05 database integration, reservation and enquiry submissions run strictly client-side in-memory (`demonstration_validated` status) with no live table inventory, zero external SMS/email delivery, zero `localStorage`/`sessionStorage`/cookie/log persistence, and non-routable fictional demonstration contacts (`+91 80 0000 0000`, `.example` email).
+- **FR-7 Demonstration Menu & QR Management Boundaries:** Dashboard menu/category edits inside `/dashboard/menu*` operate in a workspace-scoped in-memory React session (updating `/dashboard` Overview and sidebar metrics during navigation, resetting cleanly on reload or via explicit reset, without mutating canonical seed constants or persisting across reloads). QR signage links to the tenant-scoped `/s/[slug]/menu` path, generates SVG and PNG locally without external services, and surfaces a prominent localhost/local-host scan limitation notice unless hosted under a public HTTPS origin.
 
 ## 6. Non-Functional Requirements
 

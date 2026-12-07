@@ -33,8 +33,22 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Respect user reduced-motion preferences */
+/* Print styling for QR Table Signage */
+@page {
+  size: auto;
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+    min-height: 0 !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  /* Respect user reduced-motion preferences */
   *,
   *::before,
   *::after {

@@ -2,12 +2,15 @@
 
 BizFlow is a modular, multi-tenant business management and web presence platform for small and medium-sized businesses. Its initial focus is restaurants and cafés in India, pairing a bespoke customer-facing hospitality website (_Saffron & Salt_ demo) with an owner-facing operational dashboard.
 
-> **Current Phase:** Phase 04A — Business Dashboard Shell & Operational Overview (`/dashboard` operational overview workspace with persistent sidebar shell, BizFlow SVG identity & route-scoped favicons, live canonical menu metrics + synthetic reservation/enquiry queues, responsive mobile drawer, and Phase `04B`/`04C`/`04D` navigation foundations).
+> **Current Phase:** Phase 04B — Interactive Menu Manager & QR Management (`/dashboard/menu`, `/dashboard/menu/categories`, and `/dashboard/menu/qr` with in-memory workspace state synced across the dashboard shell and Operational Overview, INR integer-paise validation, non-empty category deletion protection, local SVG/PNG QR export, and print-isolated table signage).
 
 ## Public & Dashboard Routes (_Saffron & Salt_ Demo)
 
-- `/dashboard` — Operational overview dashboard (unauthenticated demo workspace)
-- `/dashboard/menu`, `/dashboard/reservations`, `/dashboard/enquiries`, `/dashboard/website`, `/dashboard/settings` — Scheduled Phase `04B`–`04D` destination previews
+- `/dashboard` — Operational overview dashboard (live workspace menu counts + synthetic reservation/enquiry queues)
+- `/dashboard/menu` — Interactive Menu Manager (search, multi-filter, sort, desktop table + responsive cards, create/edit Sheet, inline availability/featured toggles, delete dialog, catalog reset)
+- `/dashboard/menu/categories` — Category Manager (create/edit dialog, visibility switch, up/down reorder, assigned item links, non-empty deletion prevention)
+- `/dashboard/menu/qr` — Local Menu QR Code & Print Table Signage (High-ECC SVG & PNG downloads, clipboard fallback, localhost notice, print-isolated signage view)
+- `/dashboard/reservations`, `/dashboard/enquiries`, `/dashboard/website`, `/dashboard/settings` — Scheduled Phase `04C`–`04D` destination previews
 - `/s/saffron-and-salt` — Editorial homepage (Hero, Story, Signature Dishes, Spaces, Gallery Preview, Visit)
 - `/s/saffron-and-salt/menu` — Interactive digital menu (search, sections, dietary filters, URL sync, clipboard fallback)
 - `/s/saffron-and-salt/gallery` — Editorial photo gallery with accessible keyboard lightbox
@@ -24,10 +27,10 @@ BizFlow is a modular, multi-tenant business management and web presence platform
 - [Media Attribution](docs/MEDIA_ATTRIBUTION.md) — Sources, creators, dimensions, and Creative Commons licenses for local hospitality photography.
 - [Implementation Roadmap](docs/ROADMAP.md) — Incremental, gated delivery phases (`02A` → `02B` → `03A` → `03B` → `03C` → `04A`–`04D` → `05` → post-MVP expansion).
 
-## Tech Stack (Current Phase 04A Baseline)
+## Tech Stack (Current Phase 04B Baseline)
 
 - **Framework:** Next.js `16.5.0` (App Router) with React `19.3.1` & TypeScript `5.9.3` (strict mode)
-- **Validation:** Zod `4.6.7` (shared reservation, enquiry, and contact schemas)
+- **Validation & QR:** Zod `4.6.7` (shared reservation, enquiry, and menu/category schemas), `qr@0.7.2` (zero-dependency local SVG/PNG QR generator), `jsqr@1.4.0` (dev-only independent QR verification)
 - **Styling & UI:** Tailwind CSS `4.3.5` (`@tailwindcss/postcss`), selectively customized Radix UI primitives, `class-variance-authority`, `lucide-react`
 - **Tooling:** ESLint `9.39.5`, Prettier `3.10.2`, Vitest `5.1.2`
 - **Runtime:** Node.js `>=22.0.0` (tested on Node `v26.4.0` Active LTS; aligns with Vercel supported Node.js `22.x`/`24.x`/`26.x` LTS lines, excluding EOL Node 20)

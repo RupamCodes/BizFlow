@@ -34,14 +34,15 @@ This roadmap breaks delivery into incremental, reviewable phases. Each phase req
 
 ## Phase 04: Business Management Dashboard (Interface 3)
 
-### Phase 04A: Dashboard Shell & Operational Overview _(Current Phase)_
+### Phase 04A: Dashboard Shell & Operational Overview
 
-- **Status:** Complete (awaiting review).
+- **Status:** Complete (`84ce3f8`).
 - **Deliverables:** Geometric `BizFlowBrand` SVG mark & scoped dashboard/restaurant favicons, structured dashboard domain module (`src/modules/dashboard/`), persistent desktop/mobile `DashboardShell` + `DashboardAppShell` navigation (`Overview`, `Menu`, `Reservations`, `Enquiries`, `Website`, `Settings`), unauthenticated demonstration overview (`/dashboard`) with live canonical menu metrics and derived synthetic booking/enquiry queues, plus honest Phase `04B`–`04D` preview routes; verified across `320px`–`1920px`.
 
-### Phase 04B: Menu Manager & QR Management
+### Phase 04B: Menu Manager & QR Management _(Current Phase)_
 
-- Implement interactive category/dish management, `₹` price editing, availability (`is_available`) toggles, and digital menu QR generation for `/dashboard/menu`.
+- **Status:** Complete (awaiting review).
+- **Deliverables:** Extended `src/modules/menu/` domain layer (`assets.ts`, `management-types.ts`, `validation.ts`, `management.ts`, `qr.ts`), `MenuDemoStateProvider` synchronizing live catalog mutations across `/dashboard`, sidebar badges, `/dashboard/menu` (search/multi-filter/sort, desktop table + responsive cards, create/edit `Sheet` with unsaved-changes guard, inline availability & featured switches, delete confirmation, reset catalog), `/dashboard/menu/categories` (dialog CRUD, duplicate check, visibility switch, reorder, non-empty deletion prevention), and `/dashboard/menu/qr` (local `qr` SVG/PNG generation independently verified via `jsqr`, clipboard fallback, localhost notice, and `@media print` isolated signage); verified across `320px`–`1920px` in headless Chromium.
 
 ### Phase 04C: Reservations & Enquiries Management
 

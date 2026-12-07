@@ -8,6 +8,7 @@ import {
   type DashboardNavItem,
   type DashboardNavKey,
 } from '@/components/dashboard/dashboard-shell';
+import { useMenuDemoState } from '@/components/dashboard/menu-demo-state-provider';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { DashboardWorkspaceContext } from '@/modules/dashboard/types';
@@ -32,6 +33,12 @@ function resolveActiveKeyFromPathname(pathname: string): DashboardNavKey {
   return 'overview';
 }
 
+function resolveBreadcrumbTrail(pathname: string): readonly string[] | undefined {
+  if (pathname === '/dashboard/menu/categories') return ['Menu', 'Categories'];
+  if (pathname === '/dashboard/menu/qr') return ['Menu', 'QR Code'];
+  return undefined;
+}
+
 export function DashboardAppShell({
   workspace,
   navCounts,
@@ -39,6 +46,8 @@ export function DashboardAppShell({
 }: DashboardAppShellProps) {
   const pathname = usePathname();
   const activeKey = resolveActiveKeyFromPathname(pathname);
+  const breadcrumbTrail = resolveBreadcrumbTrail(pathname);
+  const { menuSummary } = useMenuDemoState();
 
   const navItems: readonly DashboardNavItem[] = [
     {
@@ -51,7 +60,7 @@ export function DashboardAppShell({
       key: 'menu',
       label: 'Menu',
       href: '/dashboard/menu',
-      badge: String(navCounts.menuItems),
+      badge: String(menuSummary.totalItems),
       group: 'operations',
     },
     {
@@ -87,6 +96,7 @@ export function DashboardAppShell({
       businessName={workspace.businessName}
       businessLocation={workspace.businessTypeLabel}
       activeKey={activeKey}
+      breadcrumbTrail={breadcrumbTrail}
       navItems={navItems}
       isDemoMode={workspace.isDemonstrationWorkspace}
       accountDisplayName={workspace.account.displayName}
