@@ -33,6 +33,126 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Premium redesign: architectural dashboard + coastal editorial surfaces */
+[data-theme='dashboard'] .dashboard-rail {
+  background: #111817;
+  border-right: 1px solid rgb(255 255 255 / 0.08);
+  color: #e9efed;
+}
+
+[data-theme='dashboard'] .dashboard-rail :is(p, span, a, button) {
+  --text-primary: #f4f7f6;
+  --text-secondary: #aebbb7;
+  --text-muted: #71817b;
+  --bg-hover: rgb(255 255 255 / 0.07);
+  --accent-primary: #7de0cf;
+  --accent-subtle: rgb(125 224 207 / 0.12);
+}
+
+[data-theme='dashboard'] .dashboard-nav-item-active {
+  background: linear-gradient(90deg, rgb(125 224 207 / 0.16), transparent);
+  box-shadow: inset 2px 0 0 #7de0cf;
+}
+
+[data-theme='dashboard'] .dashboard-shell main > div {
+  animation: dashboard-field-in var(--motion-ui) var(--ease-out-expo) both;
+}
+
+[data-theme='dashboard'] .dashboard-shell table {
+  border-collapse: separate;
+  border-spacing: 0 0.35rem;
+}
+
+[data-theme='dashboard'] .dashboard-shell tbody tr {
+  box-shadow: 0 1px 0 rgb(9 24 23 / 0.06);
+  transition:
+    transform var(--motion-micro) var(--ease-out-expo),
+    box-shadow var(--motion-ui) var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  [data-theme='dashboard'] .dashboard-shell tbody tr:hover {
+    transform: translateX(3px);
+    box-shadow:
+      -3px 0 0 var(--accent-primary),
+      0 9px 24px rgb(9 24 23 / 0.08);
+  }
+}
+
+[data-theme='dashboard'] .dashboard-shell [role='switch'] {
+  transition:
+    transform var(--motion-micro) var(--ease-out-expo),
+    box-shadow var(--motion-ui) var(--ease-out-expo);
+}
+
+[data-theme='dashboard'] .dashboard-shell [role='switch']:hover {
+  box-shadow: 0 0 0 4px rgb(11 107 99 / 0.1);
+}
+
+[data-theme='dashboard'] .dashboard-shell [data-radix-popper-content-wrapper] {
+  transform-origin: top right;
+}
+
+.editorial-hero::before {
+  position: absolute;
+  inset: 0 auto 0 7%;
+  width: 1px;
+  background: var(--accent-primary);
+  content: '';
+  opacity: 0.55;
+}
+
+.editorial-hero-media {
+  clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
+}
+
+[data-theme='restaurant'] .restaurant-nav {
+  box-shadow: 0 1px 0 rgb(28 25 23 / 0.03);
+}
+
+[data-theme='restaurant'] .restaurant-nav::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+  content: '';
+  opacity: 0.5;
+}
+
+[data-theme='restaurant'] main > section:nth-of-type(odd) {
+  position: relative;
+}
+
+[data-theme='restaurant'] main > section:nth-of-type(odd)::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - min(37.5rem, 45vw));
+  width: 1px;
+  background: rgb(168 62 37 / 0.08);
+  content: '';
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  [data-theme='restaurant'] main > section:nth-of-type(odd)::after {
+    left: 1.25rem;
+  }
+}
+
+@keyframes dashboard-field-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Print styling for QR Table Signage */
 @page {
   size: auto;

@@ -58,7 +58,7 @@ export function RestaurantNav({
   return (
     <header
       className={cn(
-        'w-full border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-xs',
+        'restaurant-nav w-full border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 backdrop-blur-md',
         sticky && 'sticky top-0 z-30',
         className
       )}
@@ -94,7 +94,7 @@ export function RestaurantNav({
           {links.map((link) => {
             const isActive = link.key === activeKey;
             const classes = cn(
-              'cursor-pointer border-b pb-0.5 text-sm whitespace-nowrap transition-colors duration-[var(--duration-fast)]',
+              'relative cursor-pointer border-b pb-0.5 text-sm whitespace-nowrap transition-[color,border-color,letter-spacing] duration-[var(--motion-ui)] ease-[var(--ease-out-expo)] hover:tracking-[0.02em]',
               isActive
                 ? 'border-[var(--accent-primary)] font-medium text-[var(--text-primary)]'
                 : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'

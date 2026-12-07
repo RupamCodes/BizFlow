@@ -10,6 +10,7 @@ import { EditorialGrid, SectionHeading } from '@/components/site/editorial-grid'
 import { MediaFrame } from '@/components/site/media-frame';
 import { RestaurantCta } from '@/components/site/restaurant-cta';
 import { RestaurantShell } from '@/components/site/restaurant-shell';
+import { CinematicHero } from '@/components/site/cinematic-hero';
 import { Divider } from '@/components/ui/divider';
 import { Surface } from '@/components/ui/surface';
 import type { GalleryEntry } from '@/modules/gallery/types';
@@ -44,55 +45,77 @@ export function RestaurantHomepage({
       <main>
         {/* 1. Editorial Hero */}
         {visibility.hero ? (
-          <EditorialSection
-            spacing="sm"
-            surface="canvas"
-            className="pt-8 sm:pt-14 sm:pb-18"
-          >
-            <EditorialContainer>
-              <EditorialGrid columns="asymmetric" className="items-center gap-y-8">
-                <div className="space-y-6 lg:col-span-5">
-                  <p className="text-xs font-medium tracking-[var(--tracking-wider)] text-[var(--accent-primary)] uppercase">
-                    {hero.eyebrow}
-                  </p>
-                  <h1 className="font-[family-name:var(--font-display)] text-[2.5rem] leading-[1.03] tracking-[var(--tracking-tight)] text-[var(--text-primary)] sm:text-5xl lg:text-[3.5rem]">
-                    {hero.headline}
-                    <em className="italic">{hero.headlineAccent}</em>
-                  </h1>
-                  <p className="max-w-md text-base leading-relaxed text-[var(--text-secondary)]">
-                    {hero.subheadline}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <RestaurantCta asChild tone="primary">
-                      <Link href={hero.primaryCtaHref}>{hero.primaryCtaLabel}</Link>
-                    </RestaurantCta>
-                    <RestaurantCta asChild tone="secondary">
-                      <Link href={hero.secondaryCtaHref}>
-                        <span>{hero.secondaryCtaLabel}</span>
-                        <ArrowRight aria-hidden="true" />
-                      </Link>
-                    </RestaurantCta>
+          <CinematicHero>
+            <EditorialSection
+              spacing="sm"
+              surface="canvas"
+              className="editorial-hero overflow-hidden pt-8 sm:pt-14 sm:pb-18"
+            >
+              <EditorialContainer>
+                <EditorialGrid columns="asymmetric" className="items-center gap-y-8">
+                  <div className="space-y-6 lg:col-span-5">
+                    <p
+                      data-hero-reveal
+                      className="text-xs font-medium tracking-[var(--tracking-wider)] text-[var(--accent-primary)] uppercase"
+                    >
+                      {hero.eyebrow}
+                    </p>
+                    <h1
+                      data-hero-reveal
+                      className="font-[family-name:var(--font-display)] text-[2.75rem] leading-[0.95] tracking-[var(--tracking-tighter)] text-[var(--text-primary)] sm:text-5xl lg:text-[4.5rem]"
+                    >
+                      {hero.headline}
+                      <em className="italic">{hero.headlineAccent}</em>
+                    </h1>
+                    <p
+                      data-hero-reveal
+                      className="max-w-md text-base leading-relaxed text-[var(--text-secondary)]"
+                    >
+                      {hero.subheadline}
+                    </p>
+                    <div
+                      data-hero-reveal
+                      className="flex flex-wrap items-center gap-3 pt-1"
+                    >
+                      <RestaurantCta asChild tone="primary">
+                        <Link href={hero.primaryCtaHref}>{hero.primaryCtaLabel}</Link>
+                      </RestaurantCta>
+                      <RestaurantCta asChild tone="secondary">
+                        <Link href={hero.secondaryCtaHref}>
+                          <span>{hero.secondaryCtaLabel}</span>
+                          <ArrowRight aria-hidden="true" />
+                        </Link>
+                      </RestaurantCta>
+                    </div>
+                    <p
+                      data-hero-reveal
+                      className="border-t border-[var(--border-hairline)] pt-4 text-xs tracking-wide text-[var(--text-muted)] tabular-nums"
+                    >
+                      {hero.hoursSummary}
+                    </p>
                   </div>
-                  <p className="border-t border-[var(--border-hairline)] pt-4 text-xs tracking-wide text-[var(--text-muted)] tabular-nums">
-                    {hero.hoursSummary}
-                  </p>
-                </div>
 
-                <div className="lg:col-span-7">
-                  <MediaFrame aspect="3/2" caption={hero.image.caption}>
-                    <Image
-                      src={hero.image.src}
-                      alt={hero.image.alt}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 58vw"
-                      className="object-cover object-center"
-                    />
-                  </MediaFrame>
-                </div>
-              </EditorialGrid>
-            </EditorialContainer>
-          </EditorialSection>
+                  <div className="lg:col-span-7">
+                    <MediaFrame
+                      aspect="3/2"
+                      caption={hero.image.caption}
+                      className="editorial-hero-media"
+                    >
+                      <Image
+                        data-hero-image
+                        src={hero.image.src}
+                        alt={hero.image.alt}
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 58vw"
+                        className="object-cover object-center"
+                      />
+                    </MediaFrame>
+                  </div>
+                </EditorialGrid>
+              </EditorialContainer>
+            </EditorialSection>
+          </CinematicHero>
         ) : null}
 
         {/* 2. Restaurant Story */}

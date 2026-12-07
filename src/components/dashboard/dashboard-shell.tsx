@@ -130,11 +130,11 @@ export function DashboardShell({
     const isActive = item.key === activeKey;
 
     const classes = cn(
-      'flex min-h-[var(--control-md)] w-full cursor-pointer items-center justify-between rounded-[var(--radius-md)] px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]',
+      'dashboard-nav-item group relative flex min-h-[var(--control-md)] w-full cursor-pointer items-center justify-between rounded-[var(--radius-md)] px-2.5 py-2 text-sm transition-[background-color,color,transform] duration-[var(--motion-ui)] ease-[var(--ease-out-expo)]',
       closeOnSelect && 'min-h-[var(--control-touch)]',
       isActive
-        ? 'bg-[var(--accent-subtle)] font-medium text-[var(--accent-primary)]'
-        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+        ? 'dashboard-nav-item-active font-medium text-[var(--accent-primary)]'
+        : 'text-[var(--text-secondary)] hover:translate-x-0.5 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
     );
 
     const inner = (
@@ -253,7 +253,7 @@ export function DashboardShell({
   return (
     <div
       className={cn(
-        'flex w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] print:block print:min-h-0 print:bg-white',
+        'dashboard-shell flex w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] print:block print:min-h-0 print:bg-white',
         embedded
           ? 'min-h-[34rem] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)]'
           : 'min-h-dvh',
@@ -263,9 +263,9 @@ export function DashboardShell({
       {/* Persistent Desktop Sidebar */}
       <aside
         aria-label="Workspace sidebar"
-        className="hidden w-[var(--sidebar-width)] shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:sticky lg:top-0 lg:flex lg:h-dvh print:hidden"
+        className="dashboard-rail hidden w-[var(--sidebar-width)] shrink-0 flex-col lg:sticky lg:top-0 lg:flex lg:h-dvh print:hidden"
       >
-        <div className="flex h-[var(--topbar-height)] items-center justify-between border-b border-[var(--border-subtle)] px-4">
+        <div className="flex h-[var(--topbar-height)] items-center justify-between border-b border-white/10 px-4">
           <Link
             href={navItems[0]?.href ?? '/dashboard'}
             className="rounded-[var(--radius-sm)] focus-visible:outline-offset-4"
@@ -281,7 +281,7 @@ export function DashboardShell({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-[var(--topbar-height)] items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 backdrop-blur-xs sm:px-6 print:hidden">
+        <header className="sticky top-0 z-20 flex h-[var(--topbar-height)] items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 px-4 backdrop-blur-md sm:px-6 print:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
