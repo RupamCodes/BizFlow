@@ -45,12 +45,12 @@ Grow into a multi-tenant SaaS platform supporting onboarding, custom domains, AI
    - Reservations page (`/s/[slug]/reservations`, validated `Asia/Kolkata` request form with ephemeral demonstration confirmation; live host confirmation arrives in Phase 04/05).
    - Contact & Enquiries page (`/s/[slug]/contact`, validated enquiry form with conditional private-dining event fields, fictional contact details, and opening hours—without fabricated Google Maps embeds).
 2. **Business Dashboard (Interface 3):**
-   - Authentication (email/password or magic link sign-in, protected routes).
-   - Overview workspace (actionable queues for pending reservations and unread enquiries—no fabricated vanity charts).
-   - Menu Manager (CRUD for categories and menu items, price editing, availability toggle).
-   - Reservations Manager (list, filter by date/status, status transitions, staff notes).
-   - Enquiries Manager (list, status transitions: `new` → `in_progress` → `resolved`, staff notes).
-   - Website Content & Settings (business profile, opening hours, contact info, editable page sections, media library picker).
+   - Authentication (email/password or magic link sign-in, protected routes — deferred until Phase 05; currently `/dashboard` operates as an unauthenticated demonstration workspace).
+   - Operational Overview workspace (`/dashboard`, derived canonical menu metrics paired with synthetic queues for pending reservations, recent enquiry previews, website surface status, and derived activity—no fabricated revenue/sales charts).
+   - Menu & QR Manager (`/dashboard/menu`, Phase 04B preview).
+   - Reservations Manager (`/dashboard/reservations`, Phase 04C preview).
+   - Enquiries Manager (`/dashboard/enquiries`, Phase 04C preview).
+   - Website Content & Settings (`/dashboard/website` & `/dashboard/settings`, Phase 04D previews).
 
 ## 5. Functional Requirements
 

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import {
   CalendarClock,
   Globe,
@@ -11,6 +12,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { BizFlowBrand } from '@/components/dashboard/bizflow-brand';
 import { Avatar } from '@/components/ui/avatar';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,19 +28,23 @@ import {
 export type DashboardNavKey =
   'overview' | 'menu' | 'reservations' | 'enquiries' | 'website' | 'settings';
 
+export type DashboardNavGroup = 'operations' | 'configuration';
+
 export interface DashboardNavItem {
   key: DashboardNavKey;
   label: string;
+  href?: string;
   badge?: string;
+  group?: DashboardNavGroup;
 }
 
 export const DEFAULT_DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
-  { key: 'overview', label: 'Overview' },
-  { key: 'menu', label: 'Menu' },
-  { key: 'reservations', label: 'Reservations' },
-  { key: 'enquiries', label: 'Enquiries' },
-  { key: 'website', label: 'Website' },
-  { key: 'settings', label: 'Settings' },
+  { key: 'overview', label: 'Overview', group: 'operations' },
+  { key: 'menu', label: 'Menu', group: 'operations' },
+  { key: 'reservations', label: 'Reservations', group: 'operations' },
+  { key: 'enquiries', label: 'Enquiries', group: 'operations' },
+  { key: 'website', label: 'Website', group: 'configuration' },
+  { key: 'settings', label: 'Settings', group: 'configuration' },
 ];
 
 const NAV_ICONS: Record<DashboardNavKey, React.ComponentType<{ className?: string }>> = {
@@ -50,12 +56,20 @@ const NAV_ICONS: Record<DashboardNavKey, React.ComponentType<{ className?: strin
   settings: Settings,
 };
 
+const GROUP_LABELS: Record<DashboardNavGroup, string> = {
+  operations: 'Operations',
+  configuration: 'Presence & Workspace',
+};
+
 export interface DashboardShellProps {
   businessName: string;
   businessLocation?: string;
   activeKey?: DashboardNavKey;
   onSelectNav?: (key: DashboardNavKey) => void;
   navItems?: readonly DashboardNavItem[];
+  isDemoMode?: boolean;
+  accountDisplayName?: string;
+  accountRoleLabel?: string;
   headerActions?: React.ReactNode;
   children: React.ReactNode;
   embedded?: boolean;
@@ -68,12 +82,18 @@ export function DashboardShell({
   activeKey = 'overview',
   onSelectNav,
   navItems = DEFAULT_DASHBOARD_NAV_ITEMS,
+  isDemoMode = true,
+  accountDisplayName = 'Demonstration Operator',
+  accountRoleLabel = 'Preview Workspace',
   headerActions,
   children,
   embedded = false,
   className,
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+
+  const activeItem = navItems.find((item) => item.key === activeKey);
+  const activeLabel = activeItem?.label ?? activeKey;
 
   const initials = businessName
     .split(/\s+/)
@@ -83,43 +103,147 @@ export function DashboardShell({
     .join('')
     .toUpperCase();
 
-  const renderNavList = (closeOnSelect: boolean) => (
-    <nav aria-label="Workspace navigation" className="flex flex-col gap-0.5 px-3 py-3">
-      {navItems.map((item) => {
-        const Icon = NAV_ICONS[item.key];
-        const isActive = item.key === activeKey;
+  const groupedSections = React.useMemo(() => {
+    const operations = navItems.filter(
+      (item) => (item.group ?? 'operations') === 'operations'
+    );
+    const configuration = navItems.filter((item) => item.group === 'configuration');
+    const sections: Array<{
+      group: DashboardNavGroup;
+      items: readonly DashboardNavItem[];
+    }> = [];
+    if (operations.length > 0) {
+      sections.push({ group: 'operations', items: operations });
+    }
+    if (configuration.length > 0) {
+      sections.push({ group: 'configuration', items: configuration });
+    }
+    return sections;
+  }, [navItems]);
 
-        return (
-          <button
-            key={item.key}
-            type="button"
-            aria-current={isActive ? 'page' : undefined}
-            onClick={() => {
-              onSelectNav?.(item.key);
-              if (closeOnSelect) {
-                setMobileOpen(false);
-              }
-            }}
+  const renderNavItem = (item: DashboardNavItem, closeOnSelect: boolean) => {
+    const Icon = NAV_ICONS[item.key];
+    const isActive = item.key === activeKey;
+
+    const classes = cn(
+      'flex min-h-[var(--control-md)] w-full cursor-pointer items-center justify-between rounded-[var(--radius-md)] px-2.5 py-2 text-sm transition-colors duration-[var(--duration-fast)]',
+      closeOnSelect && 'min-h-[var(--control-touch)]',
+      isActive
+        ? 'bg-[var(--accent-subtle)] font-medium text-[var(--accent-primary)]'
+        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+    );
+
+    const inner = (
+      <>
+        <span className="flex min-w-0 items-center gap-2.5">
+          <Icon aria-hidden="true" className="size-4 shrink-0" />
+          <span className="truncate">{item.label}</span>
+        </span>
+        {item.badge ? (
+          <span
             className={cn(
-              'flex h-9 w-full cursor-pointer items-center justify-between rounded-[var(--radius-md)] px-2.5 text-sm transition-colors duration-[var(--duration-fast)]',
+              'rounded-[var(--radius-sm)] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[11px] leading-none tabular-nums',
               isActive
-                ? 'bg-[var(--accent-subtle)] font-medium text-[var(--accent-primary)]'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)]'
+                : 'text-[var(--text-muted)]'
             )}
           >
-            <span className="flex items-center gap-2.5">
-              <Icon aria-hidden="true" className="size-4 shrink-0" />
-              <span>{item.label}</span>
+            {item.badge}
+          </span>
+        ) : null}
+      </>
+    );
+
+    if (item.href) {
+      return (
+        <Link
+          key={item.key}
+          href={item.href}
+          aria-current={isActive ? 'page' : undefined}
+          onClick={() => {
+            onSelectNav?.(item.key);
+            if (closeOnSelect) {
+              setMobileOpen(false);
+            }
+          }}
+          className={classes}
+        >
+          {inner}
+        </Link>
+      );
+    }
+
+    return (
+      <button
+        key={item.key}
+        type="button"
+        aria-current={isActive ? 'page' : undefined}
+        onClick={() => {
+          onSelectNav?.(item.key);
+          if (closeOnSelect) {
+            setMobileOpen(false);
+          }
+        }}
+        className={classes}
+      >
+        {inner}
+      </button>
+    );
+  };
+
+  const renderSidebarBody = (closeOnSelect: boolean) => (
+    <>
+      <div className="border-b border-[var(--border-subtle)] px-4 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <Avatar alt={businessName} fallback={initials || 'BF'} size="sm" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+              {businessName}
+            </p>
+            <p className="truncate text-xs text-[var(--text-muted)]">
+              {businessLocation}
+            </p>
+          </div>
+        </div>
+        {isDemoMode ? (
+          <div className="mt-2.5 flex items-center justify-between rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-2 py-1 text-[11px] text-[var(--text-secondary)]">
+            <span className="truncate">Demonstration workspace</span>
+            <span className="font-[family-name:var(--font-mono)] text-[10px] font-medium text-[var(--accent-primary)] uppercase">
+              Demo
             </span>
-            {item.badge ? (
-              <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--text-muted)] tabular-nums">
-                {item.badge}
-              </span>
-            ) : null}
-          </button>
-        );
-      })}
-    </nav>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-3 py-3">
+        <nav
+          aria-label={
+            closeOnSelect ? 'Mobile workspace navigation' : 'Workspace navigation'
+          }
+          className="space-y-5"
+        >
+          {groupedSections.map((section) => (
+            <div key={section.group} className="space-y-1">
+              <p className="px-2.5 pb-1 text-[11px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
+                {GROUP_LABELS[section.group]}
+              </p>
+              <div className="flex flex-col gap-0.5">
+                {section.items.map((item) => renderNavItem(item, closeOnSelect))}
+              </div>
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      <div className="border-t border-[var(--border-subtle)] px-4 py-3">
+        <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+          {accountDisplayName}
+        </p>
+        <p className="truncate text-[11px] text-[var(--text-muted)]">
+          {accountRoleLabel}
+        </p>
+      </div>
+    </>
   );
 
   return (
@@ -132,42 +256,28 @@ export function DashboardShell({
         className
       )}
     >
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-[var(--sidebar-width)] shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:flex">
+      {/* Persistent Desktop Sidebar */}
+      <aside
+        aria-label="Workspace sidebar"
+        className="hidden w-[var(--sidebar-width)] shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:sticky lg:top-0 lg:flex lg:h-dvh"
+      >
         <div className="flex h-[var(--topbar-height)] items-center justify-between border-b border-[var(--border-subtle)] px-4">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex size-6 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--accent-primary)] font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--accent-foreground)]">
-              B
-            </span>
-            <span className="text-sm font-semibold tracking-tight">BizFlow</span>
-          </div>
-          <StatusBadge variant="neutral">Workspace</StatusBadge>
+          <Link
+            href={navItems[0]?.href ?? '/dashboard'}
+            className="rounded-[var(--radius-sm)] focus-visible:outline-offset-4"
+            aria-label="BizFlow — Operational Overview"
+          >
+            <BizFlowBrand />
+          </Link>
+          {isDemoMode ? <StatusBadge variant="neutral">Preview</StatusBadge> : null}
         </div>
 
-        <div className="border-b border-[var(--border-subtle)] px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <Avatar alt={businessName} fallback={initials || 'BF'} size="sm" />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-[var(--text-primary)]">
-                {businessName}
-              </p>
-              <p className="truncate text-xs text-[var(--text-muted)]">
-                {businessLocation}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto">{renderNavList(false)}</div>
-
-        <div className="border-t border-[var(--border-subtle)] px-4 py-3 text-xs text-[var(--text-muted)]">
-          Foundation shell preview
-        </div>
+        {renderSidebarBody(false)}
       </aside>
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-[var(--topbar-height)] items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 sm:px-6">
+        <header className="sticky top-0 z-20 flex h-[var(--topbar-height)] items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 backdrop-blur-xs sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
@@ -175,28 +285,41 @@ export function DashboardShell({
                   variant="outline"
                   size="icon-sm"
                   aria-label="Open workspace navigation"
-                  className="lg:hidden"
+                  className="min-h-[var(--control-touch)] min-w-[var(--control-touch)] lg:min-h-[var(--control-sm)] lg:min-w-[var(--control-sm)] lg:hidden"
                 >
                   <MenuIcon />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="p-0">
-                <SheetHeader className="border-b border-[var(--border-subtle)] px-4 py-4">
-                  <SheetTitle>{businessName}</SheetTitle>
-                  <SheetDescription>BizFlow workspace navigation</SheetDescription>
+              <SheetContent side="left" className="flex flex-col p-0">
+                <SheetHeader className="border-b border-[var(--border-subtle)] px-4 py-3.5">
+                  <div className="flex items-center gap-2">
+                    <BizFlowBrand subtitle="Preview" />
+                  </div>
+                  <SheetTitle className="sr-only">
+                    {businessName} — BizFlow Workspace
+                  </SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Navigate between dashboard operations and workspace previews.
+                  </SheetDescription>
                 </SheetHeader>
-                {renderNavList(true)}
+                {renderSidebarBody(true)}
               </SheetContent>
             </Sheet>
-            <span className="truncate text-xs font-medium text-[var(--text-muted)]">
-              {businessName}
-            </span>
-            <span aria-hidden="true" className="text-[var(--border-strong)]">
-              /
-            </span>
-            <span className="truncate text-sm font-medium text-[var(--text-primary)] capitalize">
-              {activeKey}
-            </span>
+
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2">
+              <span className="hidden truncate text-xs font-medium text-[var(--text-muted)] sm:inline">
+                {businessName}
+              </span>
+              <span
+                aria-hidden="true"
+                className="hidden text-[var(--border-strong)] sm:inline"
+              >
+                /
+              </span>
+              <span className="truncate text-sm font-medium text-[var(--text-primary)]">
+                {activeLabel}
+              </span>
+            </nav>
           </div>
 
           {headerActions ? (
@@ -204,11 +327,11 @@ export function DashboardShell({
           ) : null}
         </header>
 
-        <div className="flex-1 p-4 sm:p-6">
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-[var(--container-dashboard)]">
             {children}
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );
@@ -218,6 +341,7 @@ export interface DashboardPageHeaderProps {
   title: string;
   description?: string;
   actions?: React.ReactNode;
+  as?: 'h1' | 'h2';
   className?: string;
 }
 
@@ -225,8 +349,10 @@ export function DashboardPageHeader({
   title,
   description,
   actions,
+  as = 'h2',
   className,
 }: DashboardPageHeaderProps) {
+  const HeadingTag = as;
   return (
     <div
       className={cn(
@@ -235,9 +361,9 @@ export function DashboardPageHeader({
       )}
     >
       <div className="min-w-0 space-y-1">
-        <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+        <HeadingTag className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
           {title}
-        </h2>
+        </HeadingTag>
         {description ? (
           <p className="text-sm text-[var(--text-secondary)]">{description}</p>
         ) : null}

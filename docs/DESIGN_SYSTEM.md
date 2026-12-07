@@ -84,7 +84,7 @@ Fonts are loaded per route group so dashboard routes never pay the download cost
 
 ### Layout Foundations
 
-- **Dashboard (`src/components/dashboard/dashboard-shell.tsx`):** `DashboardShell` (desktop sidebar, mobile `Sheet` nav drawer, contextual top bar), `DashboardPageHeader`.
+- **Dashboard (`src/components/dashboard/`):** `BizFlowBrand` (geometric deep-teal brand SVG separate from restaurant assets), `DashboardShell` (sticky desktop sidebar with Operations & Presence/Workspace nav groups, demonstration workspace context badge, mobile `Sheet` drawer with focus return, contextual top bar), `DashboardAppShell` (route-aware active nav & live overview badge counts), `DashboardPageHeader`, `OperationalOverview` (desktop semantic table + `<640px` stacked mobile reservation cards, PII-free enquiry preview, menu category availability bars), and `DashboardPreviewDestination`.
 - **Restaurant (`src/components/site/`):** `EditorialContainer`, `EditorialSection`, `EditorialGrid`, `SectionHeading`, `RestaurantNav`, `MediaFrame` (`4/3`, `3/2`, `4/5`, `16/9`), `RestaurantCta`.
 
 ---
@@ -117,5 +117,6 @@ export function ExampleForm() {
 
 - **Keyboard & Focus:** Every interactive primitive uses semantic HTML or Radix UI accessibility primitives (`aria-invalid`, `aria-busy`, `aria-current`, `role="alert"`, focus trapping in `Dialog`/`Sheet`) and `:focus-visible` `2px` outlines.
 - **Target Standard:** Designed around WCAG 2.2 AA contrast and focus visibility practices (contrast verified on token pairs; formal third-party accessibility certification has not yet been performed).
-- **Responsive Breakpoints:** Mobile-first (`390px`), tablet (`768px`), small desktop (`1024px` where `DashboardShell` reveals the persistent sidebar), and desktop (`1440px`).
+- **Responsive Breakpoints & Decisions:** Mobile-first (`320px` & `390px`) where `/dashboard` swaps wide tables for clean stacked mobile cards (`sm:hidden`) and collapses navigation into an accessible left `Sheet`; tablet (`768px`) keeps content cards full-width above desktop grids; small desktop (`1024px` where `DashboardShell` reveals the persistent `240px` sidebar) transitions primary split grids cleanly at `xl:` (`1280px`) so inner columns never overflow; desktop (`1440px` & `1920px`).
+- **Route Favicon Isolation:** Platform and `/dashboard/*` routes use BizFlow's dark/teal SVG icon (`src/app/icon.svg`), whereas tenant restaurant routes override it cleanly with Saffron & Salt's hospitality arch icon (`src/app/(site)/s/[slug]/icon.svg`).
 - **Development Preview:** `/dev/design-system` renders the live component matrix and layout foundations in development (`NODE_ENV !== 'production'`) and returns `404` (`notFound()`) in production builds.

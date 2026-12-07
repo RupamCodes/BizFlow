@@ -36,7 +36,7 @@ bizflow/
 │   │   ├── (site)/                 # Interface 2: Customer-facing business website
 │   │   │   └── s/[slug]/           # Tenant-scoped public routes (home, menu, gallery, reservations, contact, credits)
 │   │   ├── (dashboard)/            # Interface 3: Owner/staff workspace
-│   │   │   └── dashboard/          # Overview, menu, reservations, enquiries, content, settings
+│   │   │   └── dashboard/          # Layout shell + Overview (/dashboard) + Phase 04B-04D previews (/menu, /reservations, /enquiries, /website, /settings)
 │   │   ├── (auth)/                 # Sign-in, sign-out, auth callback routes
 │   │   ├── api/                    # Minimal HTTP endpoints (health, webhooks if needed)
 │   │   ├── layout.tsx              # Root layout & font/metadata setup
@@ -54,6 +54,7 @@ bizflow/
 │   │   ├── gallery/                # Curated photo collection & CC attribution metadata
 │   │   ├── reservations/           # Restaurant timezone schedule, Zod validation, status types, demo submit
 │   │   ├── enquiries/              # Category metadata, conditional event validation, status types, demo submit
+│   │   ├── dashboard/              # Workspace resolver, synthetic queues, derived overview & preview queries
 │   │   └── media/                  # Media asset metadata & storage references
 │   ├── components/
 │   │   ├── ui/                     # Selectively customized shadcn/ui primitives
@@ -70,7 +71,7 @@ bizflow/
 
 - **MVP Routing:** Path-based tenant resolution at `/s/[slug]` (e.g., `/s/saffron-and-salt`, `/s/saffron-and-salt/menu`, `/s/saffron-and-salt/reservations`, `/s/saffron-and-salt/gallery`, `/s/saffron-and-salt/contact`, `/s/saffron-and-salt/credits`). All public demonstration routes set `robots: { index: false, follow: false, nocache: true }` via `s/[slug]/layout.tsx` and route `generateMetadata`. The root `/` cleanly links to the flagship demo and workspace placeholders.
 - **Future Custom Domains:** Request interception in Next.js can map incoming `Host` headers (`saffronandsalt.in` or `saffron.bizflow.app`) internally to `/s/[slug]` without changing page components.
-- **Dashboard Routing:** `/dashboard/*` resolves the active tenant from the authenticated user's `business_members` record (supporting a tenant switcher later if a user manages multiple outlets).
+- **Dashboard Routing:** Currently `/dashboard` serves the Operational Overview and `/dashboard/menu`, `/dashboard/reservations`, `/dashboard/enquiries`, `/dashboard/website`, and `/dashboard/settings` serve clearly labeled preview pages wrapped by persistent `src/app/(dashboard)/dashboard/layout.tsx` (`DashboardAppShell`). In Phase 05, `/dashboard/*` will resolve authenticated tenant membership from the signed-in user's `business_members` record via `@supabase/ssr`. All dashboard preview routes apply `robots: { index: false, follow: false, nocache: true }`.
 
 **Trade-off:** Path-based `/s/[slug]` routing avoids wildcard DNS and TLS provisioning during MVP while keeping all URLs and data queries 100% tenant-isolated.
 
@@ -116,6 +117,12 @@ Future backend implementation (Phase 05) must enforce all of the following:
    - **Restaurant Timezone Handling (`Asia/Kolkata`):** `src/modules/reservations/timezone.ts` uses `Intl.DateTimeFormat(..., { timeZone: 'Asia/Kolkata', hourCycle: 'h23' })` and UTC calendar arithmetic to evaluate current date, weekday closures (`Monday` closed for spice roasting), the `30`-day advance booking window, configured seating periods (_Morning Coffee & Tiffin_, _Lunch Dining Room_, _Evening Dining Room_), and `60`-minute same-day lead times independently of visitor browser timezone.
    - **Demonstration Submission Boundaries & Privacy:** `submitDemoReservationRequest` and `submitDemoEnquiryRequest` run strictly locally in memory, returning ephemeral reference IDs (`DEMO-RES-*` / `DEMO-ENQ-*`) and `status: 'demonstration_validated'`. Zero external network requests, zero `localStorage`/`sessionStorage`/cookie/telemetry writes, zero email/SMS delivery, and non-dialable fictional demonstration contacts (`Plot 00`, `+91 80 0000 0000`, `.example` domain) are enforced.
    - **Future Backend Integration Requirements & Remaining Limitations:** Today's implementation is a frontend demonstration workflow rather than live table inventory or persisted booking management. In Phase 05, `submitDemoReservationRequest` and `submitDemoEnquiryRequest` will be replaced with Zod-validated, rate-limited Server Actions / Route Handlers persisting `pending` reservations and `new` enquiries to Supabase PostgreSQL under RLS, followed by staff confirmation workflows in Phase 04 and notification automation in Phase 06.
+
+10. **Dashboard Application Architecture (`src/modules/dashboard/`, `src/components/dashboard/`):**
+    - **Workspace Context & Separation (`workspace.ts`, `queries.ts`):** `resolveDashboardWorkspace` validates tenant slugs fail-closed via `resolveTenantBySlug` and attaches an explicit unauthenticated context (`isAuthenticated: false`, `authMode: 'demonstration'`), never pretending a static preview is a real logged-in session. Data queries (`getDashboardOverview`, `getDashboardSectionPreview`) sit cleanly behind server-component boundaries ready to swap for Supabase queries in Phase 05.
+    - **Data Sources & Derived Metrics (`demo-data.ts`):** Menu metrics (`28` total items, `26` available, `2` unavailable, `6` visible categories, `7` homepage signatures) are derived directly from `getRestaurantMenu`. Reservation and enquiry counts, upcoming guest totals, and activity items derive cleanly from structured synthetic fixtures (`DEMO-RES-*`, `DEMO-ENQ-*`) whose relative dates follow open dining days in `Asia/Kolkata` (skipping Monday closures). Zero hardcoded duplicate counts and zero fabricated revenue/traffic analytics exist.
+    - **Navigation Structure:** Grouped cleanly under _Operations_ (`Overview`, `Menu`, `Reservations`, `Enquiries`) and _Presence & Workspace_ (`Website`, `Settings`), using a sticky `240px` sidebar on `1024px+` and an accessible `Sheet` drawer on tablet/mobile.
+    - **Demonstration-Mode Boundaries & Future Auth Requirements:** `/dashboard` carries `noindex, nofollow, nocache` search metadata, which prevents accidental search indexing but is **not** an authentication or authorization mechanism. No real customer PII, phone numbers, emails, or persistent writes belong in dashboard fixtures until Phase 05 enables Supabase Auth (`supabase.auth.getUser()`), `business_members` RBAC, and PostgreSQL RLS policies.
 
 ## 8. Testing & Deployment Strategy
 

@@ -2,10 +2,12 @@
 
 BizFlow is a modular, multi-tenant business management and web presence platform for small and medium-sized businesses. Its initial focus is restaurants and cafés in India, pairing a bespoke customer-facing hospitality website (_Saffron & Salt_ demo) with an owner-facing operational dashboard.
 
-> **Current Phase:** Phase 03C — Guest Reservation & Enquiry Experiences (`/s/saffron-and-salt/reservations` & `/s/saffron-and-salt/contact` backed by Zod `4.6.7` schemas, `Asia/Kolkata` timezone rules, demonstration confirmation workflows, shared navigation, and full public restaurant site integration).
+> **Current Phase:** Phase 04A — Business Dashboard Shell & Operational Overview (`/dashboard` operational overview workspace with persistent sidebar shell, BizFlow SVG identity & route-scoped favicons, live canonical menu metrics + synthetic reservation/enquiry queues, responsive mobile drawer, and Phase `04B`/`04C`/`04D` navigation foundations).
 
-## Public Restaurant Routes (_Saffron & Salt_ Demo)
+## Public & Dashboard Routes (_Saffron & Salt_ Demo)
 
+- `/dashboard` — Operational overview dashboard (unauthenticated demo workspace)
+- `/dashboard/menu`, `/dashboard/reservations`, `/dashboard/enquiries`, `/dashboard/website`, `/dashboard/settings` — Scheduled Phase `04B`–`04D` destination previews
 - `/s/saffron-and-salt` — Editorial homepage (Hero, Story, Signature Dishes, Spaces, Gallery Preview, Visit)
 - `/s/saffron-and-salt/menu` — Interactive digital menu (search, sections, dietary filters, URL sync, clipboard fallback)
 - `/s/saffron-and-salt/gallery` — Editorial photo gallery with accessible keyboard lightbox
@@ -20,9 +22,9 @@ BizFlow is a modular, multi-tenant business management and web presence platform
 - [Design Direction](docs/DESIGN_DIRECTION.md) — Brand personality and art direction for the hospitality website (_Saffron & Salt_ demo) and BizFlow dashboard.
 - [Design System](docs/DESIGN_SYSTEM.md) — Semantic tokens, typography, spacing, shared UI primitives, layout foundations, and accessibility conventions.
 - [Media Attribution](docs/MEDIA_ATTRIBUTION.md) — Sources, creators, dimensions, and Creative Commons licenses for local hospitality photography.
-- [Implementation Roadmap](docs/ROADMAP.md) — Incremental, gated delivery phases (`02A` → `02B` → `03A` → `03B` → `03C` → `04` → `05` → post-MVP expansion).
+- [Implementation Roadmap](docs/ROADMAP.md) — Incremental, gated delivery phases (`02A` → `02B` → `03A` → `03B` → `03C` → `04A`–`04D` → `05` → post-MVP expansion).
 
-## Tech Stack (Current Phase 03C Baseline)
+## Tech Stack (Current Phase 04A Baseline)
 
 - **Framework:** Next.js `16.5.0` (App Router) with React `19.3.1` & TypeScript `5.9.3` (strict mode)
 - **Validation:** Zod `4.6.7` (shared reservation, enquiry, and contact schemas)

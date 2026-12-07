@@ -154,6 +154,24 @@ export function formatRestaurantDateDisplay(dateStr: string, timeZone: string): 
   }).format(noonUtc);
 }
 
+export function formatShortRestaurantDateDisplay(
+  dateStr: string,
+  timeZone: string
+): string {
+  const parsed = parseIsoDateStrict(dateStr);
+  if (!parsed) {
+    return dateStr;
+  }
+
+  const noonUtc = new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day, 12, 0, 0));
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(noonUtc);
+}
+
 export interface DateBookingAvailability {
   isValidFormat: boolean;
   isAvailable: boolean;

@@ -27,14 +27,29 @@ This roadmap breaks delivery into incremental, reviewable phases. Each phase req
 - **Status:** Complete (`913bcb5`).
 - **Deliverables:** Canonical menu data & query layer (`src/modules/menu/`, 28 items across 6 categories), interactive QR-ready `/s/[slug]/menu` with category tabs, case-insensitive search, AND-combined dietary filters, allergy guidance, URL state sync, and copy-link button; canonical gallery module (`src/modules/gallery/`, 10 images across 4 categories) + `/s/[slug]/gallery` with keyboard-accessible Radix `Dialog` lightbox; public CC attribution page `/s/[slug]/credits`; unified `RestaurantShell` + `noindex` demo metadata + lazy loading below the fold; verified across `320px`–`1920px`.
 
-## Phase 03C: Guest Reservation & Enquiry Flows _(Current Phase)_
+## Phase 03C: Guest Reservation & Enquiry Flows
 
-- **Status:** Complete (awaiting review).
+- **Status:** Complete (`2c02e00`).
 - **Deliverables:** Zod `4.6.7` validation schemas (`src/core/validation/contact.ts`, `src/modules/reservations/`, `src/modules/enquiries/`), restaurant-local `Asia/Kolkata` timezone & schedule availability engine (closed Monday handling, 30-day advance window, 60-minute same-day notice), validated `/s/[slug]/reservations` and `/s/[slug]/contact` experiences with safe ephemeral demonstration submissions, shared navigation/homepage/footer integration, clipboard fallback & contradictory dietary filter refinements, verified across `320px`–`1920px` in headless Chromium.
 
 ## Phase 04: Business Management Dashboard (Interface 3)
 
-- Build `/dashboard` operational workspace shell, Overview queues, Menu Manager, Reservations Manager, Enquiries Manager, and Website Content & Settings UI.
+### Phase 04A: Dashboard Shell & Operational Overview _(Current Phase)_
+
+- **Status:** Complete (awaiting review).
+- **Deliverables:** Geometric `BizFlowBrand` SVG mark & scoped dashboard/restaurant favicons, structured dashboard domain module (`src/modules/dashboard/`), persistent desktop/mobile `DashboardShell` + `DashboardAppShell` navigation (`Overview`, `Menu`, `Reservations`, `Enquiries`, `Website`, `Settings`), unauthenticated demonstration overview (`/dashboard`) with live canonical menu metrics and derived synthetic booking/enquiry queues, plus honest Phase `04B`–`04D` preview routes; verified across `320px`–`1920px`.
+
+### Phase 04B: Menu Manager & QR Management
+
+- Implement interactive category/dish management, `₹` price editing, availability (`is_available`) toggles, and digital menu QR generation for `/dashboard/menu`.
+
+### Phase 04C: Reservations & Enquiries Management
+
+- Implement full operational reservation queue filtering, status workflows (`pending` → `confirmed`/`rejected`/`cancelled`/`completed`), enquiry inbox triage (`new` → `in_progress`/`resolved`/`archived`), and staff notes on `/dashboard/reservations` and `/dashboard/enquiries`.
+
+### Phase 04D: Website Content Editor & Business Settings
+
+- Implement structured website section editing, gallery curation controls, hospitality opening hours, timezone/booking configuration, and team access UI on `/dashboard/website` and `/dashboard/settings` prior to Phase 05 backend wiring.
 
 ## Phase 05: Backend & Functional Integration
 

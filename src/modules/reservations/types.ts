@@ -2,9 +2,9 @@ export type ReservationStatus =
   'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'completed';
 
 export const RESERVATION_STATUS_LABELS: Readonly<Record<ReservationStatus, string>> = {
-  pending: 'Pending Host Review',
+  pending: 'Pending',
   confirmed: 'Confirmed',
-  rejected: 'Declined',
+  rejected: 'Rejected',
   cancelled: 'Cancelled',
   completed: 'Completed',
 };
