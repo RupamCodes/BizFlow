@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   CalendarClock,
   Globe,
@@ -93,6 +94,7 @@ export function DashboardShell({
   className,
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const reduceMotion = useReducedMotion();
 
   const activeItem = navItems.find((item) => item.key === activeKey);
   const activeLabel = activeItem?.label ?? activeKey;
@@ -349,9 +351,15 @@ export function DashboardShell({
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
-          <div className="mx-auto w-full max-w-[var(--container-dashboard)] print:max-w-none">
+          <motion.div
+            key={resolvedBreadcrumbs.join('/')}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0.1 : 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="mx-auto w-full max-w-[var(--container-dashboard)] print:max-w-none"
+          >
             {children}
-          </div>
+          </motion.div>
         </main>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { RestaurantFooter } from '@/components/site/restaurant-footer';
 import { RestaurantNav } from '@/components/site/restaurant-nav';
+import { RestaurantPageTransition } from '@/components/site/restaurant-page-transition';
 import type { RestaurantSiteContent } from '@/modules/website/types';
 
 export interface RestaurantShellProps {
@@ -49,7 +50,7 @@ export function RestaurantShell({
         ctaHref={`/s/${identity.slug}/reservations`}
       />
 
-      {children}
+      <RestaurantPageTransition>{children}</RestaurantPageTransition>
 
       <RestaurantFooter
         identity={identity}
