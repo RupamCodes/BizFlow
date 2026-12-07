@@ -2,10 +2,9 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Menu as MenuIcon } from 'lucide-react';
-import { cn } from '@/lib/cn';
+import { ArrowRight, Menu as MenuIcon } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { BrandMark } from '@/components/site/brand-mark';
-import { Button } from '@/components/ui/button';
 import {
   Sheet,
   SheetContent,
@@ -14,6 +13,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import { cn } from '@/lib/cn';
 
 export interface RestaurantNavLink {
   key: string;
@@ -35,244 +35,195 @@ export interface RestaurantNavProps {
   className?: string;
 }
 
-function isRouteHref(href: string): boolean {
-  return href.startsWith('/');
-}
-
 export function RestaurantNav({
   brandName,
   locationLabel = 'Bengaluru',
-  homeHref,
+  homeHref = '/',
   links,
   activeKey,
   onSelectLink,
   ctaLabel = 'Reserve a Table',
   ctaHref,
   onCtaClick,
-  sticky = false,
+  sticky = true,
   className,
 }: RestaurantNavProps) {
-  const [mobileOpen, setMobileOpen] = React.useState(false);
-  const resolvedHomeHref = homeHref ?? links[0]?.href;
+  const [open, setOpen] = React.useState(false);
+  const reduced = useReducedMotion();
+
+  const renderDesktopLinks = () => (
+    <nav
+      aria-label="Restaurant primary navigation"
+      className="hidden items-center gap-7 md:flex"
+    >
+      {links.map((link) => {
+        const isActive = link.key === activeKey;
+        const inner = (
+          <>
+            <span>{link.label}</span>
+            {isActive ? (
+              <motion.span
+                layoutId="restaurant-nav-underline"
+                transition={{ duration: reduced ? 0 : 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute right-0 -bottom-1 left-0 h-[1.5px] bg-[var(--accent-primary)]"
+              />
+            ) : null}
+          </>
+        );
+
+        return link.href ? (
+          <Link
+            key={link.key}
+            href={link.href}
+            aria-current={isActive ? 'page' : undefined}
+            onClick={() => onSelectLink?.(link.key)}
+            className={cn(
+              'relative py-1 text-xs font-medium tracking-[0.06em] uppercase transition-colors',
+              isActive
+                ? 'text-[var(--text-primary)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            )}
+          >
+            {inner}
+          </Link>
+        ) : (
+          <button
+            key={link.key}
+            type="button"
+            aria-current={isActive ? 'page' : undefined}
+            onClick={() => onSelectLink?.(link.key)}
+            className={cn(
+              'relative cursor-pointer py-1 text-xs font-medium tracking-[0.06em] uppercase transition-colors',
+              isActive
+                ? 'text-[var(--text-primary)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            )}
+          >
+            {inner}
+          </button>
+        );
+      })}
+    </nav>
+  );
 
   return (
     <header
       className={cn(
-        'restaurant-nav w-full border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 backdrop-blur-md',
-        sticky && 'sticky top-0 z-30',
+        'z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm',
+        sticky && 'sticky top-0',
         className
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[var(--container-editorial)] items-center justify-between gap-4 px-5 sm:px-8">
-        {resolvedHomeHref ? (
-          isRouteHref(resolvedHomeHref) ? (
+      <div className="mx-auto flex max-w-[var(--container-editorial)] items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
+        <Link href={homeHref} aria-label={`${brandName} home`}>
+          <BrandMark name={brandName} subtitle={locationLabel} />
+        </Link>
+
+        {renderDesktopLinks()}
+
+        <div className="flex items-center gap-2.5">
+          {ctaHref ? (
             <Link
-              href={resolvedHomeHref}
-              className="rounded-[var(--radius-sm)] focus-visible:outline-offset-4"
-              aria-label={`${brandName} — Home`}
+              href={ctaHref}
+              className="hidden items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent-secondary)] bg-[var(--accent-secondary)] px-4 py-2 text-xs font-medium tracking-[0.06em] text-[var(--accent-secondary-foreground)] uppercase transition-colors hover:bg-[var(--accent-primary)] hover:border-[var(--accent-primary)] sm:inline-flex"
             >
-              <BrandMark name={brandName} subtitle={locationLabel} />
+              <span>{ctaLabel}</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           ) : (
-            <a
-              href={resolvedHomeHref}
-              className="rounded-[var(--radius-sm)] focus-visible:outline-offset-4"
-              aria-label={`${brandName} — Return to top`}
-            >
-              <BrandMark name={brandName} subtitle={locationLabel} />
-            </a>
-          )
-        ) : (
-          <BrandMark name={brandName} subtitle={locationLabel} />
-        )}
-
-        {/* Desktop Links */}
-        <nav
-          aria-label="Restaurant primary navigation"
-          className="hidden items-center gap-5 md:flex lg:gap-7"
-        >
-          {links.map((link) => {
-            const isActive = link.key === activeKey;
-            const classes = cn(
-              'relative cursor-pointer border-b pb-0.5 text-sm whitespace-nowrap transition-[color,border-color,letter-spacing] duration-[var(--motion-ui)] ease-[var(--ease-out-expo)] hover:tracking-[0.02em]',
-              isActive
-                ? 'border-[var(--accent-primary)] font-medium text-[var(--text-primary)]'
-                : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
-            );
-
-            if (link.href) {
-              if (isRouteHref(link.href)) {
-                return (
-                  <Link
-                    key={link.key}
-                    href={link.href}
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={() => onSelectLink?.(link.key)}
-                    className={classes}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              }
-              return (
-                <a
-                  key={link.key}
-                  href={link.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={() => onSelectLink?.(link.key)}
-                  className={classes}
-                >
-                  {link.label}
-                </a>
-              );
-            }
-
-            return (
-              <button
-                key={link.key}
-                type="button"
-                aria-current={isActive ? 'page' : undefined}
-                onClick={() => onSelectLink?.(link.key)}
-                className={classes}
-              >
-                {link.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          {ctaHref ? (
-            <Button asChild variant="primary" size="md" className="hidden sm:inline-flex">
-              {isRouteHref(ctaHref) ? (
-                <Link href={ctaHref}>{ctaLabel}</Link>
-              ) : (
-                <a href={ctaHref}>{ctaLabel}</a>
-              )}
-            </Button>
-          ) : (
-            <Button
-              variant="primary"
-              size="md"
+            <button
+              type="button"
               onClick={onCtaClick}
-              className="hidden sm:inline-flex"
+              className="hidden cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent-secondary)] bg-[var(--accent-secondary)] px-4 py-2 text-xs font-medium tracking-[0.06em] text-[var(--accent-secondary-foreground)] uppercase transition-colors hover:bg-[var(--accent-primary)] hover:border-[var(--accent-primary)] sm:inline-flex"
             >
-              {ctaLabel}
-            </Button>
+              <span>{ctaLabel}</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </button>
           )}
 
-          {/* Mobile Drawer Trigger */}
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
+              <button
+                type="button"
                 aria-label="Open restaurant navigation"
-                className="min-h-[var(--control-touch)] min-w-[var(--control-touch)] md:hidden"
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-medium tracking-wider text-[var(--text-primary)] uppercase md:hidden"
               >
-                <MenuIcon />
-              </Button>
+                <MenuIcon className="size-4" aria-hidden="true" />
+                <span>Index</span>
+              </button>
             </SheetTrigger>
-            <SheetContent side="right">
-              <SheetHeader>
-                <SheetTitle className="font-[family-name:var(--font-display)] text-2xl font-normal">
-                  {brandName}
-                </SheetTitle>
-                <SheetDescription>{locationLabel}</SheetDescription>
-              </SheetHeader>
-              <nav
-                aria-label="Mobile restaurant navigation"
-                className="mt-6 flex flex-col gap-1"
-              >
-                {links.map((link) => {
-                  const isActive = link.key === activeKey;
-                  const mobileClasses = cn(
-                    'flex min-h-[var(--control-touch)] cursor-pointer items-center justify-between border-b border-[var(--border-hairline)] px-1 text-left text-base transition-colors',
-                    isActive
-                      ? 'font-medium text-[var(--accent-primary)]'
-                      : 'text-[var(--text-primary)] hover:text-[var(--accent-primary)]'
-                  );
+            <SheetContent
+              side="right"
+              className="flex flex-col justify-between bg-[var(--bg-canvas)] p-6"
+            >
+              <div>
+                <SheetHeader className="border-b border-[var(--border-hairline)] pb-4 text-left">
+                  <SheetTitle className="font-[family-name:var(--font-display)] text-3xl font-normal">
+                    {brandName}
+                  </SheetTitle>
+                  <SheetDescription>{locationLabel}</SheetDescription>
+                </SheetHeader>
 
-                  if (link.href) {
-                    if (isRouteHref(link.href)) {
-                      return (
-                        <Link
-                          key={link.key}
-                          href={link.href}
-                          aria-current={isActive ? 'page' : undefined}
-                          onClick={() => {
-                            onSelectLink?.(link.key);
-                            setMobileOpen(false);
-                          }}
-                          className={mobileClasses}
-                        >
-                          <span>{link.label}</span>
-                        </Link>
-                      );
-                    }
-                    return (
-                      <a
+                <nav
+                  aria-label="Mobile restaurant navigation"
+                  className="mt-6 flex flex-col divide-y divide-[var(--border-hairline)]"
+                >
+                  {links.map((link, idx) =>
+                    link.href ? (
+                      <Link
                         key={link.key}
                         href={link.href}
-                        aria-current={isActive ? 'page' : undefined}
+                        aria-current={link.key === activeKey ? 'page' : undefined}
                         onClick={() => {
+                          setOpen(false);
                           onSelectLink?.(link.key);
-                          setMobileOpen(false);
                         }}
-                        className={mobileClasses}
+                        className={cn(
+                          'flex items-baseline gap-4 py-3.5 font-[family-name:var(--font-display)] text-3xl font-normal transition-colors',
+                          link.key === activeKey
+                            ? 'text-[var(--accent-primary)]'
+                            : 'text-[var(--text-primary)] hover:text-[var(--accent-primary)]'
+                        )}
                       >
+                        <span className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-muted)]">
+                          0{idx + 1}
+                        </span>
                         <span>{link.label}</span>
-                      </a>
-                    );
-                  }
-
-                  return (
-                    <button
-                      key={link.key}
-                      type="button"
-                      aria-current={isActive ? 'page' : undefined}
-                      onClick={() => {
-                        onSelectLink?.(link.key);
-                        setMobileOpen(false);
-                      }}
-                      className={mobileClasses}
-                    >
-                      <span>{link.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-              <div className="mt-6">
-                {ctaHref ? (
-                  <Button
-                    asChild
-                    variant="primary"
-                    size="lg"
-                    className="min-h-[var(--control-touch)] w-full"
-                  >
-                    {isRouteHref(ctaHref) ? (
-                      <Link href={ctaHref} onClick={() => setMobileOpen(false)}>
-                        {ctaLabel}
                       </Link>
                     ) : (
-                      <a href={ctaHref} onClick={() => setMobileOpen(false)}>
-                        {ctaLabel}
-                      </a>
-                    )}
-                  </Button>
-                ) : (
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    className="min-h-[var(--control-touch)] w-full"
-                    onClick={() => {
-                      onCtaClick?.();
-                      setMobileOpen(false);
-                    }}
+                      <button
+                        key={link.key}
+                        type="button"
+                        onClick={() => {
+                          setOpen(false);
+                          onSelectLink?.(link.key);
+                        }}
+                        className="flex cursor-pointer items-baseline gap-4 py-3.5 text-left font-[family-name:var(--font-display)] text-3xl font-normal text-[var(--text-primary)]"
+                      >
+                        <span className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-muted)]">
+                          0{idx + 1}
+                        </span>
+                        <span>{link.label}</span>
+                      </button>
+                    )
+                  )}
+                </nav>
+              </div>
+
+              <div className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
+                {ctaHref ? (
+                  <Link
+                    href={ctaHref}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-4 py-3 text-xs font-medium tracking-[0.08em] text-[var(--accent-foreground)] uppercase"
                   >
-                    {ctaLabel}
-                  </Button>
-                )}
+                    <span>{ctaLabel}</span>
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                ) : null}
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Fictional hospitality showcase powered by BizFlow.
+                </p>
               </div>
             </SheetContent>
           </Sheet>

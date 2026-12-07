@@ -6,7 +6,6 @@ import Link from 'next/link';
 import {
   ExternalLink,
   FolderKanban,
-  MoreHorizontal,
   Pencil,
   Plus,
   QrCode,
@@ -20,6 +19,7 @@ import {
 import { DashboardPageHeader } from '@/components/dashboard/dashboard-shell';
 import { useMenuDemoState } from '@/components/dashboard/menu-demo-state-provider';
 import { MenuItemFormSheet } from '@/components/dashboard/menu-item-form-sheet';
+import { AnimatedNumber } from '@/components/motion/kinetic-primitives';
 import { Alert } from '@/components/ui/alert';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,14 +31,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import {
@@ -50,16 +42,8 @@ import {
 } from '@/components/ui/select';
 import { Surface } from '@/components/ui/surface';
 import { Switch } from '@/components/ui/switch';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { formatInrFromPaise } from '@/lib/currency';
 import { cn } from '@/lib/cn';
+import { formatInrFromPaise } from '@/lib/currency';
 import { filterAndSortManagedMenuItems } from '@/modules/menu/management';
 import type {
   MenuAvailabilityFilter,
@@ -133,6 +117,14 @@ export function MenuManagerWorkspace({
     [menu.categories]
   );
 
+  const itemCountByCategory = React.useMemo(() => {
+    const map = new Map<string, number>();
+    for (const item of menu.items) {
+      map.set(item.categoryId, (map.get(item.categoryId) ?? 0) + 1);
+    }
+    return map;
+  }, [menu.items]);
+
   const filteredItems = React.useMemo(
     () =>
       filterAndSortManagedMenuItems(menu.items, menu.categories, {
@@ -198,21 +190,12 @@ export function MenuManagerWorkspace({
   };
 
   return (
-    <div className="menu-workbench space-y-7">
-      <Alert variant="info" title="Temporary Demonstration Workspace">
-        Edits made in Menu Manager update your active workspace session in memory
-        (including sidebar counts and Overview metrics) and clear automatically on full
-        reload. The public digital menu at{' '}
-        <code className="font-[family-name:var(--font-mono)] text-[11px]">
-          /s/{businessSlug}/menu
-        </code>{' '}
-        reads the canonical catalog snapshot until backend persistence ships in Phase 05.
-      </Alert>
-
+    <div className="space-y-6">
       <DashboardPageHeader
         as="h1"
+        eyebrow="Catalog Workbench · INR Paise Ledger"
         title="Menu Manager"
-        description="Manage Saffron & Salt dishes, INR pricing, daily availability, and homepage highlights."
+        description="Curate Saffron & Salt plates, pricing, dietary profiles, and instant 86’d availability."
         actions={
           <>
             <Button asChild variant="outline" size="sm">
@@ -245,49 +228,59 @@ export function MenuManagerWorkspace({
         }
       />
 
-      {/* Compact Operational Metrics Strip */}
-      <section aria-label="Catalog operational summary">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-            <p className="text-[11px] font-medium tracking-wide text-[var(--text-muted)] uppercase">
-              Total Dishes
-            </p>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-xl font-semibold text-[var(--text-primary)] tabular-nums">
-              {menuSummary.totalItems}
-            </p>
-          </div>
-          <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-            <p className="text-[11px] font-medium tracking-wide text-[var(--text-muted)] uppercase">
-              Available Today
-            </p>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-xl font-semibold text-[var(--status-success-fg)] tabular-nums">
-              {menuSummary.availableItems}
-            </p>
-          </div>
-          <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-            <p className="text-[11px] font-medium tracking-wide text-[var(--text-muted)] uppercase">
-              Unavailable
-            </p>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-xl font-semibold text-[var(--text-primary)] tabular-nums">
-              {menuSummary.unavailableItems}
-            </p>
-          </div>
-          <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-            <p className="text-[11px] font-medium tracking-wide text-[var(--text-muted)] uppercase">
-              Featured
-            </p>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-xl font-semibold text-[var(--text-primary)] tabular-nums">
-              {menuSummary.featuredItemsCount}
-            </p>
-          </div>
-          <div className="col-span-2 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:col-span-1">
-            <p className="text-[11px] font-medium tracking-wide text-[var(--text-muted)] uppercase">
-              Categories
-            </p>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-xl font-semibold text-[var(--text-primary)] tabular-nums">
-              {menuSummary.visibleCategoriesCount}/{menuSummary.totalCategoriesCount}
-            </p>
-          </div>
+      <Alert variant="info" title="Temporary Demonstration Workspace">
+        Edits update your active workspace session in memory (syncing sidebar badges and
+        Overview readiness) and clear on full reload. Public{' '}
+        <code className="font-[family-name:var(--font-mono)] text-[11px]">
+          /s/{businessSlug}/menu
+        </code>{' '}
+        reads the canonical snapshot until Phase 05 backend persistence lands.
+      </Alert>
+
+      {/* Architectural Horizontal Telemetry Ribbon */}
+      <section
+        aria-label="Catalog operational summary"
+        className="grid grid-cols-2 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] sm:grid-cols-5 sm:divide-x sm:divide-y-0"
+      >
+        <div className="px-4 py-3.5">
+          <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+            Total Dishes
+          </p>
+          <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--text-primary)]">
+            <AnimatedNumber value={menuSummary.totalItems} />
+          </p>
+        </div>
+        <div className="border-l border-[var(--border-subtle)] px-4 py-3.5 sm:border-l-0">
+          <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+            Available Today
+          </p>
+          <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--status-success-fg)]">
+            <AnimatedNumber value={menuSummary.availableItems} />
+          </p>
+        </div>
+        <div className="px-4 py-3.5">
+          <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+            86’d / Off
+          </p>
+          <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--accent-secondary)]">
+            <AnimatedNumber value={menuSummary.unavailableItems} />
+          </p>
+        </div>
+        <div className="border-l border-[var(--border-subtle)] px-4 py-3.5 sm:border-l-0">
+          <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+            Signatures
+          </p>
+          <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--text-primary)]">
+            <AnimatedNumber value={menuSummary.featuredItemsCount} />
+          </p>
+        </div>
+        <div className="col-span-2 px-4 py-3.5 sm:col-span-1">
+          <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[var(--text-muted)] uppercase">
+            Visible Sections
+          </p>
+          <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--text-primary)] tabular-nums">
+            {menuSummary.visibleCategoriesCount}/{menuSummary.totalCategoriesCount}
+          </p>
         </div>
       </section>
 
@@ -296,13 +289,13 @@ export function MenuManagerWorkspace({
         <div
           role="status"
           aria-live="polite"
-          className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--accent-border)] bg-[var(--accent-subtle)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
             {isModified ? (
               <StatusBadge variant="info">Modified in session</StatusBadge>
             ) : null}
-            <span className="text-[var(--text-primary)]">
+            <span className="font-medium text-[var(--text-primary)]">
               {statusFeedback ?? 'Catalog reflects active workspace edits.'}
             </span>
           </div>
@@ -331,282 +324,383 @@ export function MenuManagerWorkspace({
         </div>
       ) : null}
 
-      {/* Search, Filter & Sort Toolbar */}
-      <Surface padding="md" className="menu-filter-deck space-y-4">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-          <div className="relative md:col-span-5">
-            <label htmlFor="menu-manager-search" className="sr-only">
-              Search menu items
-            </label>
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--text-muted)]"
-            />
-            <Input
-              id="menu-manager-search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search dishes, ingredients, notes, allergens..."
-              className="pr-9 pl-9"
-            />
-            {query.length > 0 ? (
+      {/* Dual-Pane Workbench: Sticky Category Navigator + Catalog Ledger */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[232px_minmax(0,1fr)] lg:items-start">
+        {/* Category Navigator */}
+        <aside
+          aria-label="Menu section navigator"
+          className="lg:sticky lg:top-[calc(var(--topbar-height)+1rem)]"
+        >
+          <Surface padding="sm" className="space-y-3">
+            <div className="flex items-center justify-between px-1.5">
+              <h2 className="font-[family-name:var(--font-mono)] text-[10px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
+                Collections
+              </h2>
+              <Link
+                href="/dashboard/menu/categories"
+                className="font-[family-name:var(--font-mono)] text-[10px] font-medium text-[var(--accent-primary)] hover:underline"
+              >
+                Edit lanes
+              </Link>
+            </div>
+
+            <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
               <button
                 type="button"
-                aria-label="Clear search query"
-                onClick={() => setQuery('')}
-                className="absolute top-1/2 right-2.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                aria-pressed={categorySlug === 'all'}
+                onClick={() => setCategorySlug('all')}
+                className={cn(
+                  'flex shrink-0 cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left text-xs font-medium transition-colors lg:w-full',
+                  categorySlug === 'all'
+                    ? 'bg-[var(--accent-primary)] text-[var(--accent-foreground)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                )}
               >
-                <X aria-hidden="true" className="size-3.5" />
+                <span className="truncate">All Dishes</span>
+                <span className="font-[family-name:var(--font-mono)] text-[11px] opacity-80 tabular-nums">
+                  {menuSummary.totalItems}
+                </span>
               </button>
-            ) : null}
-          </div>
 
-          <div className="md:col-span-3">
-            <Select value={categorySlug} onValueChange={setCategorySlug}>
-              <SelectTrigger aria-label="Filter by category">
-                <SelectValue placeholder="All Categories" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                {orderedCategories.map((cat) => (
-                  <SelectItem key={cat.id} value={cat.slug}>
-                    {cat.name}
-                    {!cat.isVisible ? ' (Hidden)' : ''}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+              {orderedCategories.map((cat) => {
+                const active = categorySlug === cat.slug;
+                const count = itemCountByCategory.get(cat.id) ?? 0;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setCategorySlug(cat.slug)}
+                    className={cn(
+                      'flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-md)] px-3 py-2 text-left text-xs font-medium transition-colors lg:w-full',
+                      active
+                        ? 'bg-[var(--accent-primary)] text-[var(--accent-foreground)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'size-1.5 shrink-0 rounded-full',
+                          cat.isVisible
+                            ? active
+                              ? 'bg-[#8ED5AD]'
+                              : 'bg-[var(--accent-primary)]'
+                            : 'bg-[var(--text-disabled)]'
+                        )}
+                      />
+                      <span className="truncate">{cat.name}</span>
+                    </span>
+                    <span className="font-[family-name:var(--font-mono)] text-[11px] opacity-80 tabular-nums">
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </Surface>
+        </aside>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:col-span-4">
-            <Select
-              value={availabilityFilter}
-              onValueChange={(value) =>
-                setAvailabilityFilter(value as MenuAvailabilityFilter)
-              }
-            >
-              <SelectTrigger aria-label="Filter by availability">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="available">Available Only</SelectItem>
-                <SelectItem value="unavailable">Unavailable Only</SelectItem>
-              </SelectContent>
-            </Select>
+        {/* Main Filter Command Bar + Custom Culinary Ledger Rows */}
+        <div className="min-w-0 space-y-4">
+          <Surface padding="md" className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+              <div className="relative md:col-span-5">
+                <label htmlFor="menu-manager-search" className="sr-only">
+                  Search menu items
+                </label>
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--text-muted)]"
+                />
+                <Input
+                  id="menu-manager-search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search dishes, spices, notes, allergens..."
+                  className="pr-9 pl-9"
+                />
+                {query.length > 0 ? (
+                  <button
+                    type="button"
+                    aria-label="Clear search query"
+                    onClick={() => setQuery('')}
+                    className="absolute top-1/2 right-2.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                  >
+                    <X aria-hidden="true" className="size-3.5" />
+                  </button>
+                ) : null}
+              </div>
 
-            <Select
-              value={featuredFilter}
-              onValueChange={(value) => setFeaturedFilter(value as MenuFeaturedFilter)}
-            >
-              <SelectTrigger aria-label="Filter by highlight status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Dishes</SelectItem>
-                <SelectItem value="featured">Featured Only</SelectItem>
-                <SelectItem value="standard">Standard Only</SelectItem>
-              </SelectContent>
-            </Select>
+              <div className="md:col-span-3">
+                <Select value={categorySlug} onValueChange={setCategorySlug}>
+                  <SelectTrigger aria-label="Filter by category">
+                    <SelectValue placeholder="All Categories" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {orderedCategories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.slug}>
+                        {cat.name}
+                        {!cat.isVisible ? ' (Hidden)' : ''}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
-            <Select
-              value={sortBy}
-              onValueChange={(value) => setSortBy(value as MenuSortOption)}
-            >
-              <SelectTrigger
-                aria-label="Sort menu items"
-                className="col-span-2 sm:col-span-1"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="category">Sort: Category</SelectItem>
-                <SelectItem value="display-order">Sort: Display Order</SelectItem>
-                <SelectItem value="name-asc">Sort: Name (A–Z)</SelectItem>
-                <SelectItem value="price-asc">Sort: Price Low–High</SelectItem>
-                <SelectItem value="price-desc">Sort: Price High–Low</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
-          <div
-            className="flex flex-wrap items-center gap-1.5"
-            role="group"
-            aria-label="Filter by dietary tag"
-          >
-            <span className="mr-1 text-xs font-medium text-[var(--text-muted)]">
-              Dietary:
-            </span>
-            {DIETARY_TAG_ORDER.map((tag) => {
-              const active = selectedDietary.includes(tag);
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleDietaryFilter(tag)}
-                  className={cn(
-                    'inline-flex h-7 cursor-pointer items-center rounded-[var(--radius-pill)] border px-2.5 text-xs font-medium transition-colors',
-                    active
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
-                  )}
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:col-span-4">
+                <Select
+                  value={availabilityFilter}
+                  onValueChange={(value) =>
+                    setAvailabilityFilter(value as MenuAvailabilityFilter)
+                  }
                 >
-                  {DIETARY_TAG_META[tag].shortLabel}
-                </button>
-              );
-            })}
-          </div>
+                  <SelectTrigger aria-label="Filter by availability">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="available">Available Only</SelectItem>
+                    <SelectItem value="unavailable">Unavailable Only</SelectItem>
+                  </SelectContent>
+                </Select>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="font-[family-name:var(--font-mono)] text-[var(--text-secondary)] tabular-nums">
-              Showing {filteredItems.length} of {menu.items.length} items
-            </span>
-            {hasActiveFilters ? (
-              <button
-                type="button"
-                onClick={clearAllFilters}
-                className="cursor-pointer font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary-hover)]"
+                <Select
+                  value={featuredFilter}
+                  onValueChange={(value) =>
+                    setFeaturedFilter(value as MenuFeaturedFilter)
+                  }
+                >
+                  <SelectTrigger aria-label="Filter by highlight status">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Dishes</SelectItem>
+                    <SelectItem value="featured">Featured Only</SelectItem>
+                    <SelectItem value="standard">Standard Only</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <Select
+                  value={sortBy}
+                  onValueChange={(value) => setSortBy(value as MenuSortOption)}
+                >
+                  <SelectTrigger
+                    aria-label="Sort menu items"
+                    className="col-span-2 sm:col-span-1"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="category">Sort: Category</SelectItem>
+                    <SelectItem value="display-order">Sort: Display Order</SelectItem>
+                    <SelectItem value="name-asc">Sort: Name (A–Z)</SelectItem>
+                    <SelectItem value="price-asc">Sort: Price Low–High</SelectItem>
+                    <SelectItem value="price-desc">Sort: Price High–Low</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Filter by dietary tag"
               >
-                Clear filters
-              </button>
-            ) : null}
-          </div>
-        </div>
-      </Surface>
-
-      {/* Catalog Listing */}
-      {filteredItems.length === 0 ? (
-        menu.items.length === 0 ? (
-          <EmptyState
-            icon={<UtensilsCrossed aria-hidden="true" className="size-5" />}
-            title="No menu items in this workspace"
-            description="Add a dish to begin building your demonstration restaurant catalog."
-            action={
-              <Button variant="primary" size="sm" onClick={openCreateSheet}>
-                <Plus aria-hidden="true" />
-                <span>Add First Item</span>
-              </Button>
-            }
-          />
-        ) : (
-          <EmptyState
-            icon={<Search aria-hidden="true" className="size-5" />}
-            title="No dishes match your active filters"
-            description="Try clearing the search query, category filter, or dietary constraints."
-            action={
-              <Button variant="outline" size="sm" onClick={clearAllFilters}>
-                Clear all filters
-              </Button>
-            }
-          />
-        )
-      ) : (
-        <>
-          {/* Desktop Structured Operational Table (xl+ to avoid narrow-laptop clipping) */}
-          <div className="hidden xl:block">
-            <Table aria-label="Saffron and Salt menu catalog items">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">Dish</TableHead>
-                  <TableHead scope="col">Category</TableHead>
-                  <TableHead scope="col" className="text-right">
-                    Price
-                  </TableHead>
-                  <TableHead scope="col">Available</TableHead>
-                  <TableHead scope="col">Featured</TableHead>
-                  <TableHead scope="col" className="text-right">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredItems.map((item) => {
-                  const category = categoryById.get(item.categoryId);
+                <span className="mr-1 font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
+                  Dietary:
+                </span>
+                {DIETARY_TAG_ORDER.map((tag) => {
+                  const active = selectedDietary.includes(tag);
                   return (
-                    <TableRow key={item.id}>
-                      <TableCell>
-                        <div className="flex items-start gap-3">
-                          {item.image ? (
-                            <div className="relative mt-0.5 size-10 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-muted)]">
-                              <Image
-                                src={item.image.src}
-                                alt={item.image.alt}
-                                fill
-                                sizes="40px"
-                                className="object-cover"
-                              />
-                            </div>
-                          ) : (
-                            <div
-                              aria-hidden="true"
-                              className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-muted)] font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--text-muted)]"
-                            >
-                              {item.name.slice(0, 2).toUpperCase()}
-                            </div>
-                          )}
+                    <button
+                      key={tag}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleDietaryFilter(tag)}
+                      className={cn(
+                        'inline-flex h-7 cursor-pointer items-center rounded-[var(--radius-sm)] border px-2.5 text-xs font-medium transition-colors',
+                        active
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                      )}
+                    >
+                      {DIETARY_TAG_META[tag].shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
 
-                          <div className="min-w-0 space-y-1">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span
-                                className={cn(
-                                  'font-medium text-[var(--text-primary)]',
-                                  !item.isAvailable && 'text-[var(--text-muted)]'
-                                )}
-                              >
-                                {item.name}
-                              </span>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-1">
-                              {item.dietaryTags.map((tag) => (
-                                <span
-                                  key={tag}
-                                  className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]"
-                                >
-                                  {DIETARY_TAG_META[tag].shortLabel}
-                                </span>
-                              ))}
-                              {item.allergens && item.allergens.length > 0 ? (
-                                <span className="text-[11px] text-[var(--text-muted)]">
-                                  · Contains {item.allergens.join(', ')}
-                                </span>
-                              ) : null}
-                            </div>
-                          </div>
-                        </div>
-                      </TableCell>
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="font-[family-name:var(--font-mono)] text-[var(--text-secondary)] tabular-nums">
+                  Showing {filteredItems.length} of {menu.items.length} items
+                </span>
+                {hasActiveFilters ? (
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    className="cursor-pointer font-semibold text-[var(--accent-secondary)] hover:underline"
+                  >
+                    Clear filters
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </Surface>
 
-                      <TableCell>
-                        <div className="space-y-1">
-                          <span className="text-xs font-medium text-[var(--text-secondary)]">
-                            {category?.name ?? 'Uncategorized'}
-                          </span>
-                          {category && !category.isVisible ? (
-                            <div>
-                              <StatusBadge variant="neutral">Category Hidden</StatusBadge>
-                            </div>
-                          ) : null}
-                        </div>
-                      </TableCell>
-
-                      <TableCell numeric>{formatInrFromPaise(item.pricePaise)}</TableCell>
-
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Switch
-                            checked={item.isAvailable}
-                            aria-label={`Mark ${item.name} as ${item.isAvailable ? 'unavailable' : 'available'}`}
-                            onCheckedChange={() => toggleItemAvailability(item.id)}
+          {/* Custom Operational Catalog Ledger */}
+          {filteredItems.length === 0 ? (
+            menu.items.length === 0 ? (
+              <EmptyState
+                icon={<UtensilsCrossed aria-hidden="true" className="size-5" />}
+                title="No menu items in this workspace"
+                description="Add a dish to begin building your demonstration restaurant catalog."
+                action={
+                  <Button variant="primary" size="sm" onClick={openCreateSheet}>
+                    <Plus aria-hidden="true" />
+                    <span>Add First Item</span>
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={<Search aria-hidden="true" className="size-5" />}
+                title="No dishes match your active filters"
+                description="Try clearing the search query, category filter, or dietary constraints."
+                action={
+                  <Button variant="outline" size="sm" onClick={clearAllFilters}>
+                    Clear all filters
+                  </Button>
+                }
+              />
+            )
+          ) : (
+            <div
+              role="list"
+              aria-label="Saffron and Salt menu catalog items"
+              className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+            >
+              {filteredItems.map((item, idx) => {
+                const categoryName =
+                  categoryById.get(item.categoryId)?.name ?? 'Uncategorized';
+                const indexCode = String(idx + 1).padStart(2, '0');
+                return (
+                  <article
+                    key={item.id}
+                    role="listitem"
+                    className={cn(
+                      'catalog-row grid grid-cols-1 gap-4 p-4 transition-colors hover:bg-[var(--bg-canvas)]/60 sm:grid-cols-[64px_minmax(0,1fr)_auto] sm:items-center sm:px-5 sm:py-4',
+                      !item.isAvailable && 'bg-[var(--bg-muted)]/35'
+                    )}
+                  >
+                    {/* Visual Thumbnail or Editorial Index Stamp */}
+                    <div className="flex items-center gap-3 sm:block">
+                      <div className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-muted)] sm:size-16">
+                        {item.image ? (
+                          <Image
+                            src={item.image.src}
+                            alt={item.image.alt}
+                            fill
+                            sizes="64px"
+                            className="object-cover"
                           />
-                          <StatusBadge variant={item.isAvailable ? 'success' : 'warning'}>
-                            {item.isAvailable ? 'Available' : 'Unavailable'}
-                          </StatusBadge>
-                        </div>
-                      </TableCell>
+                        ) : (
+                          <div className="flex size-full flex-col items-center justify-center bg-[var(--bg-rail)] p-1 text-center">
+                            <span className="font-[family-name:var(--font-mono)] text-[10px] font-semibold text-[var(--accent-secondary)]">
+                              #{indexCode}
+                            </span>
+                            <span className="font-[family-name:var(--font-serif-accent)] text-lg leading-none font-medium text-[var(--text-primary)]">
+                              {item.name.slice(0, 2)}
+                            </span>
+                          </div>
+                        )}
+                      </div>
 
-                      <TableCell>
+                      <div className="min-w-0 sm:hidden">
+                        <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-wider text-[var(--text-muted)] uppercase">
+                          {categoryName}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => openEditSheet(item)}
+                          aria-label={`Edit ${item.name}`}
+                          className="cursor-pointer text-left font-[family-name:var(--font-display)] text-base font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
+                        >
+                          {item.name}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Dish Copy & Dietary Metadata */}
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="hidden flex-wrap items-center gap-2 sm:flex">
+                        <span className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-wider text-[var(--accent-secondary)] uppercase">
+                          {categoryName}
+                        </span>
+                        <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)]">
+                          · Order #{item.displayOrder}
+                        </span>
+                        {!item.isAvailable ? (
+                          <StatusBadge variant="warning">86’d Today</StatusBadge>
+                        ) : null}
+                      </div>
+
+                      <h2 className="hidden sm:block">
+                        <button
+                          type="button"
+                          onClick={() => openEditSheet(item)}
+                          aria-label={`Edit ${item.name}`}
+                          className="cursor-pointer text-left font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight text-[var(--text-primary)] transition-colors hover:text-[var(--accent-primary)]"
+                        >
+                          {item.name}
+                        </button>
+                      </h2>
+
+                      <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {item.description}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-[var(--text-muted)]">
+                        <span className="font-medium text-[var(--text-secondary)]">
+                          {item.dietaryTags
+                            .map((t) => DIETARY_TAG_META[t].shortLabel)
+                            .join(' · ')}
+                        </span>
+                        {item.allergens?.length ? (
+                          <span className="rounded-[var(--radius-sm)] bg-[var(--bg-muted)] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px]">
+                            Contains {item.allergens.join(', ')}
+                          </span>
+                        ) : null}
+                        {item.notes ? <span className="italic">{item.notes}</span> : null}
+                      </div>
+                    </div>
+
+                    {/* Operational Price & Controls Rail */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
+                      <strong
+                        className={cn(
+                          'font-[family-name:var(--font-mono)] text-base font-semibold text-[var(--text-primary)] tabular-nums sm:min-w-[84px] sm:text-right',
+                          !item.isAvailable && 'line-through opacity-60'
+                        )}
+                      >
+                        {formatInrFromPaise(item.pricePaise)}
+                      </strong>
+
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={item.isAvailable}
+                          aria-label={`Mark ${item.name} as ${item.isAvailable ? 'unavailable' : 'available'}`}
+                          onCheckedChange={() => toggleItemAvailability(item.id)}
+                        />
+                        <span className="min-w-[70px] font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-secondary)]">
+                          {item.isAvailable ? 'Available' : 'Unavailable'}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           aria-pressed={item.isFeatured}
@@ -615,205 +709,50 @@ export function MenuManagerWorkspace({
                               ? `Remove ${item.name} from featured dishes`
                               : `Mark ${item.name} as featured`
                           }
-                          title={
-                            item.isFeatured && !item.isAvailable
-                              ? 'Featured flag retained; paused on public highlights while unavailable.'
-                              : undefined
-                          }
                           onClick={() => toggleItemFeatured(item.id)}
                           className={cn(
-                            'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--radius-pill)] border px-2.5 text-xs font-medium transition-colors',
+                            'inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-sm)] border px-2 text-xs font-medium transition-colors',
                             item.isFeatured
-                              ? item.isAvailable
-                                ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
-                                : 'border-[var(--border-strong)] bg-[var(--bg-muted)] text-[var(--text-secondary)]'
-                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                              ? 'border-[var(--accent-border)] bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                           )}
                         >
                           <Star
                             aria-hidden="true"
-                            className={cn(
-                              'size-3.5',
-                              item.isFeatured && item.isAvailable && 'fill-current'
-                            )}
+                            className={cn('size-3.5', item.isFeatured && 'fill-current')}
                           />
-                          <span>
-                            {item.isFeatured
-                              ? item.isAvailable
-                                ? 'Featured'
-                                : 'Paused'
-                              : 'Standard'}
+                          <span className="hidden xl:inline">
+                            {item.isFeatured ? 'Featured' : 'Feature'}
                           </span>
                         </button>
-                      </TableCell>
 
-                      <TableCell className="text-right">
-                        <div className="inline-flex items-center justify-end gap-1">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            aria-label={`Edit ${item.name}`}
-                            onClick={() => openEditSheet(item)}
-                          >
-                            <Pencil aria-hidden="true" />
-                            <span>Edit</span>
-                          </Button>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                aria-label={`More actions for ${item.name}`}
-                              >
-                                <MoreHorizontal aria-hidden="true" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuLabel>{item.name}</DropdownMenuLabel>
-                              <DropdownMenuItem onSelect={() => openEditSheet(item)}>
-                                <Pencil aria-hidden="true" className="mr-2 size-3.5" />
-                                Edit details &amp; price
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onSelect={() => toggleItemAvailability(item.id)}
-                              >
-                                {item.isAvailable
-                                  ? 'Mark unavailable (86)'
-                                  : 'Mark available'}
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onSelect={() => toggleItemFeatured(item.id)}
-                              >
-                                {item.isFeatured
-                                  ? 'Remove featured mark'
-                                  : 'Mark as featured'}
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                destructive
-                                onSelect={() => setDeletingItem(item)}
-                              >
-                                <Trash2 aria-hidden="true" className="mr-2 size-3.5" />
-                                Delete dish
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          aria-label={`Inspect ${item.name}`}
+                          onClick={() => openEditSheet(item)}
+                        >
+                          <Pencil aria-hidden="true" />
+                        </Button>
 
-          {/* Mobile, Tablet & Compact Laptop Card Grid */}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:hidden">
-            {filteredItems.map((item) => {
-              const category = categoryById.get(item.categoryId);
-              return (
-                <Surface
-                  key={item.id}
-                  padding="md"
-                  className="flex flex-col justify-between space-y-3"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-3">
-                      {item.image ? (
-                        <div className="relative size-12 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-muted)]">
-                          <Image
-                            src={item.image.src}
-                            alt={item.image.alt}
-                            fill
-                            sizes="48px"
-                            className="object-cover"
-                          />
-                        </div>
-                      ) : null}
-                      <div className="min-w-0 space-y-1">
-                        <p className="text-sm font-medium text-[var(--text-primary)]">
-                          {item.name}
-                        </p>
-                        <p className="text-xs text-[var(--text-secondary)]">
-                          {category?.name ?? 'Uncategorized'}
-                          {category && !category.isVisible ? ' (Hidden)' : ''}
-                        </p>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Delete ${item.name}`}
+                          onClick={() => setDeletingItem(item)}
+                          className="text-[var(--text-muted)] hover:text-[var(--status-destructive-fg)]"
+                        >
+                          <Trash2 aria-hidden="true" />
+                        </Button>
                       </div>
                     </div>
-                    <span className="shrink-0 font-[family-name:var(--font-mono)] text-sm font-semibold text-[var(--text-primary)] tabular-nums">
-                      {formatInrFromPaise(item.pricePaise)}
-                    </span>
-                  </div>
-
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {item.description}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {item.dietaryTags.map((tag) => (
-                      <StatusBadge key={tag} variant="neutral">
-                        {DIETARY_TAG_META[tag].shortLabel}
-                      </StatusBadge>
-                    ))}
-                    <StatusBadge variant={item.isAvailable ? 'success' : 'warning'}>
-                      {item.isAvailable ? 'Available' : 'Unavailable'}
-                    </StatusBadge>
-                    {item.isFeatured ? (
-                      <StatusBadge variant="info">
-                        {item.isAvailable ? 'Featured' : 'Featured (Paused)'}
-                      </StatusBadge>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-                    <label className="flex min-h-[var(--control-touch)] cursor-pointer items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
-                      <Switch
-                        checked={item.isAvailable}
-                        aria-label={`Toggle availability for ${item.name}`}
-                        onCheckedChange={() => toggleItemAvailability(item.id)}
-                      />
-                      <span>{item.isAvailable ? 'Available' : 'Unavailable'}</span>
-                    </label>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="min-h-[var(--control-touch)]"
-                        onClick={() => toggleItemFeatured(item.id)}
-                      >
-                        <Star
-                          aria-hidden="true"
-                          className={cn(item.isFeatured && 'fill-current')}
-                        />
-                        <span>{item.isFeatured ? 'Unfeature' : 'Feature'}</span>
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="min-h-[var(--control-touch)]"
-                        onClick={() => openEditSheet(item)}
-                      >
-                        <Pencil aria-hidden="true" />
-                        <span>Edit</span>
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="min-h-[var(--control-touch)] min-w-[var(--control-touch)] text-[var(--status-destructive-fg)] hover:bg-[var(--bg-hover)]"
-                        aria-label={`Delete ${item.name}`}
-                        onClick={() => setDeletingItem(item)}
-                      >
-                        <Trash2 aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </div>
-                </Surface>
-              );
-            })}
-          </div>
-        </>
-      )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* Create / Edit Item Form Sheet */}
       <MenuItemFormSheet

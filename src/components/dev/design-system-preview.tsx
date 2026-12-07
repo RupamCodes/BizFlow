@@ -102,31 +102,46 @@ export interface DesignSystemPreviewProps {
 }
 
 const DASHBOARD_SWATCHES = [
-  { name: 'Canvas', token: '--bg-canvas', hexLight: '#FAFAFA', hexDark: '#09090B' },
-  { name: 'Surface', token: '--bg-surface', hexLight: '#FFFFFF', hexDark: '#111114' },
-  { name: 'Muted', token: '--bg-muted', hexLight: '#F4F4F5', hexDark: '#1F1F23' },
-  { name: 'Border', token: '--border-subtle', hexLight: '#E4E4E7', hexDark: '#27272A' },
   {
-    name: 'Primary Ink',
-    token: '--text-primary',
-    hexLight: '#09090B',
-    hexDark: '#FAFAFA',
+    name: 'Warm Ivory Canvas',
+    token: '--bg-canvas',
+    hexLight: '#F4F1EA',
+    hexDark: '#0F1210',
   },
   {
-    name: 'Accent Teal',
+    name: 'Surface Cream',
+    token: '--bg-surface',
+    hexLight: '#FCFAF6',
+    hexDark: '#161A17',
+  },
+  { name: 'Mineral Rail', token: '--bg-rail', hexLight: '#E7E1D4', hexDark: '#131714' },
+  {
+    name: 'Stone Border',
+    token: '--border-subtle',
+    hexLight: '#DCD4C6',
+    hexDark: '#28302B',
+  },
+  {
+    name: 'Graphite Ink',
+    token: '--text-primary',
+    hexLight: '#141715',
+    hexDark: '#F2EFE9',
+  },
+  {
+    name: 'Botanical Forest',
     token: '--accent-primary',
-    hexLight: '#0F766E',
-    hexDark: '#14B8A6',
+    hexLight: '#1B4332',
+    hexDark: '#72C496',
   },
 ];
 
 const RESTAURANT_SWATCHES = [
-  { name: 'Alabaster', token: '--bg-canvas', hex: '#FAF8F5' },
-  { name: 'Stone', token: '--bg-surface', hex: '#F2EDE6' },
-  { name: 'Border', token: '--border-subtle', hex: '#E6E0D8' },
-  { name: 'Espresso', token: '--text-primary', hex: '#1C1917' },
-  { name: 'Terracotta', token: '--accent-primary', hex: '#B44C2E' },
-  { name: 'Sage', token: '--accent-secondary', hex: '#4A5D4E' },
+  { name: 'Warm Ivory', token: '--bg-canvas', hex: '#F7F3EB' },
+  { name: 'Linen Surface', token: '--bg-surface', hex: '#EEE8DC' },
+  { name: 'Charcoal Botanical', token: '--bg-dark-editorial', hex: '#161D19' },
+  { name: 'Graphite Ink', token: '--text-primary', hex: '#171917' },
+  { name: 'Terracotta Saffron', token: '--accent-primary', hex: '#B84222' },
+  { name: 'Botanical Forest', token: '--accent-secondary', hex: '#1B4332' },
 ];
 
 const SPECIMEN_MENU = [

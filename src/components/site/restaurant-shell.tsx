@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ScrollProgressRule } from '@/components/motion/kinetic-primitives';
 import { RestaurantFooter } from '@/components/site/restaurant-footer';
 import { RestaurantNav } from '@/components/site/restaurant-nav';
 import { RestaurantPageTransition } from '@/components/site/restaurant-page-transition';
@@ -30,9 +31,11 @@ export function RestaurantShell({
       id="top"
       className="restaurant-shell min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)]"
     >
+      <ScrollProgressRule className="bg-[var(--accent-primary)]" />
+
       {/* Unobtrusive Demo Attribution Strip */}
       {identity.isDemo ? (
-        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-2 text-center text-xs text-[var(--text-secondary)]">
+        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-center text-xs text-[var(--text-secondary)]">
           <span>
             <strong className="font-medium text-[var(--text-primary)]">
               Demonstration Website:

@@ -1,4 +1,4 @@
-import { dashboardFontVariables } from '@/styles/fonts';
+import { allFontVariables } from '@/styles/fonts';
 
 export default function AuthGroupLayout({
   children,
@@ -6,7 +6,7 @@ export default function AuthGroupLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div data-theme="dashboard" className={dashboardFontVariables}>
+    <div data-theme="dashboard" className={allFontVariables}>
       {children}
     </div>
   );

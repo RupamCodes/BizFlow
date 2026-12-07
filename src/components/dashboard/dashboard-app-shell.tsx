@@ -35,7 +35,7 @@ function resolveActiveKeyFromPathname(pathname: string): DashboardNavKey {
 
 function resolveBreadcrumbTrail(pathname: string): readonly string[] | undefined {
   if (pathname === '/dashboard/menu/categories') return ['Menu', 'Categories'];
-  if (pathname === '/dashboard/menu/qr') return ['Menu', 'QR Code'];
+  if (pathname === '/dashboard/menu/qr') return ['Menu', 'QR Studio'];
   return undefined;
 }
 
@@ -106,7 +106,7 @@ export function DashboardAppShell({
           <StatusBadge variant="info" dot className="hidden md:inline-flex">
             Demo Mode (No Auth)
           </StatusBadge>
-          <Button asChild variant="ghost" size="sm">
+          <Button asChild variant="outline" size="sm">
             <Link
               href={workspace.publicSitePath}
               target="_blank"
