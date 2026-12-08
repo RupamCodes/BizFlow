@@ -58,7 +58,7 @@ export default async function TenantContactPage({
   };
 
   return (
-    <RestaurantShell content={content} activeNavKey="contact">
+    <RestaurantShell content={content} activeNavKey="contact" publicDemo={false}>
       <ContactExperience
         businessSlug={content.identity.slug}
         businessName={content.identity.name}

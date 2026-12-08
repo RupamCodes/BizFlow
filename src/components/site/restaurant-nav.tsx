@@ -105,15 +105,19 @@ export function RestaurantNav({
 
   const isTransparent = overlayHero && !scrolled;
 
-  const slugMatch = homeHref.match(/^\/s\/([^/?#]+)/);
-  const creditsHref = slugMatch ? `/s/${slugMatch[1]}/credits` : '#credits';
+  // Determine if we're in public demo mode (homeHref is '/') or tenant mode
+  const isPublicDemo = homeHref === '/';
+  const slugMatch = isPublicDemo ? null : homeHref.match(/^\/s\/([^/?#]+)/);
+  const creditsHref = isPublicDemo
+    ? '/credits'
+    : slugMatch
+      ? `/s/${slugMatch[1]}/credits`
+      : '#credits';
   const menuLink = links.find((l) => l.key === 'menu');
 
   const overlayLinks: readonly RestaurantNavLink[] = [
     ...links,
-    ...(slugMatch
-      ? [{ key: 'credits', label: 'Photography Credits', href: creditsHref }]
-      : []),
+    { key: 'credits', label: 'Photography Credits', href: creditsHref },
   ];
 
   const activePreview = PREVIEW_MEDIA_BY_KEY[hoveredKey ?? activeKey] ?? DEFAULT_PREVIEW;

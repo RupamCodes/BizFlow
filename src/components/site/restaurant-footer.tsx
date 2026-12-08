@@ -14,6 +14,7 @@ export interface RestaurantFooterProps {
   navigation: readonly SiteNavItem[];
   hours: readonly OpeningHourRow[];
   contact: ContactConfig;
+  publicDemo?: boolean;
 }
 
 export function RestaurantFooter({
@@ -21,6 +22,7 @@ export function RestaurantFooter({
   navigation,
   hours,
   contact,
+  publicDemo = false,
 }: RestaurantFooterProps) {
   const scrollToTop = () => {
     if (typeof window !== 'undefined') {
@@ -77,7 +79,7 @@ export function RestaurantFooter({
                 </Link>
               ))}
               <Link
-                href={`/s/${identity.slug}/credits`}
+                href={publicDemo ? '/credits' : `/s/${identity.slug}/credits`}
                 className="text-[#D99532] transition-colors hover:text-[#F8F6F0]"
               >
                 Photography Credits
@@ -108,25 +110,39 @@ export function RestaurantFooter({
           {identity.name}
         </p>
 
-        {/* Honest Demonstration Disclosure & BizFlow Attribution */}
+        {/* Honest Demonstration Disclosure & Commercial Attribution */}
         <div className="flex flex-col justify-between gap-4 border-t border-[#F8F6F0]/12 pt-6 text-xs text-[#CBC4B8] sm:flex-row sm:items-center">
           <p className="max-w-2xl leading-relaxed">
             {identity.demoNotice} {contact.demoDisclaimer}
           </p>
           <div className="flex shrink-0 items-center gap-5">
-            <Link
-              href="/dashboard"
-              className="font-medium text-[#D99532] transition-colors hover:text-[#F8F6F0] hover:underline"
-            >
-              Manage in BizFlow
-            </Link>
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 font-medium text-[#F8F6F0] transition-colors hover:text-[#D99532]"
-            >
-              <span>BizFlow Platform</span>
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </Link>
+            {publicDemo ? (
+              <a
+                href="https://www.rupam.dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[#F8F6F0] transition-colors hover:text-[#D99532]"
+              >
+                <span>Get a website like this</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
+            ) : (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="font-medium text-[#D99532] transition-colors hover:text-[#F8F6F0] hover:underline"
+                >
+                  Manage in BizFlow
+                </Link>
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-1 font-medium text-[#F8F6F0] transition-colors hover:text-[#D99532]"
+                >
+                  <span>BizFlow Platform</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>

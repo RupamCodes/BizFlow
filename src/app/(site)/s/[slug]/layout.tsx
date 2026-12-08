@@ -11,7 +11,7 @@ export async function generateMetadata({
   params,
 }: TenantSlugLayoutProps): Promise<Metadata> {
   const { slug } = await params;
-  const content = getRestaurantSiteContent(slug);
+  const content = getRestaurantSiteContent(slug, { publicDemo: false });
 
   if (!content) {
     return {
@@ -34,7 +34,7 @@ export default async function TenantSlugLayout({
   params,
 }: TenantSlugLayoutProps) {
   const { slug } = await params;
-  const content = getRestaurantSiteContent(slug);
+  const content = getRestaurantSiteContent(slug, { publicDemo: false });
 
   if (!content) {
     notFound();

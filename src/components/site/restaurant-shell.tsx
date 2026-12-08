@@ -19,6 +19,7 @@ export interface RestaurantShellProps {
     | 'credits';
   overlayHero?: boolean;
   children: ReactNode;
+  publicDemo?: boolean;
 }
 
 export function RestaurantShell({
@@ -26,11 +27,15 @@ export function RestaurantShell({
   activeNavKey,
   overlayHero = false,
   children,
+  publicDemo = false,
 }: RestaurantShellProps) {
   const { identity, navigation, hero, visitAndReserve } = content;
   const demoLine = identity.isDemo
     ? `Demonstration venue — ${identity.demoNotice}`
     : undefined;
+
+  // Determine base href based on deployment mode
+  const baseHref = publicDemo ? '' : `/s/${identity.slug}`;
 
   return (
     <div
@@ -54,11 +59,11 @@ export function RestaurantShell({
         demoNotice={overlayHero ? demoLine : undefined}
         brandName={identity.name}
         locationLabel={identity.neighborhood}
-        homeHref={`/s/${identity.slug}`}
+        homeHref={baseHref}
         links={navigation}
         activeKey={activeNavKey}
         ctaLabel={hero.primaryCtaLabel}
-        ctaHref={`/s/${identity.slug}/reservations`}
+        ctaHref={`${baseHref}/reservations`}
       />
 
       <RestaurantPageTransition>{children}</RestaurantPageTransition>
@@ -68,6 +73,7 @@ export function RestaurantShell({
         navigation={navigation}
         hours={visitAndReserve.hours}
         contact={visitAndReserve.contact}
+        publicDemo={publicDemo}
       />
     </div>
   );

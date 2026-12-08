@@ -432,6 +432,84 @@ export function RestaurantHomepage({
               </div>
             </section>
           ) : null}
+
+          {/* 7. COMMERCIAL CONVERSION — SOPHISTICATED CALL TO ACTION */}
+          <section
+            id="commercial"
+            className="border-t border-[#C8C1B4] bg-[#141210] px-4 py-20 text-[#F8F6F0] sm:px-8 sm:py-28"
+          >
+            <div className="mx-auto max-w-[var(--container-editorial)] space-y-10">
+              <div className="border-t border-[#F8F6F0]/12 pt-10 text-center">
+                <p className="text-sm font-medium text-[#D99532] tracking-[0.1em] uppercase">
+                  Saffron & Salt is a fictional restaurant website concept, designed and
+                  developed by Rupam Dolui.
+                </p>
+              </div>
+
+              <div className="max-w-3xl mx-auto text-center space-y-6">
+                <h2 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,5vw,4rem)] leading-[1.0] font-normal tracking-[-0.02em] text-[#F8F6F0]">
+                  Imagine your restaurant here.
+                </h2>
+                <p className="text-base leading-relaxed text-[#CBC4B8]">
+                  Your brand. Your food. Your story. A professionally designed digital
+                  experience tailored to your restaurant.
+                </p>
+
+                <div className="grid gap-4 sm:grid-cols-2 sm:max-w-2xl sm:mx-auto text-left">
+                  <div className="space-y-2 p-4 border border-[#F8F6F0]/12 rounded-[var(--radius-md)] bg-[#1E1A18]">
+                    <p className="font-medium text-[#F8F6F0]">
+                      Custom restaurant websites
+                    </p>
+                    <p className="text-sm text-[#CBC4B8]">
+                      Mobile-first responsive design
+                    </p>
+                  </div>
+                  <div className="space-y-2 p-4 border border-[#F8F6F0]/12 rounded-[var(--radius-md)] bg-[#1E1A18]">
+                    <p className="font-medium text-[#F8F6F0]">
+                      Interactive digital menus
+                    </p>
+                    <p className="text-sm text-[#CBC4B8]">QR-code menu access</p>
+                  </div>
+                  <div className="space-y-2 p-4 border border-[#F8F6F0]/12 rounded-[var(--radius-md)] bg-[#1E1A18]">
+                    <p className="font-medium text-[#F8F6F0]">Professional galleries</p>
+                    <p className="text-sm text-[#CBC4B8]">
+                      Customized customer enquiry integrations
+                    </p>
+                  </div>
+                  <div className="space-y-2 p-4 border border-[#F8F6F0]/12 rounded-[var(--radius-md)] bg-[#1E1A18]">
+                    <p className="font-medium text-[#F8F6F0]">Reservation integrations</p>
+                    <p className="text-sm text-[#CBC4B8]">
+                      Website hosting and maintenance
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center gap-4 pt-4 sm:flex-row sm:justify-center">
+                  <a
+                    href="https://www.rupam.dev/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-[var(--radius-sm)] bg-[#D99532] px-8 text-sm font-medium text-[#141210] transition-colors hover:bg-[#F0A53A]"
+                  >
+                    <span>Get a Website for Your Restaurant</span>
+                    <ArrowRight
+                      className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
+                  <a
+                    href="https://www.rupam.dev/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 border-b border-[#F8F6F0]/60 px-1 text-sm font-medium text-[#F8F6F0] transition-colors hover:border-[#D99532] hover:text-[#D99532]"
+                  >
+                    <span>View Developer Portfolio</span>
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </section>
         </main>
       </CinematicHero>
     </RestaurantShell>

@@ -1,0 +1,9 @@
+{
+  "destinationUrl": "https://saffron.rupam.dev/menu",
+  "moduleCount": 41,
+  "pngPixelSize": 492,
+  "errorCorrection": "H (30%)",
+  "border": 4,
+  "generatedAt": "2026-12-08T05:16:30.635Z",
+  "note": "Production QR code for public demo deployment. Points to https://saffron.rupam.dev/menu"
+}

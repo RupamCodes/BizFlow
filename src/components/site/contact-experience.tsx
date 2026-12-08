@@ -13,6 +13,7 @@ import {
 } from '@/components/site/demo-form-feedback';
 import { RestaurantCta } from '@/components/site/restaurant-cta';
 import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -131,6 +132,24 @@ export function ContactExperience({
 
   const clearFieldError = (key: keyof EnquiryFieldErrors) => {
     setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+  };
+
+  const handleFillDemo = () => {
+    const demoCategory = 'private-dining' as EnquiryCategory;
+    const demoEventDate = addDaysToIsoDate(todayStr, 14);
+
+    setCategory(demoCategory);
+    setSenderName('Arjun Nair (Demo)');
+    setSenderPhone('+91 80 0000 0000');
+    setSenderEmail('demo@saffron-and-salt.example');
+    setSubject('Semi-private courtyard dinner for 14');
+    setMessage(
+      'We are planning a birthday celebration for approximately 14 guests in mid-next month. We would like to understand the courtyard semi-private dining options, set menu possibilities, and any minimum spend requirements. We prefer an evening seating around 7:30 PM. Please let us know availability and next steps.'
+    );
+    setEventDate(demoEventDate);
+    setApproximateGuests('14');
+    setFieldErrors({});
+    setShowCategoryLinkNotice(false);
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -413,278 +432,294 @@ export function ContactExperience({
                 </div>
               </motion.div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                <FormErrorSummary ref={errorSummaryRef} items={errorSummaryItems} />
-
-                {/* Enquiry Category */}
-                <div className="space-y-5 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-6 sm:p-8">
-                  <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210] sm:text-3xl">
-                    1. Select Topic
-                  </h2>
-
-                  <div className="sm:hidden">
-                    <Select
-                      value={category}
-                      onValueChange={(val) => {
-                        setCategory(val as EnquiryCategory);
-                        clearFieldError('category');
-                        clearFieldError('eventDate');
-                        clearFieldError('approximateGuests');
-                      }}
-                    >
-                      <SelectTrigger
-                        id="enq-category"
-                        aria-label="Enquiry Category"
-                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {ENQUIRY_CATEGORY_ORDER.map((key) => (
-                          <SelectItem key={key} value={key}>
-                            {ENQUIRY_CATEGORY_META[key].label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div
-                    role="radiogroup"
-                    aria-label="Enquiry topic"
-                    className="hidden flex-wrap gap-2 sm:flex"
+              <>
+                <div className="flex flex-wrap items-center gap-3 mb-4">
+                  <span className="text-xs font-medium text-[#D99532] tracking-[0.05em] uppercase">
+                    Quick Test
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleFillDemo}
+                    className="rounded-[var(--radius-sm)] border-[#D8D2C7] bg-transparent text-[#141210] hover:bg-[#EFECE5]"
                   >
-                    {ENQUIRY_CATEGORY_ORDER.map((key) => {
-                      const active = category === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          onClick={() => {
-                            setCategory(key);
-                            clearFieldError('category');
-                            clearFieldError('eventDate');
-                            clearFieldError('approximateGuests');
-                          }}
-                          className={cn(
-                            'cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors',
-                            active
-                              ? 'border-[#641F2B] bg-[#641F2B] text-[#F8F6F0]'
-                              : 'border-[#D8D2C7] bg-[#F8F6F0] text-[#433E38] hover:border-[#641F2B]'
-                          )}
+                    Fill Demo Details
+                  </Button>
+                </div>
+                <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                  <FormErrorSummary ref={errorSummaryRef} items={errorSummaryItems} />
+
+                  {/* Enquiry Category */}
+                  <div className="space-y-5 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-6 sm:p-8">
+                    <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210] sm:text-3xl">
+                      1. Select Topic
+                    </h2>
+
+                    <div className="sm:hidden">
+                      <Select
+                        value={category}
+                        onValueChange={(val) => {
+                          setCategory(val as EnquiryCategory);
+                          clearFieldError('category');
+                          clearFieldError('eventDate');
+                          clearFieldError('approximateGuests');
+                        }}
+                      >
+                        <SelectTrigger
+                          id="enq-category"
+                          aria-label="Enquiry Category"
+                          className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
                         >
-                          {ENQUIRY_CATEGORY_META[key].label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ENQUIRY_CATEGORY_ORDER.map((key) => (
+                            <SelectItem key={key} value={key}>
+                              {ENQUIRY_CATEGORY_META[key].label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                  <p className="text-sm text-[#433E38]">{categoryMeta.description}</p>
-
-                  <AnimatePresence initial={false}>
-                    {categoryMeta.isEventRelated ? (
-                      <motion.div
-                        key="event-conditional-fields"
-                        initial={reduced ? false : { opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={reduced ? undefined : { opacity: 0, height: 0 }}
-                        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <div className="grid gap-5 border-t border-[#E5E0D7] pt-5 sm:grid-cols-2">
-                          <Field
-                            label="Preferred Event Date (Optional)"
-                            id="enq-event-date"
-                            description="Up to 365 days ahead."
-                            error={fieldErrors.eventDate}
+                    <div
+                      role="radiogroup"
+                      aria-label="Enquiry topic"
+                      className="hidden flex-wrap gap-2 sm:flex"
+                    >
+                      {ENQUIRY_CATEGORY_ORDER.map((key) => {
+                        const active = category === key;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => {
+                              setCategory(key);
+                              clearFieldError('category');
+                              clearFieldError('eventDate');
+                              clearFieldError('approximateGuests');
+                            }}
+                            className={cn(
+                              'cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors',
+                              active
+                                ? 'border-[#641F2B] bg-[#641F2B] text-[#F8F6F0]'
+                                : 'border-[#D8D2C7] bg-[#F8F6F0] text-[#433E38] hover:border-[#641F2B]'
+                            )}
                           >
-                            <Input
+                            {ENQUIRY_CATEGORY_META[key].label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <p className="text-sm text-[#433E38]">{categoryMeta.description}</p>
+
+                    <AnimatePresence initial={false}>
+                      {categoryMeta.isEventRelated ? (
+                        <motion.div
+                          key="event-conditional-fields"
+                          initial={reduced ? false : { opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={reduced ? undefined : { opacity: 0, height: 0 }}
+                          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                          className="overflow-hidden"
+                        >
+                          <div className="grid gap-5 border-t border-[#E5E0D7] pt-5 sm:grid-cols-2">
+                            <Field
+                              label="Preferred Event Date (Optional)"
                               id="enq-event-date"
-                              type="date"
-                              min={todayStr}
-                              max={maxEventDate}
-                              value={eventDate}
-                              aria-invalid={Boolean(fieldErrors.eventDate)}
-                              onChange={(e) => {
-                                setEventDate(e.target.value);
-                                clearFieldError('eventDate');
-                              }}
-                              className="h-11 border-[#C8C1B4] bg-[#F8F6F0] tabular-nums"
-                            />
-                          </Field>
+                              description="Up to 365 days ahead."
+                              error={fieldErrors.eventDate}
+                            >
+                              <Input
+                                id="enq-event-date"
+                                type="date"
+                                min={todayStr}
+                                max={maxEventDate}
+                                value={eventDate}
+                                aria-invalid={Boolean(fieldErrors.eventDate)}
+                                onChange={(e) => {
+                                  setEventDate(e.target.value);
+                                  clearFieldError('eventDate');
+                                }}
+                                className="h-11 border-[#C8C1B4] bg-[#F8F6F0] tabular-nums"
+                              />
+                            </Field>
 
-                          <Field
-                            label="Approximate Guests (Optional)"
-                            id="enq-event-guests"
-                            description={`Between ${enquiryConfig.minEventGuests} and ${enquiryConfig.maxEventGuests} guests.`}
-                            error={fieldErrors.approximateGuests}
-                          >
-                            <Input
+                            <Field
+                              label="Approximate Guests (Optional)"
                               id="enq-event-guests"
-                              type="number"
-                              inputMode="numeric"
-                              min={enquiryConfig.minEventGuests}
-                              max={enquiryConfig.maxEventGuests}
-                              placeholder="e.g., 16"
-                              value={approximateGuests}
-                              aria-invalid={Boolean(fieldErrors.approximateGuests)}
-                              onChange={(e) => {
-                                setApproximateGuests(e.target.value);
-                                clearFieldError('approximateGuests');
-                              }}
-                              className="h-11 border-[#C8C1B4] bg-[#F8F6F0] tabular-nums"
-                            />
-                          </Field>
-                        </div>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
-                </div>
-
-                {/* Contact & Message Details */}
-                <div className="space-y-5 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-6 sm:p-8">
-                  <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210] sm:text-3xl">
-                    2. Contact &amp; Message
-                  </h2>
-
-                  <div className="grid gap-6 sm:grid-cols-2">
-                    <Field
-                      label="Your Name"
-                      id="enq-name"
-                      required
-                      error={fieldErrors.senderName}
-                      className="sm:col-span-2"
-                    >
-                      <Input
-                        ref={nameInputRef}
-                        id="enq-name"
-                        type="text"
-                        autoComplete="name"
-                        placeholder="e.g., Arjun Nair (Demo Name)"
-                        value={senderName}
-                        aria-invalid={Boolean(fieldErrors.senderName)}
-                        onChange={(e) => {
-                          setSenderName(e.target.value);
-                          clearFieldError('senderName');
-                        }}
-                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
-                      />
-                    </Field>
-
-                    <Field
-                      label="Phone Number"
-                      id="enq-phone"
-                      description="Provide phone or email."
-                      error={fieldErrors.senderPhone ?? fieldErrors.contact}
-                    >
-                      <Input
-                        id="enq-phone"
-                        type="tel"
-                        autoComplete="tel"
-                        placeholder="+91 80 0000 0000"
-                        value={senderPhone}
-                        aria-invalid={Boolean(
-                          fieldErrors.senderPhone || fieldErrors.contact
-                        )}
-                        onChange={(e) => {
-                          setSenderPhone(e.target.value);
-                          clearFieldError('senderPhone');
-                          clearFieldError('contact');
-                        }}
-                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0] tabular-nums"
-                      />
-                    </Field>
-
-                    <Field
-                      label="Email Address"
-                      id="enq-email"
-                      description="Provide email or phone."
-                      error={fieldErrors.senderEmail}
-                    >
-                      <Input
-                        id="enq-email"
-                        type="email"
-                        autoComplete="email"
-                        placeholder="guest@example.com"
-                        value={senderEmail}
-                        aria-invalid={Boolean(
-                          fieldErrors.senderEmail || fieldErrors.contact
-                        )}
-                        onChange={(e) => {
-                          setSenderEmail(e.target.value);
-                          clearFieldError('senderEmail');
-                          clearFieldError('contact');
-                        }}
-                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
-                      />
-                    </Field>
-
-                    <Field
-                      label="Subject"
-                      id="enq-subject"
-                      required
-                      description={`${subject.length}/${MAX_ENQUIRY_SUBJECT_LENGTH} characters`}
-                      error={fieldErrors.subject}
-                      className="sm:col-span-2"
-                    >
-                      <Input
-                        id="enq-subject"
-                        type="text"
-                        maxLength={MAX_ENQUIRY_SUBJECT_LENGTH}
-                        placeholder="e.g., Semi-private courtyard dinner for 14"
-                        value={subject}
-                        aria-invalid={Boolean(fieldErrors.subject)}
-                        onChange={(e) => {
-                          setSubject(e.target.value);
-                          clearFieldError('subject');
-                        }}
-                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
-                      />
-                    </Field>
-
-                    <Field
-                      label="Message"
-                      id="enq-message"
-                      required
-                      description={`${message.length}/${MAX_ENQUIRY_MESSAGE_LENGTH} characters`}
-                      error={fieldErrors.message}
-                      className="sm:col-span-2"
-                    >
-                      <Textarea
-                        id="enq-message"
-                        rows={4}
-                        maxLength={MAX_ENQUIRY_MESSAGE_LENGTH}
-                        placeholder="Share preferred timing, menu questions, or seating requests..."
-                        value={message}
-                        aria-invalid={Boolean(fieldErrors.message)}
-                        onChange={(e) => {
-                          setMessage(e.target.value);
-                          clearFieldError('message');
-                        }}
-                        className="border-[#C8C1B4] bg-[#F8F6F0]"
-                      />
-                    </Field>
+                              description={`Between ${enquiryConfig.minEventGuests} and ${enquiryConfig.maxEventGuests} guests.`}
+                              error={fieldErrors.approximateGuests}
+                            >
+                              <Input
+                                id="enq-event-guests"
+                                type="number"
+                                inputMode="numeric"
+                                min={enquiryConfig.minEventGuests}
+                                max={enquiryConfig.maxEventGuests}
+                                placeholder="e.g., 16"
+                                value={approximateGuests}
+                                aria-invalid={Boolean(fieldErrors.approximateGuests)}
+                                onChange={(e) => {
+                                  setApproximateGuests(e.target.value);
+                                  clearFieldError('approximateGuests');
+                                }}
+                                className="h-11 border-[#C8C1B4] bg-[#F8F6F0] tabular-nums"
+                              />
+                            </Field>
+                          </div>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
                   </div>
-                </div>
 
-                {/* Clean Anchored Submit Row */}
-                <div className="flex flex-col gap-4 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#EFECE5] p-5 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-sm text-[#433E38]">
-                    Ephemeral browser validation — nothing is stored or emailed.
-                  </p>
-                  <RestaurantCta
-                    type="submit"
-                    isLoading={isSubmitting}
-                    size="lg"
-                    className="rounded-[var(--radius-sm)] border-[#641F2B] bg-[#641F2B] text-[#F8F6F0] hover:bg-[#4E1721]"
-                  >
-                    <Send aria-hidden="true" className="size-4" />
-                    <span>Send Demonstration Enquiry</span>
-                  </RestaurantCta>
-                </div>
-              </form>
+                  {/* Contact & Message Details */}
+                  <div className="space-y-5 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-6 sm:p-8">
+                    <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210] sm:text-3xl">
+                      2. Contact &amp; Message
+                    </h2>
+
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <Field
+                        label="Your Name"
+                        id="enq-name"
+                        required
+                        error={fieldErrors.senderName}
+                        className="sm:col-span-2"
+                      >
+                        <Input
+                          ref={nameInputRef}
+                          id="enq-name"
+                          type="text"
+                          autoComplete="name"
+                          placeholder="e.g., Arjun Nair (Demo Name)"
+                          value={senderName}
+                          aria-invalid={Boolean(fieldErrors.senderName)}
+                          onChange={(e) => {
+                            setSenderName(e.target.value);
+                            clearFieldError('senderName');
+                          }}
+                          className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
+                        />
+                      </Field>
+
+                      <Field
+                        label="Phone Number"
+                        id="enq-phone"
+                        description="Provide phone or email."
+                        error={fieldErrors.senderPhone ?? fieldErrors.contact}
+                      >
+                        <Input
+                          id="enq-phone"
+                          type="tel"
+                          autoComplete="tel"
+                          placeholder="+91 80 0000 0000"
+                          value={senderPhone}
+                          aria-invalid={Boolean(
+                            fieldErrors.senderPhone || fieldErrors.contact
+                          )}
+                          onChange={(e) => {
+                            setSenderPhone(e.target.value);
+                            clearFieldError('senderPhone');
+                            clearFieldError('contact');
+                          }}
+                          className="h-11 border-[#C8C1B4] bg-[#F8F6F0] tabular-nums"
+                        />
+                      </Field>
+
+                      <Field
+                        label="Email Address"
+                        id="enq-email"
+                        description="Provide email or phone."
+                        error={fieldErrors.senderEmail}
+                      >
+                        <Input
+                          id="enq-email"
+                          type="email"
+                          autoComplete="email"
+                          placeholder="guest@example.com"
+                          value={senderEmail}
+                          aria-invalid={Boolean(
+                            fieldErrors.senderEmail || fieldErrors.contact
+                          )}
+                          onChange={(e) => {
+                            setSenderEmail(e.target.value);
+                            clearFieldError('senderEmail');
+                            clearFieldError('contact');
+                          }}
+                          className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
+                        />
+                      </Field>
+
+                      <Field
+                        label="Subject"
+                        id="enq-subject"
+                        required
+                        description={`${subject.length}/${MAX_ENQUIRY_SUBJECT_LENGTH} characters`}
+                        error={fieldErrors.subject}
+                        className="sm:col-span-2"
+                      >
+                        <Input
+                          id="enq-subject"
+                          type="text"
+                          maxLength={MAX_ENQUIRY_SUBJECT_LENGTH}
+                          placeholder="e.g., Semi-private courtyard dinner for 14"
+                          value={subject}
+                          aria-invalid={Boolean(fieldErrors.subject)}
+                          onChange={(e) => {
+                            setSubject(e.target.value);
+                            clearFieldError('subject');
+                          }}
+                          className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
+                        />
+                      </Field>
+
+                      <Field
+                        label="Message"
+                        id="enq-message"
+                        required
+                        description={`${message.length}/${MAX_ENQUIRY_MESSAGE_LENGTH} characters`}
+                        error={fieldErrors.message}
+                        className="sm:col-span-2"
+                      >
+                        <Textarea
+                          id="enq-message"
+                          rows={4}
+                          maxLength={MAX_ENQUIRY_MESSAGE_LENGTH}
+                          placeholder="Share preferred timing, menu questions, or seating requests..."
+                          value={message}
+                          aria-invalid={Boolean(fieldErrors.message)}
+                          onChange={(e) => {
+                            setMessage(e.target.value);
+                            clearFieldError('message');
+                          }}
+                          className="border-[#C8C1B4] bg-[#F8F6F0]"
+                        />
+                      </Field>
+                    </div>
+                  </div>
+
+                  {/* Clean Anchored Submit Row */}
+                  <div className="flex flex-col gap-4 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#EFECE5] p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-[#433E38]">
+                      Ephemeral browser validation — nothing is stored or emailed.
+                    </p>
+                    <RestaurantCta
+                      type="submit"
+                      isLoading={isSubmitting}
+                      size="lg"
+                      className="rounded-[var(--radius-sm)] border-[#641F2B] bg-[#641F2B] text-[#F8F6F0] hover:bg-[#4E1721]"
+                    >
+                      <Send aria-hidden="true" className="size-4" />
+                      <span>Send Demonstration Enquiry</span>
+                    </RestaurantCta>
+                  </div>
+                </form>
+              </>
             )}
           </div>
         </div>

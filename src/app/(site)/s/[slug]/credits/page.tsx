@@ -97,7 +97,7 @@ export default async function TenantCreditsPage({ params }: TenantCreditsPagePro
   ];
 
   return (
-    <RestaurantShell content={content} activeNavKey="credits">
+    <RestaurantShell content={content} activeNavKey="credits" publicDemo={false}>
       <main className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         {/* Clean Porcelain Archival Opening */}
         <header className="px-4 pt-10 pb-8 sm:px-8 sm:pt-14 sm:pb-10">
