@@ -1,34 +1,56 @@
-import { DM_Sans, Geist_Mono, Instrument_Serif, Inter } from 'next/font/google';
+import type * as React from 'react';
+import {
+  Bodoni_Moda,
+  Bricolage_Grotesque,
+  Cormorant_Garamond,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+} from 'next/font/google';
 
-export const inter = Inter({
+export const bricolageGrotesque = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-brand-display',
+  display: 'swap',
+});
+
+export const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-ui',
+  display: 'swap',
+});
+
+export const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
-  variable: '--font-inter',
+  variable: '--font-code',
   display: 'swap',
 });
 
-export const geistMono = Geist_Mono({
+export const cormorantGaramond = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-geist-mono',
-  display: 'swap',
-});
-
-export const instrumentSerif = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
+  weight: ['300', '400', '500', '600'],
   style: ['normal', 'italic'],
-  variable: '--font-instrument-serif',
+  variable: '--font-journal-display',
   display: 'swap',
 });
 
-export const dmSans = DM_Sans({
+export const bodoniModa = Bodoni_Moda({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-dm-sans',
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-luxury-display',
   display: 'swap',
 });
 
-export const dashboardFontVariables = `${inter.variable} ${geistMono.variable}`;
-export const restaurantFontVariables = `${instrumentSerif.variable} ${dmSans.variable}`;
-export const allFontVariables = `${dashboardFontVariables} ${restaurantFontVariables}`;
+export const dashboardFontVariables = `${bricolageGrotesque.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`;
+export const restaurantFontVariables = `${bodoniModa.variable} ${cormorantGaramond.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`;
+export const allFontVariables = `${bricolageGrotesque.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} ${cormorantGaramond.variable} ${bodoniModa.variable}`;
+
+export const restaurantFontStyle = {
+  '--font-luxury-display': bodoniModa.style.fontFamily,
+  '--font-journal-display': cormorantGaramond.style.fontFamily,
+  '--font-ui': plusJakartaSans.style.fontFamily,
+  '--font-code': jetbrainsMono.style.fontFamily,
+} as React.CSSProperties;

@@ -2,11 +2,13 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   AlertCircle,
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  ArrowUpRight,
   FolderPlus,
   Pencil,
   Plus,
@@ -32,9 +34,9 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Surface } from '@/components/ui/surface';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/cn';
 import type { MenuCategory } from '@/modules/menu/types';
 
 interface CategoryFormDraft {
@@ -74,6 +76,7 @@ function areCategoryDraftsEqual(a: CategoryFormDraft, b: CategoryFormDraft): boo
 }
 
 export function CategoryManagerWorkspace() {
+  const reduced = useReducedMotion();
   const {
     businessSlug,
     menu,
@@ -220,18 +223,12 @@ export function CategoryManagerWorkspace() {
     : { total: 0, available: 0 };
 
   return (
-    <div className="category-workbench space-y-7">
-      <Alert variant="info" title="Category Ordering & Deletion Safeguards">
-        Reorder menu sections cleanly, toggle section visibility for digital display, or
-        add new seasonal sections. Non-empty categories are protected against deletion
-        until all assigned dishes are moved or removed. Edits stay in memory for this
-        demonstration session.
-      </Alert>
-
+    <div className="space-y-6">
       <DashboardPageHeader
         as="h1"
+        eyebrow="Section Architecture · Order & Visibility"
         title="Menu Categories"
-        description={`Organize the ${orderedCategories.length} sections of Saffron & Salt's catalog.`}
+        description={`Organize the ${orderedCategories.length} culinary service lanes of Saffron & Salt’s catalog.`}
         actions={
           <>
             <Button asChild variant="outline" size="sm">
@@ -254,17 +251,23 @@ export function CategoryManagerWorkspace() {
         }
       />
 
+      <Alert variant="info" title="Category Ordering & Deletion Safeguards">
+        Reorder menu sections cleanly, toggle section visibility for digital display, or
+        add new seasonal lanes. Non-empty categories are protected against deletion until
+        all assigned dishes are reassigned or removed.
+      </Alert>
+
       {isModified || statusFeedback ? (
         <div
           role="status"
           aria-live="polite"
-          className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--accent-border)] bg-[var(--accent-subtle)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
             {isModified ? (
               <StatusBadge variant="info">Modified in session</StatusBadge>
             ) : null}
-            <span className="text-[var(--text-primary)]">
+            <span className="font-medium text-[var(--text-primary)]">
               {statusFeedback ?? 'Category edits active in this session.'}
             </span>
           </div>
@@ -302,109 +305,150 @@ export function CategoryManagerWorkspace() {
           }
         />
       ) : (
-        <div className="space-y-3" role="list" aria-label="Menu categories">
+        <div
+          role="list"
+          aria-label="Menu categories"
+          className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+        >
           {orderedCategories.map((category, index) => {
             const counts = countsByCategoryId.get(category.id) ?? {
               total: 0,
               available: 0,
             };
+            const ratioPercent =
+              counts.total > 0 ? Math.round((counts.available / counts.total) * 100) : 0;
             const isFirst = index === 0;
             const isLast = index === orderedCategories.length - 1;
 
             return (
-              <Surface
+              <motion.article
                 key={category.id}
-                padding="md"
                 role="listitem"
-                className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
+                layout={!reduced}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className={cn(
+                  'flex flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border bg-[var(--bg-surface)] shadow-[var(--shadow-xs)]',
+                  category.isVisible
+                    ? 'border-[var(--border-subtle)]'
+                    : 'border-dashed border-[var(--border-strong)] opacity-85'
+                )}
               >
-                <div className="flex min-w-0 items-start gap-3">
-                  <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
-                    <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-1.5 font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
-                      #{category.displayOrder}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled={isFirst}
-                        aria-label={`Move ${category.name} up`}
-                        onClick={() => reorderCategory(category.id, 'up')}
-                      >
-                        <ArrowUp aria-hidden="true" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled={isLast}
-                        aria-label={`Move ${category.name} down`}
-                        onClick={() => reorderCategory(category.id, 'down')}
-                      >
-                        <ArrowDown aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </div>
+                {/* Architectural Visibility Header Strip */}
+                <div
+                  className={cn(
+                    'h-1.5 w-full',
+                    category.isVisible
+                      ? 'bg-[var(--accent-primary)]'
+                      : 'bg-[var(--border-strong)]'
+                  )}
+                />
 
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="font-[family-name:var(--font-display)] text-4xl leading-none font-bold tracking-tight text-[var(--accent-secondary)] tabular-nums">
+                        {String(category.displayOrder).padStart(2, '0')}
+                      </span>
+
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          disabled={isFirst}
+                          aria-label={`Move ${category.name} up`}
+                          onClick={() => reorderCategory(category.id, 'up')}
+                        >
+                          <ArrowUp aria-hidden="true" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          disabled={isLast}
+                          aria-label={`Move ${category.name} down`}
+                          onClick={() => reorderCategory(category.id, 'down')}
+                        >
+                          <ArrowDown aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-[var(--text-primary)]">
                         {category.name}
                       </h2>
                       <StatusBadge variant={category.isVisible ? 'success' : 'neutral'}>
                         {category.isVisible ? 'Visible' : 'Hidden'}
                       </StatusBadge>
-                      <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--text-muted)]">
-                        {counts.total} {counts.total === 1 ? 'dish' : 'dishes'} (
-                        {counts.available} available)
-                      </span>
                     </div>
-                    <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+
+                    <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                       {category.description}
                     </p>
-                    <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-muted)]">
-                      slug: {category.slug}
-                    </p>
+
+                    {/* Proportional Readiness Bar */}
+                    <div className="mt-5 space-y-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+                      <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[11px] tabular-nums">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          {counts.total} {counts.total === 1 ? 'dish' : 'dishes'}
+                        </span>
+                        <span className="text-[var(--text-muted)]">
+                          {counts.available} available
+                        </span>
+                      </div>
+                      <div
+                        aria-hidden="true"
+                        className="h-1.5 w-full overflow-hidden rounded-[var(--radius-sm)] bg-[var(--bg-muted)]"
+                      >
+                        <div
+                          className="h-full bg-[var(--accent-primary)] transition-[width] duration-300"
+                          style={{ width: `${ratioPercent}%` }}
+                        />
+                      </div>
+                      <p className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)]">
+                        slug: {category.slug}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Lane Action Dock */}
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
+                      <Switch
+                        checked={category.isVisible}
+                        aria-label={`Toggle visibility for ${category.name}`}
+                        onCheckedChange={() => toggleCategoryVisibility(category.id)}
+                      />
+                      <span>{category.isVisible ? 'Shown' : 'Hidden'}</span>
+                    </label>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Button asChild variant="ghost" size="sm">
+                        <Link href={`/dashboard/menu?category=${category.slug}`}>
+                          <span>Dishes ({counts.total})</span>
+                          <ArrowUpRight aria-hidden="true" />
+                        </Link>
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
+                        aria-label={`Edit ${category.name}`}
+                        onClick={() => openEditDialog(category)}
+                      >
+                        <Pencil aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
+                        aria-label={`Delete ${category.name}`}
+                        onClick={() => handleOpenDeleteDialog(category)}
+                        className="text-[var(--status-destructive-fg)] hover:border-[var(--status-destructive-fg)]/40"
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
-
-                <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 md:flex-col md:items-end md:gap-2 md:border-t-0 md:pt-0">
-                  <label className="flex min-h-[var(--control-touch)] cursor-pointer items-center gap-2 text-xs font-medium text-[var(--text-primary)] md:min-h-0">
-                    <Switch
-                      checked={category.isVisible}
-                      aria-label={`Toggle visibility for ${category.name}`}
-                      onCheckedChange={() => toggleCategoryVisibility(category.id)}
-                    />
-                    <span>{category.isVisible ? 'Shown' : 'Hidden'}</span>
-                  </label>
-
-                  <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
-                    <Button asChild variant="ghost" size="sm">
-                      <Link href={`/dashboard/menu?category=${category.slug}`}>
-                        View Items ({counts.total})
-                      </Link>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      aria-label={`Edit ${category.name}`}
-                      onClick={() => openEditDialog(category)}
-                    >
-                      <Pencil aria-hidden="true" />
-                      <span>Edit</span>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      aria-label={`Delete ${category.name}`}
-                      onClick={() => handleOpenDeleteDialog(category)}
-                      className="text-[var(--status-destructive-fg)] hover:border-[var(--status-destructive-fg)]/40"
-                    >
-                      <Trash2 aria-hidden="true" />
-                      <span>Delete</span>
-                    </Button>
-                  </div>
-                </div>
-              </Surface>
+              </motion.article>
             );
           })}
         </div>

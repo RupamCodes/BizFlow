@@ -49,7 +49,7 @@ export default async function TenantMenuPage({
   const parsed = parseMenuSearchParams(resolvedSearch, menu.categories);
 
   return (
-    <RestaurantShell content={content} activeNavKey="menu">
+    <RestaurantShell content={content} activeNavKey="menu" publicDemo={false}>
       <MenuExperience
         businessName={content.identity.name}
         neighborhood={content.identity.neighborhood}

@@ -1,10 +1,13 @@
 /* ============================================================================
- * BizFlow Design System Tokens
+ * BizFlow Complete Reconstruction — Design System Tokens
  *
- * Strictly isolated theme scopes:
- *   1. [data-theme="dashboard"]                       — BizFlow Light (Primary)
- *   2. [data-theme="dashboard"][data-mode="dark"]     — BizFlow Dark Foundation
- *   3. [data-theme="restaurant"]                      — Saffron & Salt Hospitality
+ * Visual Identity:
+ *   Graphite Ink + Warm Ivory + Soft Mineral Neutrals + Botanical Forest + Copper Saffron
+ *
+ * Scopes:
+ *   1. [data-theme="dashboard"]                     — BizFlow Atelier Light
+ *   2. [data-theme="dashboard"][data-mode="dark"]   — BizFlow Graphite Dark
+ *   3. [data-theme="restaurant"]                    — Saffron & Salt Dining Journal
  * ========================================================================== */
 
 :root {
@@ -27,28 +30,28 @@
   --text-xs: 0.75rem;
   --leading-xs: 1rem;
   --text-sm: 0.875rem;
-  --leading-sm: 1.375rem;
+  --leading-sm: 1.4rem;
   --text-base: 1rem;
-  --leading-base: 1.6rem;
+  --leading-base: 1.65rem;
   --text-lg: 1.125rem;
   --leading-lg: 1.65rem;
   --text-xl: 1.25rem;
   --leading-xl: 1.75rem;
   --text-2xl: 1.5rem;
   --leading-2xl: 2rem;
-  --text-3xl: 2rem;
+  --text-3xl: 2.125rem;
   --leading-3xl: 2.35rem;
-  --text-4xl: 2.75rem;
-  --leading-4xl: 3rem;
-  --text-5xl: 3.5rem;
-  --leading-5xl: 3.75rem;
+  --text-4xl: 2.85rem;
+  --leading-4xl: 3.1rem;
+  --text-5xl: 3.75rem;
+  --leading-5xl: 4rem;
 
   /* Tracking */
   --tracking-tighter: -0.03em;
   --tracking-tight: -0.02em;
   --tracking-normal: 0em;
-  --tracking-wide: 0.04em;
-  --tracking-wider: 0.1em;
+  --tracking-wide: 0.05em;
+  --tracking-wider: 0.12em;
 
   /* Icon & Control Sizing */
   --icon-xs: 0.875rem;
@@ -57,29 +60,29 @@
   --icon-lg: 1.25rem;
 
   --control-sm: 2rem;
-  --control-md: 2.25rem;
-  --control-lg: 2.625rem;
+  --control-md: 2.375rem;
+  --control-lg: 2.75rem;
   --control-touch: 2.75rem;
 
   /* Layout Metrics */
-  --sidebar-width: 15rem;
-  --topbar-height: 3.5rem;
-  --container-dashboard: 80rem;
-  --container-editorial: 75rem;
-  --container-reading: 47.5rem;
+  --sidebar-width: 14.5rem;
+  --topbar-height: 3.75rem;
+  --container-dashboard: 88rem;
+  --container-editorial: 82rem;
+  --container-reading: 48rem;
   --section-py-sm: 3rem;
-  --section-py-md: 4.5rem;
-  --section-py-lg: 6.5rem;
+  --section-py-md: 5rem;
+  --section-py-lg: 7rem;
 
   /* Motion Durations & Easing */
-  --duration-fast: 150ms;
+  --duration-fast: 140ms;
   --duration-normal: 220ms;
-  --duration-editorial: 350ms;
+  --duration-editorial: 450ms;
   --motion-micro: 120ms;
-  --motion-ui: 240ms;
-  --motion-editorial: 820ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ui: 220ms;
+  --motion-editorial: 760ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Focus Accessibility */
@@ -88,70 +91,72 @@
 }
 
 /* ----------------------------------------------------------------------------
- * Scope 1: BizFlow Dashboard — Light Theme (Primary)
+ * Scope 1: BizFlow Platform & Atelier Workspace — Light Mode
  * ------------------------------------------------------------------------- */
 [data-theme='dashboard'] {
-  --bg-canvas: #f7f7f5;
-  --bg-surface: #ffffff;
+  --bg-canvas: #f4f1ea;
+  --bg-surface: #fcfaf6;
   --bg-elevated: #ffffff;
-  --bg-muted: #f4f4f5;
-  --bg-hover: #f4f4f5;
-  --bg-active: #e4e4e7;
+  --bg-muted: #eae4d8;
+  --bg-rail: #e7e1d4;
+  --bg-hover: #e4ddd0;
+  --bg-active: #d9d0c0;
 
-  --border-subtle: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --border-hairline: #e4e4e7;
+  --border-subtle: #dcd4c6;
+  --border-strong: #bfb5a4;
+  --border-hairline: #ddd6c9;
 
-  --text-primary: #09090b;
-  --text-secondary: #52525b;
-  --text-muted: #686870;
-  --text-disabled: #a1a1aa;
+  --text-primary: #141715;
+  --text-secondary: #434945;
+  --text-muted: #616761;
+  --text-disabled: #9ba09b;
 
-  --accent-primary: #0b6b63;
-  --accent-primary-hover: #115e59;
-  --accent-primary-active: #134e4a;
-  --accent-subtle: #f0fdfa;
-  --accent-border: #99f6e4;
-  --accent-foreground: #ffffff;
+  --accent-primary: #1b4332;
+  --accent-primary-hover: #143326;
+  --accent-primary-active: #0d241b;
+  --accent-subtle: #e1ece5;
+  --accent-border: #9bc0aa;
+  --accent-foreground: #f9f7f2;
 
-  --accent-secondary: #18181b;
-  --accent-secondary-foreground: #fafafa;
+  --accent-secondary: #c84b28;
+  --accent-secondary-subtle: #fae8e1;
+  --accent-secondary-foreground: #fffaf7;
 
   /* Semantic Feedback States (WCAG AA contrast-checked) */
-  --status-success-fg: #15803d;
-  --status-success-bg: #f0fdf4;
-  --status-success-border: #bbf7d0;
+  --status-success-fg: #1b5e36;
+  --status-success-bg: #e7f4ec;
+  --status-success-border: #a7d4b8;
 
-  --status-warning-fg: #92400e;
-  --status-warning-bg: #fffbeb;
-  --status-warning-border: #fde68a;
+  --status-warning-fg: #8c440a;
+  --status-warning-bg: #fdf2e4;
+  --status-warning-border: #ecc898;
 
-  --status-destructive-fg: #b91c1c;
-  --status-destructive-bg: #fef2f2;
-  --status-destructive-border: #fecaca;
-  --destructive-solid: #dc2626;
-  --destructive-solid-hover: #b91c1c;
+  --status-destructive-fg: #a61d1d;
+  --status-destructive-bg: #fceaea;
+  --status-destructive-border: #efb6b6;
+  --destructive-solid: #b92424;
+  --destructive-solid-hover: #961a1a;
   --destructive-solid-fg: #ffffff;
 
-  --status-info-fg: #0369a1;
-  --status-info-bg: #f0f9ff;
-  --status-info-border: #bae6fd;
+  --status-info-fg: #1b4332;
+  --status-info-bg: #e8f0eb;
+  --status-info-border: #b3cabd;
 
-  --focus-ring-color: #0f766e;
+  --focus-ring-color: #c84b28;
 
-  --radius-sm: 5px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
 
-  --shadow-xs: 0 1px 2px 0 rgb(9 9 11 / 0.04);
-  --shadow-sm: 0 1px 3px 0 rgb(9 9 11 / 0.06), 0 1px 2px -1px rgb(9 9 11 / 0.04);
-  --shadow-overlay:
-    0 12px 32px -8px rgb(9 9 11 / 0.14), 0 4px 12px -4px rgb(9 9 11 / 0.08);
-  --backdrop-scrim: rgb(9 9 11 / 0.36);
+  --shadow-xs: 0 1px 2px 0 rgb(20 23 21 / 0.05);
+  --shadow-sm: 0 4px 14px -4px rgb(20 23 21 / 0.08);
+  --shadow-overlay: 0 24px 48px -12px rgb(16 20 18 / 0.22);
+  --backdrop-scrim: rgb(17 19 18 / 0.45);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-display: var(--font-sans);
+  --font-display: var(--font-brand-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, SFMono-Regular, monospace;
+  --font-serif-accent: var(--font-journal-display), Georgia, serif;
 
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -163,134 +168,162 @@
 }
 
 /* ----------------------------------------------------------------------------
- * Scope 1B: BizFlow Dashboard — Intentional Dark Theme Foundation
+ * Scope 1B: BizFlow Graphite — Dark Mode
  * ------------------------------------------------------------------------- */
 [data-theme='dashboard'][data-mode='dark'] {
-  --bg-canvas: #09090b;
-  --bg-surface: #111114;
-  --bg-elevated: #18181b;
-  --bg-muted: #1f1f23;
-  --bg-hover: #27272a;
-  --bg-active: #3f3f46;
+  --bg-canvas: #0f1210;
+  --bg-surface: #161a17;
+  --bg-elevated: #1c221e;
+  --bg-muted: #222924;
+  --bg-rail: #131714;
+  --bg-hover: #28312b;
+  --bg-active: #323d36;
 
-  --border-subtle: #27272a;
-  --border-strong: #3f3f46;
-  --border-hairline: #27272a;
+  --border-subtle: #28302b;
+  --border-strong: #3d4841;
+  --border-hairline: #262e29;
 
-  --text-primary: #fafafa;
-  --text-secondary: #a1a1aa;
-  --text-muted: #8b8b95;
-  --text-disabled: #52525b;
+  --text-primary: #f2efe9;
+  --text-secondary: #b9bdb7;
+  --text-muted: #8b918b;
+  --text-disabled: #555c57;
 
-  --accent-primary: #14b8a6;
-  --accent-primary-hover: #2dd4bf;
-  --accent-primary-active: #0d9488;
-  --accent-subtle: rgb(20 184 166 / 0.12);
-  --accent-border: rgb(45 212 191 / 0.35);
-  --accent-foreground: #042f2e;
+  --accent-primary: #72c496;
+  --accent-primary-hover: #8ed5ad;
+  --accent-primary-active: #57ac7d;
+  --accent-subtle: rgb(114 196 150 / 0.14);
+  --accent-border: rgb(114 196 150 / 0.36);
+  --accent-foreground: #0b1610;
 
-  --accent-secondary: #fafafa;
-  --accent-secondary-foreground: #09090b;
+  --accent-secondary: #ec7e5a;
+  --accent-secondary-subtle: rgb(236 126 90 / 0.15);
+  --accent-secondary-foreground: #140b08;
 
-  --status-success-fg: #4ade80;
-  --status-success-bg: rgb(34 197 94 / 0.12);
-  --status-success-border: rgb(74 222 128 / 0.3);
+  --status-success-fg: #6ee7a8;
+  --status-success-bg: rgb(34 197 94 / 0.14);
+  --status-success-border: rgb(110 231 168 / 0.3);
 
-  --status-warning-fg: #fbbf24;
-  --status-warning-bg: rgb(245 158 11 / 0.12);
-  --status-warning-border: rgb(251 191 36 / 0.3);
+  --status-warning-fg: #fbbf58;
+  --status-warning-bg: rgb(245 158 11 / 0.14);
+  --status-warning-border: rgb(251 191 88 / 0.3);
 
-  --status-destructive-fg: #f87171;
-  --status-destructive-bg: rgb(239 68 68 / 0.12);
-  --status-destructive-border: rgb(248 113 113 / 0.3);
-  --destructive-solid: #dc2626;
-  --destructive-solid-hover: #ef4444;
+  --status-destructive-fg: #f88585;
+  --status-destructive-bg: rgb(239 68 68 / 0.14);
+  --status-destructive-border: rgb(248 133 133 / 0.3);
+  --destructive-solid: #dc3535;
+  --destructive-solid-hover: #ef4d4d;
   --destructive-solid-fg: #ffffff;
 
-  --status-info-fg: #38bdf8;
-  --status-info-bg: rgb(56 189 248 / 0.12);
-  --status-info-border: rgb(56 189 248 / 0.3);
+  --status-info-fg: #8fd3b0;
+  --status-info-bg: rgb(114 196 150 / 0.12);
+  --status-info-border: rgb(114 196 150 / 0.3);
 
-  --focus-ring-color: #2dd4bf;
+  --focus-ring-color: #ec7e5a;
 
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-sm: 0 2px 6px 0 rgb(0 0 0 / 0.35);
-  --shadow-overlay: 0 16px 40px -8px rgb(0 0 0 / 0.65);
-  --backdrop-scrim: rgb(0 0 0 / 0.65);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  --shadow-sm: 0 4px 16px -4px rgb(0 0 0 / 0.45);
+  --shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.72);
+  --backdrop-scrim: rgb(0 0 0 / 0.68);
 
   color-scheme: dark;
 }
 
 /* ----------------------------------------------------------------------------
- * Scope 2: Saffron & Salt Hospitality Website Theme
+ * Scope 2: Saffron & Salt — Contemporary Architectural Hospitality
+ * Isolated completely from BizFlow Dashboard tokens.
+ *   Ink                 #141210
+ *   Porcelain           #F8F6F0
+ *   Architectural Stone #D8D2C7
+ *   Wine                #641F2B
+ *   Saffron             #D99532 (accessible warm ochre #8A560B on Porcelain)
  * ------------------------------------------------------------------------- */
 [data-theme='restaurant'] {
-  --bg-canvas: #f8f4ed;
-  --bg-surface: #f2ede6;
-  --bg-elevated: #fdfcfa;
-  --bg-muted: #ebe4da;
-  --bg-hover: #ebe4da;
-  --bg-active: #e2d8ca;
+  /* Core Surfaces */
+  --bg-canvas: #f8f6f0;
+  --bg-surface: #efece5;
+  --bg-elevated: #fcfbf8;
+  --bg-muted: #e6e1d7;
+  --bg-stone: #d8d2c7;
+  --bg-ink: #141210;
+  --bg-cherry: #141210;
+  --bg-wine: #641f2b;
+  --bg-oxblood: #641f2b;
+  --bg-dark-editorial: #141210;
+  --bg-dark-surface: #1e1a18;
+  --bg-hover: #eae5dc;
+  --bg-active: #dcd6cb;
 
-  --border-subtle: #e6e0d8;
-  --border-strong: #cfc5b8;
-  --border-hairline: #ddd5ca;
+  /* Hairlines & Architectural Dividers */
+  --border-subtle: #e5e0d7;
+  --border-strong: #c8c1b4;
+  --border-hairline: #ddd8ce;
+  --border-gold-dark: rgb(217 149 50 / 0.28);
 
-  --text-primary: #1c1917;
-  --text-secondary: #57534e;
+  /* Ink & Accessible Contrast Hierarchy */
+  --text-primary: #141210;
+  --text-secondary: #433e38;
   --text-muted: #6b645c;
-  --text-disabled: #a8a29e;
+  --text-disabled: #a39b91;
+  --text-on-dark: #f8f6f0;
+  --text-on-dark-muted: #cbc4b8;
 
-  --accent-primary: #a83e25;
-  --accent-primary-hover: #9a3d22;
-  --accent-primary-active: #7f311b;
-  --accent-subtle: #f7eae5;
-  --accent-border: #dfb3a5;
-  --accent-foreground: #faf8f5;
+  /* Contemporary Brand Accents */
+  --accent-saffron: #d99532;
+  --accent-saffron-ink: #8a560b;
+  --accent-gold: #d99532;
+  --accent-gold-ink: #8a560b;
+  --accent-primary: #641f2b;
+  --accent-primary-hover: #4e1721;
+  --accent-primary-active: #3a1018;
+  --accent-subtle: #f5ebed;
+  --accent-border: #cfa4ad;
+  --accent-foreground: #f8f6f0;
 
-  --accent-secondary: #4a5d4e;
-  --accent-secondary-foreground: #faf8f5;
+  --accent-secondary: #641f2b;
+  --accent-secondary-foreground: #f8f6f0;
 
-  --status-success-fg: #36533c;
-  --status-success-bg: #eef2ee;
-  --status-success-border: #c5d1c7;
+  /* Semantic Status (calibrated for Porcelain & Ink) */
+  --status-success-fg: #2c4a34;
+  --status-success-bg: #e7efe9;
+  --status-success-border: #aec5b4;
 
-  --status-warning-fg: #854d0e;
-  --status-warning-bg: #fbf3e4;
-  --status-warning-border: #e7cf9e;
+  --status-warning-fg: #8a560b;
+  --status-warning-bg: #f8f0e2;
+  --status-warning-border: #dfc08f;
 
-  --status-destructive-fg: #991b1b;
-  --status-destructive-bg: #fae9e7;
-  --status-destructive-border: #e6b8b2;
-  --destructive-solid: #991b1b;
-  --destructive-solid-hover: #7f1d1d;
-  --destructive-solid-fg: #faf8f5;
+  --status-destructive-fg: #992222;
+  --status-destructive-bg: #fae6e5;
+  --status-destructive-border: #e0a7a5;
+  --destructive-solid: #992222;
+  --destructive-solid-hover: #7c1919;
+  --destructive-solid-fg: #f8f6f0;
 
-  --status-info-fg: #4a5d4e;
-  --status-info-bg: #eef2ee;
-  --status-info-border: #c5d1c7;
+  --status-info-fg: #641f2b;
+  --status-info-bg: #f4eaec;
+  --status-info-border: #cfaab2;
 
-  --focus-ring-color: #b44c2e;
+  --focus-ring-color: #641f2b;
 
   --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
 
-  --shadow-xs: 0 1px 2px 0 rgb(28 25 23 / 0.04);
-  --shadow-sm: 0 2px 6px -1px rgb(28 25 23 / 0.06);
-  --shadow-overlay: 0 16px 36px -10px rgb(28 25 23 / 0.16);
-  --backdrop-scrim: rgb(28 25 23 / 0.42);
+  --shadow-xs: 0 1px 2px 0 rgb(20 18 16 / 0.05);
+  --shadow-sm: 0 10px 28px -10px rgb(20 18 16 / 0.12);
+  --shadow-overlay: 0 28px 64px -12px rgb(12 10 8 / 0.56);
+  --backdrop-scrim: rgb(20 18 16 / 0.72);
 
-  --font-display: var(--font-instrument-serif), Georgia, 'Times New Roman', serif;
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-dm-sans), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-luxury-display, var(--font-journal-display, Georgia, serif));
+  --font-editorial-serif: var(--font-journal-display, Georgia, serif);
+  --font-sans: var(--font-ui, ui-sans-serif, system-ui, sans-serif);
+  --font-mono: var(--font-code, ui-monospace, SFMono-Regular, monospace);
 
   color: var(--text-primary);
   font-family: var(--font-sans);
   color-scheme: light;
 }
 
-[data-theme='restaurant']:not([data-overlay='true']) {
+:where([data-theme='restaurant']:not([data-overlay='true']):not([role='dialog'])) {
   background-color: var(--bg-canvas);
 }
 

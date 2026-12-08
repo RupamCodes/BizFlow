@@ -3,22 +3,11 @@
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Expand } from 'lucide-react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { ArrowLeft, ArrowRight, Expand, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useThemeScope } from '@/components/ui/theme-scope';
 import { cn } from '@/lib/cn';
-import { motion } from 'motion/react';
-import {
-  EditorialContainer,
-  EditorialSection,
-} from '@/components/site/editorial-container';
-import { MediaFrame } from '@/components/site/media-frame';
-import { StatusBadge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import {
   GALLERY_CATEGORY_LABELS,
   GALLERY_CATEGORY_ORDER,
@@ -33,12 +22,17 @@ export interface GalleryExperienceProps {
   gallery: RestaurantGalleryData;
 }
 
-export function GalleryExperience({
-  businessSlug,
-  businessName,
-  neighborhood,
-  gallery,
-}: GalleryExperienceProps) {
+const ASPECT_CLASSES: Record<string, string> = {
+  '4/3': 'aspect-[4/3]',
+  '3/2': 'aspect-[3/2]',
+  '3/4': 'aspect-[3/4]',
+  '4/5': 'aspect-[4/5]',
+  '16/9': 'aspect-[16/9]',
+};
+
+export function GalleryExperience({ businessSlug, gallery }: GalleryExperienceProps) {
+  const reduced = useReducedMotion();
+  const { theme, mode, scopeClassName, scopeStyle } = useThemeScope();
   const [activeCategory, setActiveCategory] = React.useState<'all' | GalleryCategory>(
     'all'
   );
@@ -70,293 +64,347 @@ export function GalleryExperience({
     });
   }, [filteredEntries.length]);
 
-  const handleDialogKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      showPrevious();
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      showNext();
-    }
-  };
+  React.useEffect(() => {
+    if (!activeEntry) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        showPrevious();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        showNext();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeEntry, showPrevious, showNext]);
 
   return (
-    <main>
-      {/* Editorial Gallery Header */}
-      <EditorialSection
-        spacing="sm"
-        surface="stone"
-        className="border-b border-[var(--border-hairline)] pt-10 pb-10 sm:pt-14 sm:pb-12"
-      >
-        <EditorialContainer>
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-medium tracking-[var(--tracking-wider)] text-[var(--accent-primary)] uppercase">
-                {businessName} · {neighborhood}
-              </p>
-              <h1 className="font-[family-name:var(--font-display)] text-4xl leading-[1.06] tracking-[var(--tracking-tight)] text-[var(--text-primary)] sm:text-5xl">
-                {gallery.title}
-              </h1>
-              <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-                {gallery.description}
-              </p>
-            </div>
-            <p className="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase">
-              Select any frame to inspect full-size
+    <main className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Clean Architectural Porcelain Gallery Opening */}
+      <header className="px-4 pt-10 pb-8 sm:px-8 sm:pt-14 sm:pb-10">
+        <div className="mx-auto max-w-[var(--container-editorial)] space-y-5 border-b border-[#C8C1B4] pb-8">
+          <h1 className="font-[family-name:var(--font-display)] text-[clamp(3rem,7.5vw,5.75rem)] leading-[0.95] font-normal tracking-[-0.025em] text-[#141210]">
+            Architecture, Plate &amp; Ritual
+          </h1>
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <p className="max-w-lg text-base leading-relaxed text-[#433E38]">
+              {gallery.description}
+            </p>
+            <p className="text-sm text-[#6B645C] tabular-nums">
+              {gallery.entries.length} photographs · Select any frame to enlarge
             </p>
           </div>
-        </EditorialContainer>
-      </EditorialSection>
+        </div>
+      </header>
 
-      {/* Gallery Category Filter Bar */}
-      <section
-        aria-label="Gallery category filter"
-        className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
-      >
-        <EditorialContainer className="flex flex-wrap items-center justify-between gap-4 py-5">
-          <div
-            role="group"
-            aria-label="Gallery categories"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2"
-          >
+      {/* Restrained Horizontal Exhibition Filter Bar */}
+      <section aria-label="Filter photography">
+        <div className="mx-auto flex max-w-[var(--container-editorial)] flex-wrap items-center justify-between gap-4 px-4 pb-6 sm:px-8">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               aria-pressed={activeCategory === 'all'}
               onClick={() => {
-                setActiveCategory('all');
                 setSelectedIndex(null);
+                setActiveCategory('all');
               }}
               className={cn(
-                'min-h-[var(--control-touch)] cursor-pointer border-b-2 px-1 text-sm transition-colors sm:min-h-8',
+                'relative cursor-pointer px-3 py-2 text-sm font-medium transition-colors',
                 activeCategory === 'all'
-                  ? 'border-[var(--accent-primary)] font-medium text-[var(--text-primary)]'
-                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'text-[#641F2B]'
+                  : 'text-[#6B645C] hover:text-[#141210]'
               )}
             >
-              All Frames
+              All Photographs
+              {activeCategory === 'all' ? (
+                <motion.span
+                  layoutId="gallery-cat-bar"
+                  className="absolute right-3 bottom-0 left-3 h-[2px] bg-[#641F2B]"
+                />
+              ) : null}
             </button>
-            {GALLERY_CATEGORY_ORDER.map((cat) => {
-              const active = activeCategory === cat;
+
+            {GALLERY_CATEGORY_ORDER.map((categoryKey) => {
+              const active = activeCategory === categoryKey;
               return (
                 <button
-                  key={cat}
+                  key={categoryKey}
                   type="button"
                   aria-pressed={active}
                   onClick={() => {
-                    setActiveCategory(cat);
                     setSelectedIndex(null);
+                    setActiveCategory(categoryKey);
                   }}
                   className={cn(
-                    'min-h-[var(--control-touch)] cursor-pointer border-b-2 px-1 text-sm transition-colors sm:min-h-8',
-                    active
-                      ? 'border-[var(--accent-primary)] font-medium text-[var(--text-primary)]'
-                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    'relative cursor-pointer px-3 py-2 text-sm font-medium transition-colors',
+                    active ? 'text-[#641F2B]' : 'text-[#6B645C] hover:text-[#141210]'
                   )}
                 >
-                  {GALLERY_CATEGORY_LABELS[cat]}
+                  {GALLERY_CATEGORY_LABELS[categoryKey]}
+                  {active ? (
+                    <motion.span
+                      layoutId="gallery-cat-bar"
+                      className="absolute right-3 bottom-0 left-3 h-[2px] bg-[#641F2B]"
+                    />
+                  ) : null}
                 </button>
               );
             })}
           </div>
 
-          <p className="text-xs font-medium tracking-wide text-[var(--text-muted)] tabular-nums">
-            {filteredEntries.length}{' '}
-            {filteredEntries.length === 1 ? 'photograph' : 'photographs'}
+          <p className="text-xs text-[#6B645C] tabular-nums">
+            Showing {filteredEntries.length}{' '}
+            {filteredEntries.length === 1 ? 'frame' : 'frames'}
           </p>
-        </EditorialContainer>
+        </div>
       </section>
 
-      {/* Editorial Grid (stable reading order, controlled aspect rhythm) */}
-      <EditorialSection spacing="md" surface="canvas">
-        <EditorialContainer className="space-y-12">
-          <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-12 md:items-start">
-            {filteredEntries.map((entry, index) => (
-              <motion.figure
-                key={entry.id}
-                layout
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className={cn(
-                  'group flex flex-col gap-3',
-                  entry.spanHint === 'wide' ? 'md:col-span-6' : 'md:col-span-4'
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    lastTriggerRef.current = event.currentTarget;
-                    setSelectedIndex(index);
-                  }}
-                  aria-label={`Inspect ${entry.title} in lightbox`}
-                  className="relative block w-full cursor-pointer text-left focus-visible:outline-offset-4"
-                >
-                  <MediaFrame aspect={entry.aspect}>
-                    <Image
-                      src={entry.image.src}
-                      alt={entry.image.alt}
-                      fill
-                      priority={index < 2}
-                      sizes={
-                        entry.spanHint === 'wide'
-                          ? '(max-width: 768px) 100vw, 50vw'
-                          : '(max-width: 768px) 100vw, 33vw'
-                      }
-                      className="object-cover object-center transition-transform duration-[var(--duration-editorial)] ease-[var(--ease-editorial)] group-hover:scale-[1.02]"
-                    />
-                  </MediaFrame>
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-3 bottom-3 inline-flex size-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 text-[var(--text-primary)] opacity-0 transition-opacity duration-[var(--duration-fast)] group-hover:opacity-100"
-                  >
-                    <Expand className="size-3.5" />
-                  </span>
-                </button>
+      {/* Frameless Exhibition Rhythm */}
+      <section className="px-4 pb-20 sm:px-8 sm:pb-24">
+        <div className="mx-auto max-w-[var(--container-editorial)] space-y-16">
+          <div className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-12 md:items-start">
+            {filteredEntries.map((entry, index) => {
+              const isWide = index % 4 === 0 || index % 4 === 3;
+              const isDropped = index % 4 === 1;
+              const colSpan = isWide ? 'md:col-span-7' : 'md:col-span-5';
+              const cropAdjustment = entry.image.src.includes('dish-mylari-dosa')
+                ? 'object-[42%_60%] scale-[1.12]'
+                : entry.image.src.includes('dish-coastal-catch')
+                  ? 'object-[50%_54%] scale-[1.06]'
+                  : 'object-center';
 
-                <figcaption className="space-y-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--text-primary)]">
-                      {entry.title}
+              return (
+                <motion.figure
+                  key={entry.id}
+                  layout
+                  initial={{ clipPath: 'inset(0% 0% 7% 0%)', opacity: 0.9, scale: 1.02 }}
+                  animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  className={cn(
+                    'group flex min-w-0 flex-col gap-3',
+                    colSpan,
+                    isDropped && 'md:mt-14'
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      lastTriggerRef.current = event.currentTarget;
+                      setSelectedIndex(index);
+                    }}
+                    aria-label={`Inspect ${entry.title} in lightbox`}
+                    className="relative block w-full cursor-pointer text-left focus-visible:outline-offset-4"
+                  >
+                    <div
+                      className={cn(
+                        'relative w-full overflow-hidden rounded-[var(--radius-sm)] bg-[#D8D2C7]',
+                        ASPECT_CLASSES[entry.aspect] ?? 'aspect-[4/3]'
+                      )}
+                    >
+                      <Image
+                        src={entry.image.src}
+                        alt={entry.image.alt}
+                        fill
+                        loading="eager"
+                        priority={index < 2}
+                        sizes={
+                          isWide
+                            ? '(max-width: 768px) 100vw, 58vw'
+                            : '(max-width: 768px) 100vw, 42vw'
+                        }
+                        className={cn(
+                          'photo-editorial-grade object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.04]',
+                          cropAdjustment
+                        )}
+                      />
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-3 bottom-3 inline-flex size-9 items-center justify-center rounded-full bg-[#141210]/80 text-[#F8F6F0] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                    >
+                      <Expand className="size-4" />
                     </span>
-                    <span className="shrink-0 text-[11px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
-                      {GALLERY_CATEGORY_LABELS[entry.category]}
-                    </span>
-                  </div>
-                  <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {entry.caption}
-                  </p>
-                </figcaption>
-              </motion.figure>
-            ))}
+                  </button>
+
+                  <figcaption className="space-y-1 pt-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <span className="min-w-0 font-[family-name:var(--font-display)] text-2xl leading-snug font-normal text-[#141210] transition-colors group-hover:text-[#641F2B]">
+                        {entry.title}
+                      </span>
+                      <span className="text-xs text-[#6B645C]">
+                        {GALLERY_CATEGORY_LABELS[entry.category]}
+                      </span>
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#433E38]">
+                      {entry.caption}
+                    </p>
+                    <p className="text-xs text-[#6B645C]">
+                      Photo: {entry.attribution.author} ({entry.attribution.licenseName})
+                    </p>
+                  </figcaption>
+                </motion.figure>
+              );
+            })}
           </div>
 
-          <div className="flex flex-col justify-between gap-3 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-3 border-t border-[#C8C1B4] pt-6 text-sm text-[#6B645C] sm:flex-row sm:items-center">
             <p>
-              All photographs are openly licensed and credited on our{' '}
+              Full open-license credits live on{' '}
               <Link
                 href={`/s/${businessSlug}/credits`}
-                className="text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)]"
+                className="font-medium text-[#141210] underline decoration-[#C8C1B4] underline-offset-4 hover:text-[#641F2B]"
               >
-                Photography &amp; Attribution Credits
-              </Link>{' '}
-              page.
+                Photography Credits
+              </Link>
+              .
             </p>
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-6">
               <Link
                 href={`/s/${businessSlug}/reservations`}
-                className="font-medium text-[var(--accent-primary)] underline underline-offset-4 hover:text-[var(--accent-primary-hover)]"
+                className="font-medium text-[#641F2B] underline underline-offset-4 hover:text-[#4E1721]"
               >
                 Reserve a Table
               </Link>
               <Link
                 href={`/s/${businessSlug}/contact?category=private-dining`}
-                className="text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)]"
+                className="font-medium text-[#141210] underline underline-offset-4 hover:text-[#641F2B]"
               >
                 Private Dining Enquiries
               </Link>
             </div>
           </div>
-        </EditorialContainer>
-      </EditorialSection>
+        </div>
+      </section>
 
-      {/* Accessible Lightbox Dialog */}
-      <Dialog
+      {/* Immersive Frameless Ink Cinema Lightbox */}
+      <DialogPrimitive.Root
         open={activeEntry !== null}
         onOpenChange={(open) => {
           if (!open) setSelectedIndex(null);
         }}
       >
-        <DialogContent
-          onKeyDown={handleDialogKeyDown}
-          onCloseAutoFocus={(event) => {
-            if (lastTriggerRef.current?.isConnected) {
-              event.preventDefault();
-              lastTriggerRef.current.focus();
-            }
-          }}
-          className="max-w-4xl p-4 sm:p-6"
-        >
-          {activeEntry ? (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
-                <div className="flex items-center gap-2.5">
-                  <StatusBadge variant="neutral">
-                    {GALLERY_CATEGORY_LABELS[activeEntry.category]}
-                  </StatusBadge>
-                  <span className="text-xs text-[var(--text-muted)] tabular-nums">
-                    {(selectedIndex ?? 0) + 1} / {filteredEntries.length}
-                  </span>
-                </div>
-              </div>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay
+            data-theme={theme}
+            data-mode={theme === 'dashboard' ? mode : undefined}
+            data-overlay="true"
+            className="fixed inset-0 z-50 bg-[#141210]/94 backdrop-blur-sm"
+          />
+          <DialogPrimitive.Content
+            data-theme={theme}
+            data-mode={theme === 'dashboard' ? mode : undefined}
+            data-overlay="true"
+            style={{ backgroundColor: '#141210', color: '#F8F6F0', ...scopeStyle }}
+            onCloseAutoFocus={(event) => {
+              if (lastTriggerRef.current?.isConnected) {
+                event.preventDefault();
+                lastTriggerRef.current.focus();
+              }
+            }}
+            className={cn(
+              'fixed top-1/2 left-1/2 z-50 flex max-h-[94dvh] w-[calc(100%-1.5rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col justify-between overflow-y-auto rounded-[var(--radius-sm)] bg-[#141210] p-4 text-[#F8F6F0] focus:outline-none sm:p-8',
+              scopeClassName
+            )}
+          >
+            {activeEntry ? (
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 text-xs text-[#CBC4B8]">
+                    <span className="text-[#D99532] tabular-nums">
+                      Plate {String((selectedIndex ?? 0) + 1).padStart(2, '0')} /{' '}
+                      {String(filteredEntries.length).padStart(2, '0')}
+                    </span>
+                    <span>·</span>
+                    <span>{GALLERY_CATEGORY_LABELS[activeEntry.category]}</span>
+                  </div>
 
-              <div className="relative aspect-[3/2] max-h-[65dvh] w-full overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-                <Image
-                  src={activeEntry.image.src}
-                  alt={activeEntry.image.alt}
-                  fill
-                  sizes="(max-width: 1024px) 95vw, 840px"
-                  className="object-contain"
-                />
-              </div>
-
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div className="space-y-1">
-                  <DialogTitle className="font-[family-name:var(--font-display)] text-2xl font-normal sm:text-3xl">
-                    {activeEntry.title}
-                  </DialogTitle>
-                  <DialogDescription>{activeEntry.caption}</DialogDescription>
-                  <p className="pt-1 text-xs text-[var(--text-muted)]">
-                    Photo by {activeEntry.attribution.author} ·{' '}
-                    <a
-                      href={activeEntry.attribution.licenseUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline underline-offset-4 hover:text-[var(--accent-primary)]"
-                    >
-                      {activeEntry.attribution.licenseName}
-                    </a>{' '}
-                    ·{' '}
-                    <a
-                      href={activeEntry.attribution.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline underline-offset-4 hover:text-[var(--accent-primary)]"
-                    >
-                      Original source
-                    </a>
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="md"
-                    onClick={showPrevious}
-                    aria-label="Previous photograph"
-                    className="min-h-[var(--control-touch)]"
+                  <DialogPrimitive.Close
+                    aria-label="Close lightbox"
+                    className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[#F8F6F0]/20 bg-transparent text-[#F8F6F0] transition-colors hover:border-[#F8F6F0] hover:bg-[#641F2B]"
                   >
-                    <ArrowLeft aria-hidden="true" />
-                    <span>Prev</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="md"
-                    onClick={showNext}
-                    aria-label="Next photograph"
-                    className="min-h-[var(--control-touch)]"
-                  >
-                    <span>Next</span>
-                    <ArrowRight aria-hidden="true" />
-                  </Button>
+                    <X className="size-4" aria-hidden="true" />
+                  </DialogPrimitive.Close>
+                </div>
+
+                <div className="relative aspect-[16/10] max-h-[65dvh] w-full overflow-hidden rounded-[var(--radius-sm)] bg-[#141210]">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeEntry.id}
+                      initial={reduced ? false : { opacity: 0.35, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={reduced ? undefined : { opacity: 0.2 }}
+                      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                      className="relative size-full"
+                    >
+                      <Image
+                        src={activeEntry.image.src}
+                        alt={activeEntry.image.alt}
+                        fill
+                        loading="eager"
+                        sizes="(max-width: 1024px) 95vw, 960px"
+                        className="photo-editorial-grade object-contain"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                <div className="flex flex-col justify-between gap-5 border-t border-[#F8F6F0]/12 pt-4 md:flex-row md:items-end">
+                  <div className="space-y-1.5">
+                    <DialogPrimitive.Title className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#F8F6F0] sm:text-3xl">
+                      {activeEntry.title}
+                    </DialogPrimitive.Title>
+                    <DialogPrimitive.Description className="max-w-2xl text-sm leading-relaxed text-[#CBC4B8]">
+                      {activeEntry.caption}
+                    </DialogPrimitive.Description>
+                    <p className="pt-0.5 text-xs text-[#D99532]">
+                      Credit: {activeEntry.attribution.author} ·{' '}
+                      <a
+                        href={activeEntry.attribution.licenseUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline underline-offset-4 hover:text-[#F8F6F0]"
+                      >
+                        {activeEntry.attribution.licenseName}
+                      </a>{' '}
+                      ·{' '}
+                      <a
+                        href={activeEntry.attribution.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline underline-offset-4 hover:text-[#F8F6F0]"
+                      >
+                        Original Source
+                      </a>
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={showPrevious}
+                      aria-label="Previous gallery plate"
+                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[#F8F6F0]/22 bg-transparent px-4 text-xs font-medium text-[#F8F6F0] transition-colors hover:border-[#F8F6F0] hover:bg-[#641F2B]"
+                    >
+                      <ArrowLeft className="size-3.5" aria-hidden="true" />
+                      <span>Previous</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={showNext}
+                      aria-label="Next gallery plate"
+                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[#F8F6F0]/22 bg-transparent px-4 text-xs font-medium text-[#F8F6F0] transition-colors hover:border-[#F8F6F0] hover:bg-[#641F2B]"
+                    >
+                      <span>Next</span>
+                      <ArrowRight className="size-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : null}
-        </DialogContent>
-      </Dialog>
+            ) : null}
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
     </main>
   );
 }

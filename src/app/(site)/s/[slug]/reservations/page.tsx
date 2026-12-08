@@ -50,7 +50,7 @@ export default async function TenantReservationsPage({
   const parsedParams = parseReservationSearchParams(resolvedSearch, config, now);
 
   return (
-    <RestaurantShell content={content} activeNavKey="reservations">
+    <RestaurantShell content={content} activeNavKey="reservations" publicDemo={false}>
       <ReservationExperience
         businessSlug={content.identity.slug}
         businessName={content.identity.name}

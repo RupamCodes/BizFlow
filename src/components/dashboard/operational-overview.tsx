@@ -1,24 +1,21 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ExternalLink } from 'lucide-react';
-import { DashboardPageHeader } from '@/components/dashboard/dashboard-shell';
+import {
+  ArrowUpRight,
+  ExternalLink,
+  FolderKanban,
+  QrCode,
+  UtensilsCrossed,
+} from 'lucide-react';
+import { MenuAvailabilityDial } from '@/components/dashboard/menu-availability-dial';
 import {
   OverviewMenuAvailabilitySection,
   OverviewMenuDemoNotice,
-  OverviewMenuKpiCards,
 } from '@/components/dashboard/overview-menu-live-slots';
 import { Alert } from '@/components/ui/alert';
 import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MetricDisplay } from '@/components/ui/metric';
 import { Surface } from '@/components/ui/surface';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import type { DashboardOverviewData } from '@/modules/dashboard/types';
 import { ENQUIRY_STATUS_LABELS, type EnquiryStatus } from '@/modules/enquiries/types';
 import {
@@ -74,7 +71,55 @@ export function OperationalOverview({ overview }: OperationalOverviewProps) {
   } = overview;
 
   return (
-    <div className="dashboard-overview space-y-8">
+    <div className="space-y-8">
+      {/* Command Masthead */}
+      <header className="flex flex-col gap-5 border-b border-[var(--border-subtle)] pb-6 xl:flex-row xl:items-end xl:justify-between">
+        <div className="space-y-2">
+          <p className="font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.14em] text-[var(--accent-secondary)] uppercase">
+            {businessLocalDateDisplay} · {workspace.timezoneLabel}
+          </p>
+          <h1 className="font-[family-name:var(--font-display)] text-3xl leading-[1.02] font-bold tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl">
+            Operational Overview
+          </h1>
+          <p className="max-w-2xl text-sm text-[var(--text-secondary)]">
+            {workspace.businessName} · {workspace.businessTypeLabel} — live catalog
+            synchronization paired with synthetic service queues.
+          </p>
+        </div>
+
+        {/* Integrated Quick Actions Dock */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="primary" size="sm">
+            <Link href="/dashboard/menu">
+              <UtensilsCrossed aria-hidden="true" />
+              <span>Menu Workbench</span>
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/dashboard/menu/categories">
+              <FolderKanban aria-hidden="true" />
+              <span>Categories</span>
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/dashboard/menu/qr">
+              <QrCode aria-hidden="true" />
+              <span>QR Studio</span>
+            </Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link
+              href={workspace.publicSitePath}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink aria-hidden="true" />
+              <span>Public Journal</span>
+            </Link>
+          </Button>
+        </div>
+      </header>
+
       <Alert variant="info" title="Demonstration Workspace (Unauthenticated Preview)">
         {disclaimer} Public demonstration routes apply{' '}
         <code className="font-[family-name:var(--font-mono)] text-[11px]">noindex</code>{' '}
@@ -84,365 +129,260 @@ export function OperationalOverview({ overview }: OperationalOverviewProps) {
 
       <OverviewMenuDemoNotice />
 
-      <DashboardPageHeader
-        as="h1"
-        title="Operational Overview"
-        description={`${workspace.businessName} · ${workspace.businessTypeLabel} · ${businessLocalDateDisplay} (${workspace.timezoneLabel})`}
-        actions={
-          <>
-            <StatusBadge
-              variant="neutral"
-              className="font-[family-name:var(--font-mono)]"
-            >
-              Synthetic + Catalog Snapshot
-            </StatusBadge>
-            <Button asChild variant="primary" size="sm">
-              <Link
-                href={workspace.publicSitePath}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ExternalLink aria-hidden="true" />
-                <span>View Website</span>
-              </Link>
-            </Button>
-          </>
-        }
-      />
-
-      {/* Restrained Operational KPI Strip */}
-      <section
-        aria-label="Operational summary metrics"
-        className="overview-command-strip"
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <OverviewMenuKpiCards />
-          <MetricDisplay
-            label="Pending Reservations"
-            value={metrics.pendingReservationsCount}
-            caption={`${metrics.confirmedReservationsCount} confirmed · ${metrics.upcomingReservationGuestsCount} upcoming guests`}
-          />
-          <MetricDisplay
-            label="New Enquiries"
-            value={metrics.newEnquiriesCount}
-            caption={`${metrics.inProgressEnquiriesCount} in progress · ${metrics.openEventEnquiriesCount} event leads`}
-          />
+      {/* Primary Asymmetric Stage: Botanical Readiness Dial + Chronological Service Queue */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <div className="xl:col-span-5">
+          <MenuAvailabilityDial />
         </div>
-      </section>
 
-      {/* Primary Operational Queues: Reservations + Enquiries */}
-      <div className="overview-primary-grid grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Reservation Requests Queue */}
+        {/* Reservation Service Timeline (Replaces Generic Table) */}
         <section
           aria-labelledby="overview-reservations-heading"
-          className="min-w-0 space-y-3 xl:col-span-7"
+          className="flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 xl:col-span-7"
         >
-          <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
             <div>
+              <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] text-[var(--accent-secondary)] uppercase">
+                At The Table · {workspace.timezoneLabel}
+              </p>
               <h2
                 id="overview-reservations-heading"
-                className="text-base font-semibold tracking-tight text-[var(--text-primary)]"
+                className="mt-1 font-[family-name:var(--font-display)] text-xl font-semibold tracking-tight"
               >
-                Reservation Requests Queue
+                Reservation Service Queue
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Pending requests prioritized first ({workspace.timezoneLabel} · synthetic
-                demo records).
-              </p>
             </div>
-            <Link
-              href="/dashboard/reservations"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] transition-colors hover:text-[var(--accent-primary-hover)]"
-            >
-              <span>Reservations preview</span>
-              <ArrowRight aria-hidden="true" className="size-3.5" />
-            </Link>
+
+            <div className="flex items-center gap-6">
+              <div>
+                <p className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)] uppercase">
+                  Pending
+                </p>
+                <p className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-[var(--accent-secondary)] tabular-nums">
+                  {metrics.pendingReservationsCount}
+                </p>
+              </div>
+              <div>
+                <p className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)] uppercase">
+                  Upcoming Guests
+                </p>
+                <p className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
+                  {metrics.upcomingReservationGuestsCount}
+                </p>
+              </div>
+              <Link
+                href="/dashboard/reservations"
+                className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
+              >
+                <span>Schedule</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
-          {/* Desktop & Tablet Table View */}
-          <div className="hidden sm:block">
-            <Table aria-label="Upcoming demonstration reservation requests">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col" className="px-3">
-                    Reference
-                  </TableHead>
-                  <TableHead scope="col" className="px-3">
-                    Guest
-                  </TableHead>
-                  <TableHead scope="col" className="px-3">
-                    Seating (IST)
-                  </TableHead>
-                  <TableHead scope="col" className="px-3 text-right">
-                    Guests
-                  </TableHead>
-                  <TableHead scope="col" className="px-3">
-                    Status
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {reservationQueue.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className="px-3 py-2.5 font-[family-name:var(--font-mono)] text-xs whitespace-nowrap text-[var(--text-muted)]">
-                      {item.referenceCode}
-                    </TableCell>
-                    <TableCell className="px-3 py-2.5">
-                      <div className="min-w-0">
-                        <p className="font-medium text-[var(--text-primary)]">
-                          {item.guestName}
-                        </p>
-                        {item.seatingNote ? (
-                          <p className="truncate text-xs text-[var(--text-muted)]">
-                            {item.seatingNote}
-                          </p>
-                        ) : null}
-                      </div>
-                    </TableCell>
-                    <TableCell className="px-3 py-2.5 whitespace-nowrap">
-                      <p className="text-xs font-medium text-[var(--text-primary)]">
-                        {item.formattedShortDate}
-                      </p>
-                      <p className="font-[family-name:var(--font-mono)] text-xs text-[var(--text-muted)] tabular-nums">
-                        {item.formattedTime}
-                      </p>
-                    </TableCell>
-                    <TableCell numeric className="px-3 py-2.5">
-                      {item.guestCount}
-                    </TableCell>
-                    <TableCell className="px-3 py-2.5">
-                      <StatusBadge
-                        variant={getReservationStatusBadgeVariant(item.status)}
-                        dot
-                      >
-                        {RESERVATION_STATUS_LABELS[item.status]}
-                      </StatusBadge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Mobile Stacked Card List */}
-          <Surface
-            padding="none"
-            className="divide-y divide-[var(--border-subtle)] sm:hidden"
-          >
-            {reservationQueue.map((item) => (
-              <div key={item.id} className="space-y-2 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-[var(--text-primary)]">
-                      {item.guestName}
+          <ol className="divide-y divide-[var(--border-subtle)]">
+            {reservationQueue.slice(0, 5).map((item) => (
+              <li
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-3.5"
+              >
+                <div className="flex min-w-0 items-center gap-4">
+                  <div className="w-20 shrink-0">
+                    <p className="font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--text-primary)] tabular-nums">
+                      {item.formattedTime}
                     </p>
-                    <p className="font-[family-name:var(--font-mono)] text-xs text-[var(--text-muted)]">
-                      {item.referenceCode}
+                    <p className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)]">
+                      {item.formattedShortDate}
                     </p>
                   </div>
-                  <StatusBadge
-                    variant={getReservationStatusBadgeVariant(item.status)}
-                    dot
-                  >
-                    {RESERVATION_STATUS_LABELS[item.status]}
-                  </StatusBadge>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
-                  <span>
-                    {item.formattedDate} ·{' '}
-                    <span className="font-[family-name:var(--font-mono)] tabular-nums">
-                      {item.formattedTime}
-                    </span>
-                  </span>
-                  <span className="font-[family-name:var(--font-mono)] font-medium text-[var(--text-primary)] tabular-nums">
-                    {item.guestCount} guests
-                  </span>
-                </div>
-              </div>
-            ))}
-          </Surface>
-        </section>
 
-        {/* Enquiry Inbox Preview */}
+                  <span
+                    aria-hidden="true"
+                    className={
+                      item.status === 'pending'
+                        ? 'h-8 w-[3px] shrink-0 rounded bg-[var(--accent-secondary)]'
+                        : item.status === 'confirmed'
+                          ? 'h-8 w-[3px] shrink-0 rounded bg-[var(--accent-primary)]'
+                          : 'h-8 w-[3px] shrink-0 rounded bg-[var(--border-strong)]'
+                    }
+                  />
+
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                        {item.guestName}
+                      </p>
+                      <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)]">
+                        {item.referenceCode}
+                      </span>
+                    </div>
+                    <p className="truncate text-xs text-[var(--text-secondary)]">
+                      {item.guestCount} guests
+                      {item.seatingNote ? ` · ${item.seatingNote}` : ''}
+                    </p>
+                  </div>
+                </div>
+
+                <StatusBadge variant={getReservationStatusBadgeVariant(item.status)} dot>
+                  {RESERVATION_STATUS_LABELS[item.status]}
+                </StatusBadge>
+              </li>
+            ))}
+          </ol>
+
+          <p className="border-t border-[var(--border-subtle)] pt-3 font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-muted)]">
+            Synthetic demonstration booking queue · {metrics.confirmedReservationsCount}{' '}
+            confirmed seatings
+          </p>
+        </section>
+      </div>
+
+      {/* Secondary Asymmetric Operations Stage */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-12">
+        <div className="xl:col-span-5">
+          <OverviewMenuAvailabilitySection />
+        </div>
+
+        {/* Guest Enquiry Dispatch */}
         <section
           aria-labelledby="overview-enquiries-heading"
-          className="min-w-0 space-y-3 xl:col-span-5"
+          className="min-w-0 space-y-3 xl:col-span-4"
         >
-          <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="flex items-end justify-between gap-2">
             <div>
               <h2
                 id="overview-enquiries-heading"
-                className="text-base font-semibold tracking-tight text-[var(--text-primary)]"
+                className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight text-[var(--text-primary)]"
               >
-                Enquiry Inbox Preview
+                Guest Enquiries
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Recent guest questions &amp; event requests (contact details omitted).
+                {metrics.newEnquiriesCount} new · {metrics.openEventEnquiriesCount} event
+                leads (PII omitted).
               </p>
             </div>
             <Link
               href="/dashboard/enquiries"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] transition-colors hover:text-[var(--accent-primary-hover)]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:text-[var(--accent-secondary)]"
             >
-              <span>Enquiries preview</span>
-              <ArrowRight aria-hidden="true" className="size-3.5" />
+              <span>Open Inbox</span>
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
 
           <Surface padding="none" className="divide-y divide-[var(--border-subtle)]">
-            {enquiryInbox.map((item) => (
-              <div key={item.id} className="space-y-2 p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+            {enquiryInbox.slice(0, 4).map((item) => (
+              <article key={item.id} className="flex items-start gap-3 p-4">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-muted)] font-[family-name:var(--font-display)] text-xs font-bold text-[var(--text-primary)]"
+                >
+                  {item.senderName.slice(0, 1)}
+                </span>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                       {item.senderName}
                     </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                      {item.subject}
-                    </p>
+                    <StatusBadge variant={getEnquiryStatusBadgeVariant(item.status)} dot>
+                      {ENQUIRY_STATUS_LABELS[item.status]}
+                    </StatusBadge>
                   </div>
-                  <StatusBadge variant={getEnquiryStatusBadgeVariant(item.status)} dot>
-                    {ENQUIRY_STATUS_LABELS[item.status]}
-                  </StatusBadge>
+                  <p className="line-clamp-2 text-xs text-[var(--text-secondary)]">
+                    {item.subject}
+                  </p>
+                  <p className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)]">
+                    {item.categoryLabel}
+                    {item.approximateGuests
+                      ? ` · ~${item.approximateGuests} guests`
+                      : ''}{' '}
+                    · {item.receivedLabel}
+                  </p>
                 </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusBadge variant="neutral">{item.categoryLabel}</StatusBadge>
-                    {item.approximateGuests ? (
-                      <span className="font-[family-name:var(--font-mono)] text-[11px] tabular-nums">
-                        ~{item.approximateGuests} guests
-                      </span>
-                    ) : null}
-                  </div>
-                  <span className="font-[family-name:var(--font-mono)] text-[11px] tabular-nums">
-                    {item.referenceCode} · {item.receivedLabel}
-                  </span>
-                </div>
-              </div>
+              </article>
             ))}
           </Surface>
         </section>
-      </div>
 
-      {/* Secondary Row: Menu Availability + Website Overview + Recent Activity */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-12">
-        {/* Menu Availability Summary (Live Workspace State Slot) */}
-        <OverviewMenuAvailabilitySection />
-
-        {/* Website Surfaces Overview */}
-        <section
-          aria-labelledby="overview-website-heading"
-          className="min-w-0 space-y-3 xl:col-span-4"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2
-                id="overview-website-heading"
-                className="text-base font-semibold tracking-tight text-[var(--text-primary)]"
-              >
-                Website Surfaces
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Public demo path:{' '}
-                <code className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-primary)]">
-                  {websiteSummary.publicSitePath}
-                </code>
-              </p>
+        {/* Storefront Portal + Recent Activity */}
+        <div className="space-y-6 md:col-span-2 xl:col-span-3">
+          {/* Saffron & Salt Visual Portal */}
+          <section
+            aria-labelledby="overview-website-heading"
+            className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[#161D19] text-[#F7F3EB]"
+          >
+            <div className="relative h-28 w-full overflow-hidden">
+              <Image
+                src="/images/tenants/saffron-and-salt/hero-dining-room.jpg"
+                alt="Saffron and Salt public storefront preview"
+                fill
+                sizes="360px"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#161D19] via-[#161D19]/35 to-transparent" />
+              <span className="absolute top-3 left-3 rounded-[var(--radius-sm)] bg-black/55 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] text-[#EC7E5A] uppercase">
+                {websiteSummary.indexingPolicy}
+              </span>
             </div>
-            <Link
-              href="/dashboard/website"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] transition-colors hover:text-[var(--accent-primary-hover)]"
-            >
-              <span>Website preview</span>
-              <ArrowRight aria-hidden="true" className="size-3.5" />
-            </Link>
-          </div>
-
-          <Surface padding="md" className="space-y-4">
-            <div className="space-y-1 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-[var(--text-primary)]">
-                  {websiteSummary.businessName}
-                </span>
-                <StatusBadge variant="neutral">
-                  {websiteSummary.indexingPolicy}
-                </StatusBadge>
-              </div>
-              <p className="text-[var(--text-muted)]">
-                {websiteSummary.domainStatusLabel}
-              </p>
-            </div>
-
-            <ul className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
-              {websiteSummary.surfaces.map((surface) => (
-                <li
-                  key={surface.key}
-                  className="flex items-center justify-between gap-3 py-2.5 text-xs"
+            <div className="space-y-3 p-4">
+              <div>
+                <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-widest text-[#BFC7BD] uppercase">
+                  Front Door Online
+                </p>
+                <h2
+                  id="overview-website-heading"
+                  className="font-[family-name:var(--font-serif-accent)] text-2xl font-medium"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-[var(--text-primary)]">
-                      {surface.label}
-                    </p>
-                    <p className="truncate text-[11px] text-[var(--text-muted)]">
-                      {surface.statusLabel}
-                    </p>
-                  </div>
-                  <Link
-                    href={surface.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1 font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary-hover)]"
-                  >
-                    <span>Open</span>
-                    <ExternalLink aria-hidden="true" className="size-3" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Surface>
-        </section>
-
-        {/* Derived Activity Feed */}
-        <section
-          aria-labelledby="overview-activity-heading"
-          className="min-w-0 space-y-3 md:col-span-2 xl:col-span-3"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2
-                id="overview-activity-heading"
-                className="text-base font-semibold tracking-tight text-[var(--text-primary)]"
-              >
-                Recent Activity
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Derived from demo queue &amp; catalog state.
-              </p>
-            </div>
-          </div>
-
-          <Surface padding="none" className="divide-y divide-[var(--border-subtle)]">
-            {recentActivity.map((event) => (
-              <div key={event.id} className="space-y-1.5 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <StatusBadge variant={event.badgeVariant}>
-                    {event.badgeLabel}
-                  </StatusBadge>
-                  <span className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-muted)]">
-                    {event.timestampLabel}
-                  </span>
-                </div>
-                <p className="text-xs font-medium text-[var(--text-primary)]">
-                  {event.title}
-                </p>
-                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {event.detail}
-                </p>
+                  {websiteSummary.businessName}
+                </h2>
               </div>
-            ))}
-          </Surface>
-        </section>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-3 text-xs">
+                <Link
+                  href="/dashboard/website"
+                  className="font-medium text-[#8ED5AD] hover:underline"
+                >
+                  Website Studio
+                </Link>
+                <Link
+                  href={workspace.publicSitePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-[#F7F3EB] hover:text-[#EC7E5A]"
+                >
+                  <span>Visit</span>
+                  <ExternalLink className="size-3" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          {/* Derived Activity Pulse */}
+          <section aria-labelledby="overview-activity-heading" className="space-y-3">
+            <h2
+              id="overview-activity-heading"
+              className="font-[family-name:var(--font-display)] text-sm font-semibold tracking-tight text-[var(--text-primary)]"
+            >
+              Derived Activity
+            </h2>
+            <Surface padding="none" className="divide-y divide-[var(--border-subtle)]">
+              {recentActivity.slice(0, 4).map((event) => (
+                <div key={event.id} className="space-y-1 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <StatusBadge variant={event.badgeVariant}>
+                      {event.badgeLabel}
+                    </StatusBadge>
+                    <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)]">
+                      {event.timestampLabel}
+                    </span>
+                  </div>
+                  <p className="text-xs font-medium text-[var(--text-primary)]">
+                    {event.title}
+                  </p>
+                </div>
+              ))}
+            </Surface>
+          </section>
+        </div>
       </div>
     </div>
   );

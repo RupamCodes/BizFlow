@@ -9,6 +9,7 @@ interface ThemeScopeValue {
   theme: ThemeName;
   mode: ThemeMode;
   scopeClassName?: string;
+  scopeStyle?: React.CSSProperties;
 }
 
 const ThemeScopeContext = React.createContext<ThemeScopeValue>({
@@ -29,12 +30,13 @@ export function ThemeScope({
   theme,
   mode = 'light',
   className,
+  style,
   children,
   ...props
 }: ThemeScopeProps) {
   const value = React.useMemo(
-    () => ({ theme, mode, scopeClassName: className }),
-    [theme, mode, className]
+    () => ({ theme, mode, scopeClassName: className, scopeStyle: style }),
+    [theme, mode, className, style]
   );
 
   return (
@@ -43,6 +45,7 @@ export function ThemeScope({
         data-theme={theme}
         data-mode={theme === 'dashboard' ? mode : undefined}
         className={className}
+        style={style}
         {...props}
       >
         {children}

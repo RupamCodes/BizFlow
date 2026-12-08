@@ -41,7 +41,7 @@ export default async function TenantGalleryPage({ params }: TenantGalleryPagePro
   }
 
   return (
-    <RestaurantShell content={content} activeNavKey="gallery">
+    <RestaurantShell content={content} activeNavKey="gallery" publicDemo={false}>
       <GalleryExperience
         businessSlug={content.identity.slug}
         businessName={content.identity.name}

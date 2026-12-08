@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { RestaurantHomepage } from '@/components/site/restaurant-homepage';
+import { RestaurantShell } from '@/components/site/restaurant-shell';
 import { getHomepageGalleryPreview } from '@/modules/gallery/demo-gallery';
 import { getFeaturedMenuSections } from '@/modules/menu/queries';
 import { getRestaurantSiteContent } from '@/modules/website/demo-content';
@@ -13,7 +14,7 @@ export async function generateMetadata({
   params,
 }: TenantSitePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const content = getRestaurantSiteContent(slug);
+  const content = getRestaurantSiteContent(slug, { publicDemo: false });
 
   if (!content) {
     return {
@@ -38,7 +39,7 @@ export async function generateMetadata({
 
 export default async function TenantSitePage({ params }: TenantSitePageProps) {
   const { slug } = await params;
-  const content = getRestaurantSiteContent(slug);
+  const content = getRestaurantSiteContent(slug, { publicDemo: false });
   const featuredMenu = getFeaturedMenuSections(slug);
 
   if (!content || !featuredMenu) {
@@ -48,10 +49,12 @@ export default async function TenantSitePage({ params }: TenantSitePageProps) {
   const galleryPreview = getHomepageGalleryPreview(slug);
 
   return (
-    <RestaurantHomepage
-      content={content}
-      featuredMenu={featuredMenu}
-      galleryPreview={galleryPreview}
-    />
+    <RestaurantShell content={content} activeNavKey="home" overlayHero publicDemo={false}>
+      <RestaurantHomepage
+        content={content}
+        featuredMenu={featuredMenu}
+        galleryPreview={galleryPreview}
+      />
+    </RestaurantShell>
   );
 }

@@ -2,21 +2,53 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
-import {
-  EditorialContainer,
-  EditorialSection,
-} from '@/components/site/editorial-container';
-import { RestaurantCta } from '@/components/site/restaurant-cta';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { RestaurantShell } from '@/components/site/restaurant-shell';
-import { StatusBadge } from '@/components/ui/badge';
-import { Divider } from '@/components/ui/divider';
+import { cn } from '@/lib/cn';
 import { getRestaurantGallery } from '@/modules/gallery/demo-gallery';
 import { getRestaurantSiteContent } from '@/modules/website/demo-content';
 
 interface TenantCreditsPageProps {
   params: Promise<{ slug: string }>;
 }
+
+const SUPPLEMENTAL_ASSETS = [
+  {
+    id: 'sup-botanical-glass',
+    title: 'Botanical Bar Spritz',
+    src: '/images/tenants/saffron-and-salt/closing-botanical-glass.jpg',
+    alt: 'Cut-crystal highball botanical drink catching sunlight on warm timber',
+    author: 'Guste Cibulskyte',
+    licenseName: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    sourceUrl: 'https://wordpress.org/photos/photo/8516a216ef/',
+    modificationNote: 'Resized locally with sips for responsive delivery.',
+  },
+  {
+    id: 'sup-table-window',
+    title: 'Linen Table Beside Arched Doors',
+    src: '/images/tenants/saffron-and-salt/table-arched-window.jpg',
+    alt: 'Crisp linen table beside tall French panes opening toward garden foliage',
+    author: 'Basile Morin',
+    licenseName: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File%3AWhite_tablecloth_on_restaurant_table_at_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg',
+    modificationNote: 'Resized locally with sips and Next.js Image Optimization.',
+  },
+  {
+    id: 'sup-timber-library',
+    title: 'Teak Lounge & Private Study',
+    src: '/images/tenants/saffron-and-salt/detail-timber-library.jpg',
+    alt: 'Warm teak bookshelves and tall French doors opening onto garden foliage',
+    author: 'Basile Morin',
+    licenseName: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File%3AInterior_of_the_library_at_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg',
+    modificationNote: 'Resized locally with sips and Next.js Image Optimization.',
+  },
+] as const;
 
 export async function generateMetadata({
   params,
@@ -33,7 +65,7 @@ export async function generateMetadata({
 
   return {
     title: `Photography & Attribution Credits — ${content.identity.name}`,
-    description: `Creative Commons licensing, creator attribution, and modification notes for images displayed on ${content.identity.name}.`,
+    description: `Creative Commons licensing and creator attribution for photographs displayed on ${content.identity.name}.`,
     robots: content.identity.isDemo
       ? { index: false, follow: false, nocache: true }
       : undefined,
@@ -49,109 +81,127 @@ export default async function TenantCreditsPage({ params }: TenantCreditsPagePro
     notFound();
   }
 
+  const allAttributed = [
+    ...gallery.entries.map((entry) => ({
+      id: entry.id,
+      title: entry.title,
+      src: entry.image.src,
+      alt: entry.image.alt,
+      author: entry.attribution.author,
+      licenseName: entry.attribution.licenseName,
+      licenseUrl: entry.attribution.licenseUrl,
+      sourceUrl: entry.attribution.sourceUrl,
+      modificationNote: entry.attribution.modificationNote,
+    })),
+    ...SUPPLEMENTAL_ASSETS,
+  ];
+
   return (
-    <RestaurantShell content={content} activeNavKey="credits">
-      <main className="restaurant-credits">
-        <EditorialSection
-          spacing="sm"
-          surface="stone"
-          className="restaurant-credits-masthead border-b border-[var(--border-hairline)] pt-10 pb-10 sm:pt-14 sm:pb-12"
-        >
-          <EditorialContainer>
-            <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-medium tracking-[var(--tracking-wider)] text-[var(--accent-primary)] uppercase">
-                Public Attribution &amp; Open Licensing
+    <RestaurantShell content={content} activeNavKey="credits" publicDemo={false}>
+      <main className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+        {/* Clean Porcelain Archival Opening */}
+        <header className="px-4 pt-10 pb-8 sm:px-8 sm:pt-14 sm:pb-10">
+          <div className="mx-auto max-w-[var(--container-editorial)] space-y-5 border-b border-[#C8C1B4] pb-8">
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.85rem,6.5vw,5rem)] leading-[0.96] font-normal tracking-[-0.02em] text-[#141210]">
+              Photography Credits
+            </h1>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <p className="max-w-2xl text-base leading-relaxed text-[#433E38]">
+                Every photograph displayed across {content.identity.name} is openly
+                licensed under Creative Commons (CC0 1.0 or CC BY-SA 4.0) and served from
+                verified local files.
               </p>
-              <h1 className="font-[family-name:var(--font-display)] text-4xl leading-[1.06] tracking-[var(--tracking-tight)] text-[var(--text-primary)] sm:text-5xl">
-                Photography Credits
-              </h1>
-              <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-                All photographs featured on the {content.identity.name} demonstration
-                website are openly licensed under Creative Commons (CC0, CC BY, or CC
-                BY-SA). Responsive cropping and resizing are applied by Next.js Image
-                Optimization. Where ShareAlike (CC BY-SA) terms apply, adapted crops
-                retain compatible ShareAlike attribution below.
-              </p>
-              <div className="pt-2">
-                <RestaurantCta asChild tone="secondary" size="md">
-                  <Link href={`/s/${content.identity.slug}/gallery`}>
-                    <ArrowLeft aria-hidden="true" />
-                    <span>Return to Gallery</span>
-                  </Link>
-                </RestaurantCta>
-              </div>
+              <Link
+                href={`/s/${slug}/gallery`}
+                className="inline-flex shrink-0 items-center gap-2 border-b border-[#641F2B] pb-1 text-sm font-medium text-[#641F2B] transition-colors hover:border-[#141210] hover:text-[#141210]"
+              >
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                <span>Return to Gallery</span>
+              </Link>
             </div>
-          </EditorialContainer>
-        </EditorialSection>
+          </div>
+        </header>
 
-        <EditorialSection spacing="md" surface="canvas">
-          <EditorialContainer>
-            <div className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
-              {gallery.entries.map((entry) => (
-                <article
-                  key={entry.id}
-                  className="grid gap-6 py-6 sm:grid-cols-12 sm:items-center"
-                >
-                  <div className="sm:col-span-3 md:col-span-2">
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        {/* Clean Two-Column Architectural Credit Ledger */}
+        <section className="px-4 pb-20 sm:px-8 sm:pb-24">
+          <div className="mx-auto max-w-[var(--container-editorial)]">
+            <div className="grid gap-8 md:grid-cols-2">
+              {allAttributed.map((item, index) => {
+                const cropAdjustment = item.src.includes('dish-mylari-dosa')
+                  ? 'object-[42%_60%] scale-[1.12]'
+                  : item.src.includes('dish-coastal-catch')
+                    ? 'object-[50%_54%] scale-[1.06]'
+                    : 'object-center';
+
+                return (
+                  <article
+                    key={item.id}
+                    className="grid grid-cols-1 gap-5 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-5 sm:grid-cols-[136px_minmax(0,1fr)]"
+                  >
+                    <figure className="relative aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-sm)] bg-[#D8D2C7] sm:w-[136px]">
                       <Image
-                        src={entry.image.src}
-                        alt={entry.image.alt}
+                        src={item.src}
+                        alt={item.alt}
                         fill
-                        sizes="(max-width: 640px) 100vw, 180px"
-                        className="object-cover"
+                        sizes="(max-width: 640px) 100vw, 136px"
+                        className={cn(
+                          'photo-editorial-grade object-cover',
+                          cropAdjustment
+                        )}
                       />
-                    </div>
-                  </div>
+                    </figure>
 
-                  <div className="space-y-1.5 sm:col-span-9 md:col-span-10">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--text-primary)]">
-                        {entry.title}
+                    <div className="min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D7] pb-2">
+                        <span className="text-xs font-medium text-[#641F2B] tabular-nums">
+                          Plate {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span className="rounded-full bg-[#EFECE5] px-2.5 py-0.5 text-xs font-medium text-[#433E38]">
+                          {item.licenseName}
+                        </span>
+                      </div>
+
+                      <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210]">
+                        {item.title}
                       </h2>
-                      <StatusBadge variant="neutral">
-                        {entry.attribution.licenseName}
-                      </StatusBadge>
-                    </div>
-                    <p className="text-sm text-[var(--text-secondary)]">
-                      Creator:{' '}
-                      <span className="font-medium text-[var(--text-primary)]">
-                        {entry.attribution.author}
-                      </span>{' '}
-                      · {entry.attribution.modificationNote}
-                    </p>
-                    <div className="flex flex-wrap gap-4 pt-1 text-xs">
-                      <a
-                        href={entry.attribution.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[var(--accent-primary)] underline underline-offset-4 hover:text-[var(--accent-primary-hover)]"
-                      >
-                        Original Source File
-                      </a>
-                      <a
-                        href={entry.attribution.licenseUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[var(--text-secondary)] underline underline-offset-4 hover:text-[var(--text-primary)]"
-                      >
-                        License Terms ({entry.attribution.licenseName})
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
 
-            <Divider className="my-8" />
-            <p className="text-xs text-[var(--text-muted)]">
-              Local asset directory:{' '}
-              <code className="font-[family-name:var(--font-mono)]">
-                public/images/tenants/{content.identity.slug}/
-              </code>
-            </p>
-          </EditorialContainer>
-        </EditorialSection>
+                      <p className="text-sm text-[#433E38]">
+                        Creator:{' '}
+                        <strong className="font-medium text-[#141210]">
+                          {item.author}
+                        </strong>
+                      </p>
+                      <p className="text-xs leading-relaxed text-[#6B645C]">
+                        {item.modificationNote}
+                      </p>
+
+                      <div className="flex flex-wrap gap-4 pt-2 text-xs">
+                        <a
+                          href={item.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-medium text-[#641F2B] underline underline-offset-4 hover:text-[#4E1721]"
+                        >
+                          <span>Original photograph</span>
+                          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                        </a>
+                        <a
+                          href={item.licenseUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[#433E38] underline underline-offset-4 hover:text-[#141210]"
+                        >
+                          <span>{item.licenseName}</span>
+                          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
       </main>
     </RestaurantShell>
   );

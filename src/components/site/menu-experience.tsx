@@ -3,21 +3,23 @@
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Check, Link2, Search, UtensilsCrossed, X } from 'lucide-react';
-import { cn } from '@/lib/cn';
-import { formatInrFromPaise } from '@/lib/currency';
 import {
-  EditorialContainer,
-  EditorialSection,
-} from '@/components/site/editorial-container';
-import { MediaFrame } from '@/components/site/media-frame';
-import { RestaurantCta } from '@/components/site/restaurant-cta';
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Info,
+  Link2,
+  Search,
+  UtensilsCrossed,
+  X,
+} from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Alert } from '@/components/ui/alert';
-import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Divider } from '@/components/ui/divider';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/cn';
+import { formatInrFromPaise } from '@/lib/currency';
 import {
   filterMenuItems,
   groupMenuItemsByCategory,
@@ -43,9 +45,16 @@ export interface MenuExperienceProps {
   initialParamNotice?: string;
 }
 
+const JAIN_REVIEW_IDS = new Set([
+  'dish-ghee-mushroom',
+  'dish-lotus-kokum',
+  'dish-ghee-podi-idli',
+  'dish-appam-vegetable-stew',
+  'dish-kokum-spritz',
+]);
+
 export function MenuExperience({
   businessName,
-  neighborhood,
   reserveHref,
   menu,
   initialCategorySlug = 'all',
@@ -53,6 +62,7 @@ export function MenuExperience({
   initialDietary = [],
   initialParamNotice,
 }: MenuExperienceProps) {
+  const reduced = useReducedMotion();
   const [selectedCategory, setSelectedCategory] =
     React.useState<string>(initialCategorySlug);
   const [searchQuery, setSearchQuery] = React.useState<string>(initialQuery);
@@ -60,6 +70,9 @@ export function MenuExperience({
     React.useState<readonly DietaryTag[]>(initialDietary);
   const [filterNotice, setFilterNotice] = React.useState<string | undefined>(
     initialParamNotice
+  );
+  const [showJainAudit, setShowJainAudit] = React.useState<boolean>(
+    initialDietary.includes('jain')
   );
   const [copyFeedback, setCopyFeedback] = React.useState<{
     status: 'idle' | 'copied' | 'fallback';
@@ -96,16 +109,14 @@ export function MenuExperience({
     searchQuery.trim().length > 0 ||
     selectedDietary.length > 0;
 
-  // Keep shareable URL query string synchronized without triggering full page reloads
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams();
     if (selectedCategory !== 'all') {
       params.set('category', selectedCategory);
     }
-    const trimmed = searchQuery.trim();
-    if (trimmed.length > 0) {
-      params.set('q', trimmed);
+    if (searchQuery.trim().length > 0) {
+      params.set('q', searchQuery.trim());
     }
     if (selectedDietary.length > 0) {
       params.set('dietary', selectedDietary.join(','));
@@ -134,6 +145,9 @@ export function MenuExperience({
     const result = resolveDietaryToggle(selectedDietary, tag);
     setSelectedDietary(result.tags);
     setFilterNotice(result.notice);
+    if (result.tags.includes('jain')) {
+      setShowJainAudit(true);
+    }
   };
 
   const clearAllFilters = () => {
@@ -164,7 +178,6 @@ export function MenuExperience({
       }
     }
 
-    // Fallback when modern Clipboard API is absent (for example insecure HTTP origin)
     try {
       const textarea = document.createElement('textarea');
       textarea.value = shareUrl;
@@ -183,400 +196,459 @@ export function MenuExperience({
         return;
       }
     } catch {
-      // Fall through to manual copy box
+      // Fall through to manual copy field
     }
 
     setCopyFeedback({ status: 'fallback', url: shareUrl });
   };
 
   return (
-    <main className="restaurant-menu-experience">
-      {/* Editorial Menu Header */}
-      <EditorialSection
-        spacing="sm"
-        surface="stone"
-        className="restaurant-menu-masthead border-b border-[var(--border-hairline)] pt-10 pb-10 sm:pt-14 sm:pb-12"
-      >
-        <EditorialContainer>
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-medium tracking-[var(--tracking-wider)] text-[var(--accent-primary)] uppercase">
-                {businessName} · {neighborhood}
-              </p>
-              <h1 className="font-[family-name:var(--font-display)] text-4xl leading-[1.06] tracking-[var(--tracking-tight)] text-[var(--text-primary)] sm:text-5xl">
-                Seasonal Kitchen &amp; Coffee Counter Menu
-              </h1>
-              <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-                Prices are listed in Indian Rupees (INR). Explore by section, search
-                specific spices or ingredients, or filter by dietary profile.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="md"
-                onClick={handleCopyMenuLink}
-                className="min-h-[var(--control-touch)]"
-              >
-                {copyFeedback.status === 'copied' ? (
-                  <>
-                    <Check
-                      aria-hidden="true"
-                      className="text-[var(--status-success-fg)]"
-                    />
-                    <span>Menu link copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Link2 aria-hidden="true" />
-                    <span>Copy Menu Link</span>
-                  </>
-                )}
-              </Button>
-              {reserveHref ? (
-                <RestaurantCta asChild tone="primary" size="md">
-                  <Link href={reserveHref}>
-                    <span>Reserve a Table</span>
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                </RestaurantCta>
-              ) : null}
-              <span aria-live="polite" className="sr-only">
-                {copyFeedback.status === 'copied'
-                  ? 'Menu URL copied to clipboard'
-                  : copyFeedback.status === 'fallback'
-                    ? 'Automatic clipboard copy unavailable. Use the share link field below to copy manually.'
-                    : ''}
-              </span>
-            </div>
+    <main className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Compact Customer-First Editorial Menu Introduction */}
+      <header className="px-4 pt-10 pb-8 sm:px-8 sm:pt-14 sm:pb-10">
+        <div className="mx-auto flex max-w-[var(--container-editorial)] flex-col justify-between gap-6 border-b border-[#C8C1B4] pb-8 lg:flex-row lg:items-end">
+          <div className="max-w-2xl space-y-3">
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.85rem,6vw,5rem)] leading-[0.96] font-normal tracking-[-0.02em] text-[#141210]">
+              Kitchen &amp; Coffee Menu
+            </h1>
+            <p className="text-base leading-relaxed text-[#433E38]">
+              Coastal Indian small plates, fermented griddle batters, wood-fire mains, and
+              single-estate Chikmagalur coffee. Listed in Indian Rupees (INR) for{' '}
+              {businessName}.
+            </p>
           </div>
 
-          {copyFeedback.status === 'fallback' ? (
-            <div
-              role="status"
-              className="mt-5 flex flex-col gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 sm:flex-row sm:items-center sm:justify-between"
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleCopyMenuLink}
+              className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[#C8C1B4] bg-[var(--bg-elevated)] px-4 text-sm font-medium text-[#141210] transition-colors hover:border-[#641F2B] hover:bg-[#EFECE5]"
             >
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="text-xs font-medium text-[var(--text-primary)]">
-                  Clipboard permission is unavailable here — copy the shareable link
-                  below:
-                </p>
-                <Input
-                  ref={fallbackInputRef}
-                  readOnly
-                  aria-label="Shareable menu URL"
-                  value={copyFeedback.url}
-                  onFocus={(e) => e.currentTarget.select()}
-                  className="h-9 text-xs"
-                />
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setCopyFeedback({ status: 'idle', url: '' })}
-                className="self-end sm:self-center"
-              >
-                Dismiss
-              </Button>
-            </div>
-          ) : null}
-        </EditorialContainer>
-      </EditorialSection>
+              {copyFeedback.status === 'copied' ? (
+                <>
+                  <Check
+                    aria-hidden="true"
+                    className="size-4 text-[var(--status-success-fg)]"
+                  />
+                  <span>Link copied</span>
+                </>
+              ) : (
+                <>
+                  <Link2 aria-hidden="true" className="size-4 text-[#641F2B]" />
+                  <span>Copy Menu Link</span>
+                </>
+              )}
+            </button>
 
-      {/* Filter & Navigation Bar */}
+            {reserveHref ? (
+              <Link
+                href={reserveHref}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-[var(--radius-sm)] bg-[#641F2B] px-5 text-sm font-medium text-[#F8F6F0] transition-colors hover:bg-[#4E1721]"
+              >
+                <span>Reserve a Table</span>
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            ) : null}
+
+            <span aria-live="polite" className="sr-only">
+              {copyFeedback.status === 'copied'
+                ? 'Menu URL copied to clipboard'
+                : copyFeedback.status === 'fallback'
+                  ? 'Automatic clipboard copy unavailable. Use the share link field below to copy manually.'
+                  : ''}
+            </span>
+          </div>
+        </div>
+
+        {copyFeedback.status === 'fallback' ? (
+          <div
+            role="status"
+            className="mx-auto mt-4 flex max-w-[var(--container-editorial)] flex-col gap-2 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="text-xs font-medium text-[var(--text-primary)]">
+                Clipboard unavailable — copy this shareable link manually:
+              </p>
+              <Input
+                ref={fallbackInputRef}
+                readOnly
+                aria-label="Shareable menu URL"
+                value={copyFeedback.url}
+                onFocus={(e) => e.currentTarget.select()}
+                className="h-9 text-xs"
+              />
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setCopyFeedback({ status: 'idle', url: '' })}
+            >
+              Dismiss
+            </Button>
+          </div>
+        ) : null}
+      </header>
+
+      {/* Sticky Horizontal Category Navigation + Restrained Filter Toolbar (Desktop Sticky, Mobile Natural Flow) */}
       <section
         aria-label="Menu search and filters"
-        className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
+        className="border-b border-[#D8D2C7] bg-[#F8F6F0]/95 backdrop-blur-md md:sticky md:top-[64px] md:z-30"
       >
-        <EditorialContainer className="space-y-5 py-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            {/* Accessible Search Box */}
-            <div className="relative w-full md:max-w-sm">
-              <label htmlFor="menu-search" className="sr-only">
-                Search dishes, descriptions, ingredients, or categories
-              </label>
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--text-muted)]"
-              />
-              <Input
-                id="menu-search"
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(sanitizeRawSearchInput(e.target.value))}
-                placeholder="Search dish, spice, or ingredient..."
-                maxLength={80}
-                className="min-h-[var(--control-touch)] pr-10 pl-9"
-              />
-              {searchQuery.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                  className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                >
-                  <X aria-hidden="true" className="size-4" />
-                </button>
-              ) : null}
-            </div>
-
-            {/* Result Counter & Clear */}
-            <div className="flex flex-wrap items-center justify-between gap-3 md:justify-end">
-              <p
-                aria-live="polite"
-                className="text-xs font-medium tracking-wide text-[var(--text-muted)] tabular-nums"
-              >
-                Showing {filteredItems.length} of {menu.items.length} items
-              </p>
-              {hasActiveFilters ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={clearAllFilters}
-                  className="text-[var(--accent-primary)] hover:text-[var(--accent-primary-hover)]"
-                >
-                  Clear all filters
-                </Button>
-              ) : null}
-            </div>
-          </div>
-
-          {/* Category Navigation */}
-          <div className="space-y-2">
-            <p className="text-[11px] font-medium tracking-[var(--tracking-wider)] text-[var(--text-muted)] uppercase">
-              Sections
-            </p>
-            <div
-              role="group"
-              aria-label="Menu categories"
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[var(--border-hairline)] pb-3"
+        <div className="mx-auto max-w-[var(--container-editorial)] space-y-3 px-4 py-3.5 sm:px-8">
+          {/* Horizontal Category Tabs */}
+          <div
+            role="group"
+            aria-label="Menu categories"
+            className="flex items-center gap-1 overflow-x-auto pb-1 sm:gap-2"
+          >
+            <button
+              type="button"
+              aria-pressed={selectedCategory === 'all'}
+              onClick={() => setSelectedCategory('all')}
+              className={cn(
+                'relative shrink-0 cursor-pointer px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors',
+                selectedCategory === 'all'
+                  ? 'text-[#641F2B]'
+                  : 'text-[#6B645C] hover:text-[#141210]'
+              )}
             >
-              <button
-                type="button"
-                aria-pressed={selectedCategory === 'all'}
-                onClick={() => setSelectedCategory('all')}
-                className={cn(
-                  'min-h-[var(--control-touch)] cursor-pointer border-b-2 px-1 text-sm transition-colors sm:min-h-8',
-                  selectedCategory === 'all'
-                    ? 'border-[var(--accent-primary)] font-medium text-[var(--text-primary)]'
-                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                )}
-              >
-                All Sections
-              </button>
-              {visibleCategories.map((category) => {
-                const active = selectedCategory === category.slug;
-                return (
-                  <button
-                    key={category.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSelectedCategory(category.slug)}
-                    className={cn(
-                      'min-h-[var(--control-touch)] cursor-pointer border-b-2 px-1 text-sm transition-colors sm:min-h-8',
-                      active
-                        ? 'border-[var(--accent-primary)] font-medium text-[var(--text-primary)]'
-                        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    )}
-                  >
-                    {category.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+              <span>All Courses</span>
+              {selectedCategory === 'all' ? (
+                <motion.span
+                  layoutId="menu-category-indicator"
+                  transition={{
+                    duration: reduced ? 0 : 0.24,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="absolute right-3 bottom-0 left-3 h-[2px] bg-[#641F2B]"
+                />
+              ) : null}
+            </button>
 
-          {/* Dietary Filters */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="mr-1 text-[11px] font-medium tracking-[var(--tracking-wider)] text-[var(--text-muted)] uppercase">
-              Dietary Profile:
-            </span>
-            {DIETARY_TAG_ORDER.map((tag) => {
-              const meta = DIETARY_TAG_META[tag];
-              const active = selectedDietary.includes(tag);
+            {visibleCategories.map((category) => {
+              const active = selectedCategory === category.slug;
               return (
                 <button
-                  key={tag}
+                  key={category.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => toggleDietary(tag)}
+                  onClick={() => setSelectedCategory(category.slug)}
                   className={cn(
-                    'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 text-xs font-medium transition-colors',
-                    active
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-subtle)] text-[var(--accent-primary)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                    'relative shrink-0 cursor-pointer px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors',
+                    active ? 'text-[#641F2B]' : 'text-[#6B645C] hover:text-[#141210]'
                   )}
                 >
-                  <DietaryMarkerDot tag={tag} />
-                  <span>{meta.label}</span>
+                  <span>{category.name}</span>
+                  {active ? (
+                    <motion.span
+                      layoutId="menu-category-indicator"
+                      transition={{
+                        duration: reduced ? 0 : 0.24,
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                      className="absolute right-3 bottom-0 left-3 h-[2px] bg-[#641F2B]"
+                    />
+                  ) : null}
                 </button>
               );
             })}
           </div>
 
+          {/* Search & Dietary Toolbar */}
+          <div className="flex flex-col gap-3 border-t border-[#E5E0D7] pt-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {DIETARY_TAG_ORDER.map((tag) => {
+                const meta = DIETARY_TAG_META[tag];
+                const active = selectedDietary.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleDietary(tag)}
+                    className={cn(
+                      'inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors',
+                      active
+                        ? 'border-[#641F2B] bg-[#641F2B] text-[#F8F6F0]'
+                        : 'border-[#D8D2C7] bg-[#FCFBF8] text-[#433E38] hover:border-[#141210]'
+                    )}
+                  >
+                    <DietaryMarkerDot tag={tag} active={active} />
+                    <span>{meta.label}</span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={() => setShowJainAudit((v) => !v)}
+                aria-expanded={showJainAudit}
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 px-2 text-xs text-[#6B645C] underline underline-offset-4 hover:text-[#141210]"
+              >
+                <Info className="size-3.5" aria-hidden="true" />
+                <span>Dietary review notes</span>
+                <ChevronDown
+                  className={cn(
+                    'size-3.5 transition-transform',
+                    showJainAudit && 'rotate-180'
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative w-full sm:w-64">
+                <label htmlFor="menu-search" className="sr-only">
+                  Search dishes, descriptions, ingredients, or categories
+                </label>
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6B645C]"
+                />
+                <Input
+                  id="menu-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(sanitizeRawSearchInput(e.target.value))}
+                  placeholder="Search dish or ingredient..."
+                  maxLength={80}
+                  className="h-9 border-[#C8C1B4] bg-[#FCFBF8] pr-8 pl-9 text-sm"
+                />
+                {searchQuery.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute top-1/2 right-2 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#6B645C] hover:bg-[#EFECE5] hover:text-[#141210]"
+                  >
+                    <X aria-hidden="true" className="size-3.5" />
+                  </button>
+                ) : null}
+              </div>
+
+              <p
+                aria-live="polite"
+                className="text-xs text-[#6B645C] tabular-nums sm:whitespace-nowrap"
+              >
+                Showing {filteredItems.length} of {menu.items.length}
+              </p>
+
+              {hasActiveFilters ? (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="cursor-pointer text-xs font-medium text-[#641F2B] underline underline-offset-4"
+                >
+                  Clear filters
+                </button>
+              ) : null}
+            </div>
+          </div>
+
           {filterNotice ? (
-            <Alert variant="info" title="Dietary & Link Filter Notice">
+            <Alert variant="info" title="Dietary & Link Notice">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>{filterNotice}</span>
                 <button
                   type="button"
                   onClick={() => setFilterNotice(undefined)}
-                  className="cursor-pointer font-medium text-[var(--text-primary)] underline underline-offset-4"
+                  className="cursor-pointer font-medium text-[#141210] underline underline-offset-4"
                 >
                   Dismiss
                 </button>
               </div>
             </Alert>
           ) : null}
-        </EditorialContainer>
+
+          {showJainAudit ? (
+            <div className="rounded-[var(--radius-sm)] border border-[#D8D2C7] bg-[#EFECE5] px-4 py-3 text-xs leading-relaxed text-[#433E38]">
+              <strong className="font-medium text-[#141210]">
+                Jain &amp; Dietary Classification Review:
+              </strong>{' '}
+              In this demonstration catalog, the <em>Jain</em> filter marks onion- and
+              garlic-free preparation rather than strict orthodox Jain kitchen rules. Four
+              tagged dishes remain flagged for owner/guest review before ordering:{' '}
+              <strong>Crisp Lotus Stem &amp; Kokum Chaat</strong> (underground lotus
+              rhizome), <strong>Mangalorean Ghee Roast Oyster Mushrooms</strong> (fungi),{' '}
+              <strong>Smoked Kokum &amp; Nannari Tonic</strong> (nannari root extract),
+              and overnight-fermented items (<strong>Kanchipuram Ghee Podi Idli</strong>,{' '}
+              <strong>Lacy Hopper Appams</strong>).
+            </div>
+          ) : null}
+        </div>
       </section>
 
-      {/* Menu Listings */}
-      <EditorialSection spacing="md" surface="canvas">
-        <EditorialContainer className="space-y-14">
+      {/* Two-Column Printed Editorial Dining Menu */}
+      <div className="mx-auto max-w-[var(--container-editorial)] px-4 py-12 sm:px-8 sm:py-16">
+        <AnimatePresence mode="popLayout" initial={false}>
           {groupedSections.length === 0 ? (
-            <EmptyState
-              icon={<UtensilsCrossed className="size-5" />}
-              title="No matching dishes found"
-              description="Try clearing a dietary filter, choosing All Sections, or searching with a broader ingredient name."
-              action={
-                <Button type="button" variant="primary" onClick={clearAllFilters}>
-                  Reset All Filters
-                </Button>
-              }
-            />
+            <motion.div
+              key="empty-menu-results"
+              initial={reduced ? false : { opacity: 0.5, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.22 }}
+            >
+              <EmptyState
+                icon={<UtensilsCrossed className="size-5" />}
+                title="No matching dishes found"
+                description="Try clearing a dietary filter, selecting All Courses, or searching another spice."
+                action={
+                  <Button type="button" variant="primary" onClick={clearAllFilters}>
+                    Reset All Filters
+                  </Button>
+                }
+              />
+            </motion.div>
           ) : (
-            groupedSections.map((group) => (
-              <section
-                key={group.category.id}
-                aria-labelledby={`cat-${group.category.slug}`}
-                className="space-y-8"
-              >
-                <div className="flex flex-col gap-2 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-end sm:justify-between">
-                  <div className="space-y-1">
-                    <h2
-                      id={`cat-${group.category.slug}`}
-                      className="font-[family-name:var(--font-display)] text-3xl tracking-[var(--tracking-tight)] text-[var(--text-primary)] sm:text-4xl"
-                    >
-                      {group.category.name}
-                    </h2>
-                    <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {group.category.description}
-                    </p>
+            <motion.div
+              key={`${selectedCategory}-${selectedDietary.join(',')}-${groupedSections.length}`}
+              initial={reduced ? false : { opacity: 0.65, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-16"
+            >
+              {groupedSections.map((group) => (
+                <section
+                  key={group.category.id}
+                  aria-labelledby={`cat-heading-${group.category.slug}`}
+                  className="space-y-7"
+                >
+                  <div className="flex flex-col justify-between gap-2 border-b border-[#141210]/20 pb-4 sm:flex-row sm:items-end">
+                    <div className="space-y-1">
+                      <h2
+                        id={`cat-heading-${group.category.slug}`}
+                        className="font-[family-name:var(--font-display)] text-3xl font-normal text-[#141210] sm:text-4xl"
+                      >
+                        {group.category.name}
+                      </h2>
+                      <p className="max-w-2xl text-sm text-[#6B645C]">
+                        {group.category.description}
+                      </p>
+                    </div>
+                    <span className="text-xs text-[#6B645C] tabular-nums sm:whitespace-nowrap">
+                      {group.items.length} {group.items.length === 1 ? 'dish' : 'dishes'}
+                    </span>
                   </div>
-                  <span className="shrink-0 text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase tabular-nums">
-                    {group.items.length} {group.items.length === 1 ? 'item' : 'items'}
-                  </span>
-                </div>
 
-                <div className="grid gap-x-12 gap-y-8 md:grid-cols-2">
-                  {group.items.map((item) => (
-                    <MenuItemRow key={item.id} item={item} />
-                  ))}
-                </div>
-              </section>
-            ))
+                  <div className="grid grid-cols-1 gap-x-12 gap-y-2 md:grid-cols-2">
+                    {group.items.map((item) => (
+                      <EditorialMenuRow
+                        key={item.id}
+                        item={item}
+                        needsJainReview={JAIN_REVIEW_IDS.has(item.id)}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </motion.div>
           )}
+        </AnimatePresence>
 
-          <Divider />
-
-          {/* Allergy Disclaimer — Clearly separated from dietary tags */}
-          <Alert variant="info" title="Dietary Labels & Allergen Guidance">
-            {menu.allergyDisclaimer}
-          </Alert>
-        </EditorialContainer>
-      </EditorialSection>
+        {/* Quiet Allergy & Service Footnote */}
+        <footer className="mt-16 border-t border-[#C8C1B4] pt-6 text-sm leading-relaxed text-[#6B645C]">
+          <p>{menu.allergyDisclaimer}</p>
+        </footer>
+      </div>
     </main>
   );
 }
 
-function DietaryMarkerDot({ tag }: { tag: DietaryTag }) {
-  const colorClass =
-    tag === 'non-veg'
-      ? 'bg-[var(--accent-primary)]'
-      : tag === 'veg' || tag === 'vegan' || tag === 'jain'
-        ? 'bg-[var(--accent-secondary)]'
-        : 'bg-[var(--text-muted)]';
+function EditorialMenuRow({
+  item,
+  needsJainReview,
+}: {
+  item: MenuItem;
+  needsJainReview: boolean;
+}) {
+  const unavailable = !item.isAvailable;
+  const cropClass = item.image?.src.includes('dish-mylari-dosa')
+    ? 'object-[42%_60%] scale-[1.12]'
+    : item.image?.src.includes('dish-coastal-catch')
+      ? 'object-[50%_54%] scale-[1.06]'
+      : 'object-center';
+
+  return (
+    <article
+      className={cn(
+        'flex flex-col justify-between gap-4 border-b border-[#DDD8CE] py-6',
+        unavailable && 'opacity-65'
+      )}
+    >
+      <div className="flex items-start justify-between gap-5">
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <h3 className="font-[family-name:var(--font-display)] text-2xl leading-snug font-normal text-[#141210]">
+              {item.name}
+            </h3>
+            {unavailable ? (
+              <span className="text-xs font-medium text-[#8A560B]">
+                · Unavailable today
+              </span>
+            ) : item.isFeatured ? (
+              <span className="text-xs font-medium text-[#641F2B]">
+                · House signature
+              </span>
+            ) : null}
+          </div>
+
+          <p className="text-sm leading-relaxed text-[#433E38]">{item.description}</p>
+        </div>
+
+        <div className="flex shrink-0 flex-col items-end gap-3">
+          <span className="text-base font-medium text-[#141210] tabular-nums">
+            {formatInrFromPaise(item.pricePaise)}
+          </span>
+          {item.image ? (
+            <div className="relative h-20 w-24 overflow-hidden rounded-[var(--radius-sm)] bg-[#D8D2C7]">
+              <Image
+                src={item.image.src}
+                alt={item.image.alt}
+                fill
+                sizes="96px"
+                className={cn('photo-editorial-grade object-cover', cropClass)}
+              />
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6B645C]">
+        <span>
+          {item.dietaryTags.map((tag) => DIETARY_TAG_META[tag].label).join(' · ')}
+        </span>
+        {item.allergens && item.allergens.length > 0 ? (
+          <span>· Contains {item.allergens.join(', ')}</span>
+        ) : null}
+        {needsJainReview ? (
+          <span className="text-[#8A560B]">
+            · Onion/garlic-free (verify strict Jain rules)
+          </span>
+        ) : item.notes ? (
+          <span className="italic">· {item.notes}</span>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+function DietaryMarkerDot({ tag, active }: { tag: DietaryTag; active: boolean }) {
+  const dotColor = active
+    ? '#F8F6F0'
+    : tag === 'non-veg'
+      ? '#641F2B'
+      : tag === 'jain' || tag === 'veg' || tag === 'vegan'
+        ? '#2C4A34'
+        : '#8A560B';
 
   return (
     <span
       aria-hidden="true"
-      className={cn('size-1.5 shrink-0 rounded-full', colorClass)}
+      className="size-1.5 shrink-0 rounded-full"
+      style={{ backgroundColor: dotColor }}
     />
-  );
-}
-
-function MenuItemRow({ item }: { item: MenuItem }) {
-  return (
-    <article
-      className={cn(
-        'flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-6',
-        !item.isAvailable && 'opacity-75'
-      )}
-    >
-      {item.image ? (
-        <MediaFrame aspect="4/3" className="max-w-sm">
-          <Image
-            src={item.image.src}
-            alt={item.image.alt}
-            fill
-            sizes="(max-width: 768px) 100vw, 384px"
-            className="object-cover object-center"
-          />
-        </MediaFrame>
-      ) : null}
-
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--text-primary)]">
-              {item.name}
-            </h3>
-            {item.isFeatured && item.isAvailable ? (
-              <StatusBadge variant="accent">House Signature</StatusBadge>
-            ) : null}
-            {!item.isAvailable ? (
-              <StatusBadge variant="neutral">Unavailable Today</StatusBadge>
-            ) : null}
-          </div>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            {item.description}
-          </p>
-        </div>
-
-        <span
-          className={cn(
-            'shrink-0 pt-1 text-base font-medium text-[var(--text-primary)] tabular-nums',
-            !item.isAvailable && 'line-through decoration-[var(--text-muted)]'
-          )}
-        >
-          {formatInrFromPaise(item.pricePaise)}
-        </span>
-      </div>
-
-      {/* Declared dietary profile tags (always labeled in text) */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-medium tracking-[var(--tracking-wide)] text-[var(--text-muted)] uppercase">
-        {item.dietaryTags.map((tag) => (
-          <span key={tag} className="inline-flex items-center gap-1.5">
-            <DietaryMarkerDot tag={tag} />
-            <span>{DIETARY_TAG_META[tag].label}</span>
-          </span>
-        ))}
-      </div>
-
-      {/* Distinct allergen & seasonal note */}
-      {item.allergens?.length || item.notes ? (
-        <div className="space-y-0.5 text-xs text-[var(--text-muted)]">
-          {item.allergens && item.allergens.length > 0 ? (
-            <p>Declared allergens: {item.allergens.join(', ')}</p>
-          ) : null}
-          {item.notes ? <p className="italic">{item.notes}</p> : null}
-        </div>
-      ) : null}
-    </article>
   );
 }

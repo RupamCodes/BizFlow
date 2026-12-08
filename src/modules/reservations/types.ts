@@ -29,7 +29,7 @@ export const RESERVATION_OCCASION_LABELS: Readonly<Record<ReservationOccasion, s
     other: 'Other',
   };
 
-export type ServicePeriodId = 'morning-coffee-tiffin' | 'lunch' | 'dinner';
+export type ServicePeriodId = 'morning-coffee-tiffin' | 'breakfast' | 'brunch' | 'lunch' | 'afternoon' | 'dinner' | 'late-night' | 'custom';
 
 export interface ServicePeriod {
   id: ServicePeriodId;
@@ -42,7 +42,7 @@ export interface ServicePeriod {
   intervalMinutes: number;
   /** Weekdays where this service period runs (0 = Sun .. 6 = Sat) */
   daysOfWeek: readonly number[];
-  note: string;
+  note?: string;
 }
 
 export interface TimeSlotOption {
@@ -67,6 +67,8 @@ export interface RestaurantReservationConfig {
   closureReasons: Readonly<Record<number, string>>;
   servicePeriods: readonly ServicePeriod[];
   walkInNote: string;
+  integrationMode: 'demo' | 'email' | 'webhook' | 'api' | 'widget';
+  webhookUrl?: string;
 }
 
 export interface ReservationRequestInput {

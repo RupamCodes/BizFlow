@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   Check,
@@ -30,9 +31,11 @@ import {
 import { Surface } from '@/components/ui/surface';
 import { ThemeScope } from '@/components/ui/theme-scope';
 import { sanitizePlainText } from '@/core/validation/contact';
+import { cn } from '@/lib/cn';
 import { buildTenantMenuQrDestination, generateMenuQrArtifacts } from '@/modules/menu/qr';
 
 type SignagePresetKey = 'table-tent' | 'counter-stand' | 'takeaway-card';
+type CardMaterial = 'ivory-paper' | 'forest-edition';
 
 const SIGNAGE_PRESET_META: Readonly<
   Record<
@@ -88,6 +91,7 @@ export interface QrManagerWorkspaceProps {
 const subscribeNoop = () => () => {};
 
 export function QrManagerWorkspace({ configuredAppUrl }: QrManagerWorkspaceProps) {
+  const reduced = useReducedMotion();
   const { businessSlug, menuSummary } = useMenuDemoState();
   const runtimeOrigin = React.useSyncExternalStore(
     subscribeNoop,
@@ -95,6 +99,7 @@ export function QrManagerWorkspace({ configuredAppUrl }: QrManagerWorkspaceProps
     () => undefined
   );
   const [presetKey, setPresetKey] = React.useState<SignagePresetKey>('table-tent');
+  const [material, setMaterial] = React.useState<CardMaterial>('ivory-paper');
   const [tableLabelInput, setTableLabelInput] = React.useState('');
   const [copyStatus, setCopyStatus] = React.useState<'idle' | 'copied' | 'fallback'>(
     'idle'
@@ -175,13 +180,14 @@ export function QrManagerWorkspace({ configuredAppUrl }: QrManagerWorkspaceProps
   };
 
   return (
-    <div className="qr-studio space-y-7">
-      {/* Screen-only workspace guidance and header */}
-      <div className="space-y-6 print:hidden">
+    <div className="space-y-6">
+      {/* Screen-only Header & Limitation Notice */}
+      <div className="space-y-5 print:hidden">
         <DashboardPageHeader
           as="h1"
+          eyebrow="Signage Studio · Local ECC-H Vector & Print Canvas"
           title="Menu QR Code & Table Signage"
-          description="Generate local high-contrast SVG/PNG QR codes and printable hospitality table tents pointing directly to Saffron & Salt's public menu."
+          description="Compose hospitality signage framing, inspect matrix geometry, and export deterministic SVG/PNG files targeting Saffron & Salt’s menu."
           actions={
             <>
               <Button asChild variant="outline" size="sm">
@@ -232,19 +238,177 @@ export function QrManagerWorkspace({ configuredAppUrl }: QrManagerWorkspaceProps
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 print:block">
-        {/* Left Column: Controls, Target URL, Downloads (Hidden during Print) */}
-        <div className="space-y-5 xl:col-span-5 print:hidden">
+      {/* Studio Layout: Drafting Canvas Left + Inspector Right */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_370px] lg:items-start print:block">
+        {/* Drafting Canvas (Print Target) */}
+        <div className="studio-dot-grid rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-5 sm:p-8 print:border-0 print:bg-none print:p-0">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
+            <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
+              <span>Print Signage Canvas</span>
+              <span>·</span>
+              <span>{preset.label}</span>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Signage card finish"
+              className="inline-flex rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-0.5"
+            >
+              <button
+                type="button"
+                aria-pressed={material === 'ivory-paper'}
+                onClick={() => setMaterial('ivory-paper')}
+                className={cn(
+                  'cursor-pointer rounded-[var(--radius-sm)] px-2.5 py-1 text-xs font-medium transition-colors',
+                  material === 'ivory-paper'
+                    ? 'bg-[var(--accent-primary)] text-[var(--accent-foreground)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                Warm Ivory
+              </button>
+              <button
+                type="button"
+                aria-pressed={material === 'forest-edition'}
+                onClick={() => setMaterial('forest-edition')}
+                className={cn(
+                  'cursor-pointer rounded-[var(--radius-sm)] px-2.5 py-1 text-xs font-medium transition-colors',
+                  material === 'forest-edition'
+                    ? 'bg-[var(--accent-primary)] text-[var(--accent-foreground)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                Botanical Frame
+              </button>
+            </div>
+          </div>
+
+          <ThemeScope theme="restaurant">
+            <motion.article
+              key={`${presetKey}-${material}`}
+              initial={reduced ? false : { opacity: 0.9, scale: 0.985 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              data-testid="qr-print-signage"
+              aria-label="Printable Saffron and Salt digital menu table signage"
+              className={cn(
+                'mx-auto flex w-full max-w-md flex-col items-center rounded-[var(--radius-lg)] border px-6 py-8 text-center shadow-[var(--shadow-overlay)] sm:px-10 sm:py-10 print:mx-auto print:my-6 print:max-w-[120mm] print:border print:border-zinc-900 print:bg-white print:p-8 print:text-[#171917] print:shadow-none',
+                material === 'forest-edition'
+                  ? 'border-[#2E4C3E] bg-[#161D19] text-[#F7F3EB]'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+              )}
+            >
+              <div
+                className={cn(
+                  'flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.16em] uppercase',
+                  material === 'forest-edition'
+                    ? 'text-[#EC7E5A]'
+                    : 'text-[var(--accent-primary)]'
+                )}
+              >
+                <span>{preset.badgeLabel}</span>
+                {safeTableBadge ? (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{safeTableBadge}</span>
+                  </>
+                ) : null}
+              </div>
+
+              <div className="mt-4">
+                <BrandMark
+                  name={destination.businessName}
+                  subtitle="Indiranagar"
+                  inverted={material === 'forest-edition'}
+                />
+              </div>
+
+              <h2 className="mt-5 font-[family-name:var(--font-display)] text-2xl leading-tight font-medium tracking-tight sm:text-3xl">
+                {preset.headline}
+              </h2>
+
+              <p
+                className={cn(
+                  'mt-2 max-w-xs text-xs leading-relaxed',
+                  material === 'forest-edition'
+                    ? 'text-[#BFC7BD]'
+                    : 'text-[var(--text-secondary)]'
+                )}
+              >
+                {preset.subcopy}
+              </p>
+
+              {/* Strict High-Contrast White Quiet Zone QR Surface */}
+              <div className="mt-6 rounded-[var(--radius-md)] border border-zinc-200 bg-white p-3.5 shadow-2xs print:border-zinc-900/20 print:shadow-none">
+                <svg
+                  data-testid="qr-code-svg"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox={`0 0 ${artifacts.moduleCount} ${artifacts.moduleCount}`}
+                  shapeRendering="crispEdges"
+                  role="img"
+                  aria-label={`QR code linking to ${destination.destinationUrl}`}
+                  className="size-48 sm:size-60 print:size-56"
+                >
+                  <rect
+                    width={artifacts.moduleCount}
+                    height={artifacts.moduleCount}
+                    fill="#FFFFFF"
+                  />
+                  <path d={artifacts.svgPathData} fill="#09090B" />
+                </svg>
+              </div>
+
+              <p
+                className={cn(
+                  'mt-4 font-[family-name:var(--font-mono)] text-[11px] break-all',
+                  material === 'forest-edition'
+                    ? 'text-[#F7F3EB]/85'
+                    : 'text-[var(--text-secondary)]'
+                )}
+              >
+                {destination.destinationUrl}
+              </p>
+
+              {destination.isLocalDevelopmentUrl ? (
+                <p
+                  className={cn(
+                    'mt-2 max-w-xs text-[10px] leading-relaxed',
+                    material === 'forest-edition'
+                      ? 'text-[#BFC7BD]/80'
+                      : 'text-[var(--text-muted)]'
+                  )}
+                >
+                  Preview link (local development host) — deploy under a public HTTPS
+                  domain before table printing for external guest phones.
+                </p>
+              ) : null}
+
+              <div
+                className={cn(
+                  'mt-6 flex w-full items-center justify-between border-t pt-4 font-[family-name:var(--font-mono)] text-[10px] tracking-wider uppercase',
+                  material === 'forest-edition'
+                    ? 'border-white/15 text-[#BFC7BD]'
+                    : 'border-[var(--border-subtle)] text-[var(--text-muted)]'
+                )}
+              >
+                <span>100 Feet Road, Indiranagar</span>
+                <span>Powered by BizFlow</span>
+              </div>
+            </motion.article>
+          </ThemeScope>
+        </div>
+
+        {/* Right Studio Inspector Rail */}
+        <aside className="space-y-5 print:hidden">
           <Surface padding="md" className="space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] text-[var(--accent-secondary)] uppercase">
+                  01 · Export &amp; Specs
+                </p>
+                <h2 className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[var(--text-primary)]">
                   QR Destination &amp; Specifications
                 </h2>
-                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                  Generated locally in your workspace with Level H (30%) error correction
-                  and 4-module quiet zone.
-                </p>
               </div>
               <StatusBadge variant="success" className="shrink-0 whitespace-nowrap">
                 <span className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -254,31 +418,36 @@ export function QrManagerWorkspace({ configuredAppUrl }: QrManagerWorkspaceProps
               </StatusBadge>
             </div>
 
-            <div className="space-y-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-3">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--text-muted)] uppercase">
+            <div className="space-y-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+              <div className="flex items-center justify-between gap-2 font-[family-name:var(--font-mono)] text-[10px] font-medium text-[var(--text-muted)] uppercase">
                 <span>Encoded Menu URL</span>
-                <span className="font-[family-name:var(--font-mono)]">
+                <span>
                   {destination.isLocalDevelopmentUrl ? 'Local Dev' : 'Public HTTPS'}
                 </span>
               </div>
               <p
                 data-testid="qr-destination-url"
-                className="font-[family-name:var(--font-mono)] text-xs font-medium break-words text-[var(--text-primary)]"
+                className="font-[family-name:var(--font-mono)] text-[10.5px] leading-snug font-medium break-words [overflow-wrap:anywhere] text-[var(--text-primary)]"
               >
                 {destination.destinationUrl}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <Button variant="primary" size="sm" onClick={handleDownloadPng}>
                 <Download aria-hidden="true" />
-                <span>Download PNG ({artifacts.pngPixelSize}px)</span>
+                <span>PNG ({artifacts.pngPixelSize}px)</span>
               </Button>
               <Button variant="outline" size="sm" onClick={handleDownloadSvg}>
                 <Download aria-hidden="true" />
-                <span>Download SVG</span>
+                <span>Vector SVG</span>
               </Button>
-              <Button variant="secondary" size="sm" onClick={handleCopyLink}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleCopyLink}
+                className="col-span-2"
+              >
                 {copyStatus === 'copied' ? (
                   <>
                     <Check aria-hidden="true" />
@@ -339,13 +508,13 @@ export function QrManagerWorkspace({ configuredAppUrl }: QrManagerWorkspaceProps
             <div className="grid grid-cols-2 gap-3 border-t border-[var(--border-subtle)] pt-3 text-xs">
               <div>
                 <p className="text-[var(--text-muted)]">Matrix Resolution</p>
-                <p className="mt-0.5 font-[family-name:var(--font-mono)] font-medium text-[var(--text-primary)] tabular-nums">
-                  {artifacts.moduleCount} × {artifacts.moduleCount} modules
+                <p className="mt-0.5 font-[family-name:var(--font-mono)] font-semibold text-[var(--text-primary)] tabular-nums">
+                  {artifacts.moduleCount} × {artifacts.moduleCount}
                 </p>
               </div>
               <div>
                 <p className="text-[var(--text-muted)]">Catalog Context</p>
-                <p className="mt-0.5 font-[family-name:var(--font-mono)] font-medium text-[var(--text-primary)] tabular-nums">
+                <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold whitespace-nowrap text-[var(--text-primary)] tabular-nums">
                   {menuSummary.availableItems} dishes ·{' '}
                   {menuSummary.visibleCategoriesCount} sections
                 </p>
@@ -355,12 +524,12 @@ export function QrManagerWorkspace({ configuredAppUrl }: QrManagerWorkspaceProps
 
           <Surface padding="md" className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
-                Signage Card Options
-              </h2>
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                Customize printed card framing before clicking Print Table Signage.
+              <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] text-[var(--accent-secondary)] uppercase">
+                02 · Signage Options
               </p>
+              <h2 className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[var(--text-primary)]">
+                Framing &amp; Table Tag
+              </h2>
             </div>
 
             <Field id="signage-preset" label="Card Placement Preset">
@@ -384,7 +553,7 @@ export function QrManagerWorkspace({ configuredAppUrl }: QrManagerWorkspaceProps
             <Field
               id="signage-table-label"
               label="Optional Table / Location Tag"
-              description="Leave blank for general table tents, or enter a short tag like Table 04 or Courtyard."
+              description="e.g., Table 04 · Courtyard or Host Counter."
             >
               <Input
                 id="signage-table-label"
@@ -395,83 +564,7 @@ export function QrManagerWorkspace({ configuredAppUrl }: QrManagerWorkspaceProps
               />
             </Field>
           </Surface>
-        </div>
-
-        {/* Right Column / Print Target: Saffron & Salt Editorial Table Signage */}
-        <div className="xl:col-span-7 print:w-full">
-          <div className="mb-2 flex items-center justify-between text-xs text-[var(--text-muted)] print:hidden">
-            <span className="font-medium tracking-wider uppercase">
-              Print Signage Preview
-            </span>
-            <span>{preset.label} · High-contrast white quiet zone</span>
-          </div>
-
-          <ThemeScope theme="restaurant">
-            <article
-              data-testid="qr-print-signage"
-              aria-label="Printable Saffron and Salt digital menu table signage"
-              className="mx-auto flex w-full max-w-md flex-col items-center rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-7 py-8 text-center text-[var(--text-primary)] shadow-[var(--shadow-sm)] sm:px-10 sm:py-10 print:mx-auto print:my-6 print:max-w-[120mm] print:border print:border-zinc-900 print:bg-white print:p-8 print:shadow-none"
-            >
-              <div className="flex items-center gap-2 text-[11px] font-medium tracking-[var(--tracking-wider)] text-[var(--accent-primary)] uppercase">
-                <span>{preset.badgeLabel}</span>
-                {safeTableBadge ? (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>{safeTableBadge}</span>
-                  </>
-                ) : null}
-              </div>
-
-              <div className="mt-4">
-                <BrandMark name={destination.businessName} subtitle="Indiranagar" />
-              </div>
-
-              <h2 className="mt-5 font-[family-name:var(--font-display)] text-2xl tracking-tight text-[var(--text-primary)] sm:text-[1.75rem]">
-                {preset.headline}
-              </h2>
-
-              <p className="mt-2 max-w-xs text-xs leading-relaxed text-[var(--text-secondary)]">
-                {preset.subcopy}
-              </p>
-
-              {/* High-contrast isolated QR container with strict white backdrop */}
-              <div className="mt-6 rounded-[var(--radius-md)] border border-zinc-200 bg-white p-3.5 shadow-2xs print:border-zinc-900/20 print:shadow-none">
-                <svg
-                  data-testid="qr-code-svg"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox={`0 0 ${artifacts.moduleCount} ${artifacts.moduleCount}`}
-                  shapeRendering="crispEdges"
-                  role="img"
-                  aria-label={`QR code linking to ${destination.destinationUrl}`}
-                  className="size-56 sm:size-64 print:size-56"
-                >
-                  <rect
-                    width={artifacts.moduleCount}
-                    height={artifacts.moduleCount}
-                    fill="#FFFFFF"
-                  />
-                  <path d={artifacts.svgPathData} fill="#09090B" />
-                </svg>
-              </div>
-
-              <p className="mt-4 font-[family-name:var(--font-mono)] text-[11px] break-all text-[var(--text-secondary)]">
-                {destination.destinationUrl}
-              </p>
-
-              {destination.isLocalDevelopmentUrl ? (
-                <p className="mt-2 max-w-xs text-[10px] leading-relaxed text-[var(--text-muted)]">
-                  Preview link (local development host) — deploy under a public HTTPS
-                  domain before table printing for external guest phones.
-                </p>
-              ) : null}
-
-              <div className="mt-6 flex w-full items-center justify-between border-t border-[var(--border-subtle)] pt-4 text-[10px] tracking-wider text-[var(--text-muted)] uppercase">
-                <span>100 Feet Road, Indiranagar</span>
-                <span>Powered by BizFlow</span>
-              </div>
-            </article>
-          </ThemeScope>
-        </div>
+        </aside>
       </div>
     </div>
   );

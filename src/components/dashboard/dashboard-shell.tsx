@@ -2,20 +2,22 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'motion/react';
 import {
   CalendarClock,
   Globe,
   LayoutDashboard,
   Menu as MenuIcon,
   MessageSquareText,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
+  Sun,
   UtensilsCrossed,
 } from 'lucide-react';
-import { cn } from '@/lib/cn';
+import { motion, useReducedMotion } from 'motion/react';
 import { BizFlowBrand } from '@/components/dashboard/bizflow-brand';
 import { Avatar } from '@/components/ui/avatar';
-import { StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -25,6 +27,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import { ThemeScope, useThemeScope, type ThemeMode } from '@/components/ui/theme-scope';
+import { cn } from '@/lib/cn';
 
 export type DashboardNavKey =
   'overview' | 'menu' | 'reservations' | 'enquiries' | 'website' | 'settings';
@@ -57,9 +61,18 @@ const NAV_ICONS: Record<DashboardNavKey, React.ComponentType<{ className?: strin
   settings: Settings,
 };
 
+const NAV_INDICES: Record<DashboardNavKey, string> = {
+  overview: '01',
+  menu: '02',
+  reservations: '03',
+  enquiries: '04',
+  website: '05',
+  settings: '06',
+};
+
 const GROUP_LABELS: Record<DashboardNavGroup, string> = {
-  operations: 'Operations',
-  configuration: 'Presence & Workspace',
+  operations: 'Service Operations',
+  configuration: 'Storefront & System',
 };
 
 export interface DashboardShellProps {
@@ -93,282 +106,372 @@ export function DashboardShell({
   embedded = false,
   className,
 }: DashboardShellProps) {
-  const [mobileOpen, setMobileOpen] = React.useState(false);
-  const reduceMotion = useReducedMotion();
+  const parentScope = useThemeScope();
+  const [localMode, setLocalMode] = React.useState<ThemeMode | null>(null);
+  const [railCollapsed, setRailCollapsed] = React.useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
+  const reduced = useReducedMotion();
 
-  const activeItem = navItems.find((item) => item.key === activeKey);
-  const activeLabel = activeItem?.label ?? activeKey;
-  const resolvedBreadcrumbs =
-    breadcrumbTrail && breadcrumbTrail.length > 0 ? breadcrumbTrail : [activeLabel];
+  const resolvedMode: ThemeMode = localMode ?? (embedded ? parentScope.mode : 'light');
 
-  const initials = businessName
-    .split(/\s+/)
-    .filter((word) => word !== '&')
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join('')
-    .toUpperCase();
+  const toggleAppearance = () => {
+    setLocalMode((prev) => {
+      const current = prev ?? (embedded ? parentScope.mode : 'light');
+      return current === 'dark' ? 'light' : 'dark';
+    });
+  };
 
-  const groupedSections = React.useMemo(() => {
+  const activeLabel =
+    navItems.find((item) => item.key === activeKey)?.label ?? 'Overview';
+  const trail = breadcrumbTrail ?? [activeLabel];
+
+  const groupedNav = React.useMemo(() => {
     const operations = navItems.filter(
       (item) => (item.group ?? 'operations') === 'operations'
     );
     const configuration = navItems.filter((item) => item.group === 'configuration');
-    const sections: Array<{
-      group: DashboardNavGroup;
-      items: readonly DashboardNavItem[];
-    }> = [];
-    if (operations.length > 0) {
-      sections.push({ group: 'operations', items: operations });
-    }
-    if (configuration.length > 0) {
-      sections.push({ group: 'configuration', items: configuration });
-    }
-    return sections;
+    return { operations, configuration };
   }, [navItems]);
 
-  const renderNavItem = (item: DashboardNavItem, closeOnSelect: boolean) => {
-    const Icon = NAV_ICONS[item.key];
-    const isActive = item.key === activeKey;
-
-    const classes = cn(
-      'dashboard-nav-item group relative flex min-h-[var(--control-md)] w-full cursor-pointer items-center justify-between rounded-[var(--radius-md)] px-2.5 py-2 text-sm transition-[background-color,color,transform] duration-[var(--motion-ui)] ease-[var(--ease-out-expo)]',
-      closeOnSelect && 'min-h-[var(--control-touch)]',
-      isActive
-        ? 'dashboard-nav-item-active font-medium text-[var(--accent-primary)]'
-        : 'text-[var(--text-secondary)] hover:translate-x-0.5 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
-    );
-
-    const inner = (
-      <>
-        <span className="flex min-w-0 items-center gap-2.5">
-          <Icon aria-hidden="true" className="size-4 shrink-0" />
-          <span className="truncate">{item.label}</span>
-        </span>
-        {item.badge ? (
-          <span
-            className={cn(
-              'rounded-[var(--radius-sm)] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[11px] leading-none tabular-nums',
-              isActive
-                ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)]'
-                : 'text-[var(--text-muted)]'
-            )}
-          >
-            {item.badge}
-          </span>
-        ) : null}
-      </>
-    );
-
-    if (item.href) {
-      return (
-        <Link
-          key={item.key}
-          href={item.href}
-          aria-current={isActive ? 'page' : undefined}
-          onClick={() => {
-            onSelectNav?.(item.key);
-            if (closeOnSelect) {
-              setMobileOpen(false);
-            }
-          }}
-          className={classes}
-        >
-          {inner}
-        </Link>
-      );
-    }
-
-    return (
-      <button
-        key={item.key}
-        type="button"
-        aria-current={isActive ? 'page' : undefined}
-        onClick={() => {
-          onSelectNav?.(item.key);
-          if (closeOnSelect) {
-            setMobileOpen(false);
-          }
-        }}
-        className={classes}
-      >
-        {inner}
-      </button>
-    );
-  };
-
-  const renderSidebarBody = (closeOnSelect: boolean) => (
-    <>
-      <div className="border-b border-[var(--border-subtle)] px-4 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <Avatar alt={businessName} fallback={initials || 'BF'} size="sm" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-[var(--text-primary)]">
-              {businessName}
-            </p>
-            <p className="truncate text-xs text-[var(--text-muted)]">
-              {businessLocation}
-            </p>
-          </div>
-        </div>
-        {isDemoMode ? (
-          <div className="mt-2.5 flex items-center justify-between rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-2 py-1 text-[11px] text-[var(--text-secondary)]">
-            <span className="truncate">Demonstration workspace</span>
-            <span className="font-[family-name:var(--font-mono)] text-[10px] font-medium text-[var(--accent-primary)] uppercase">
-              Demo
-            </span>
-          </div>
-        ) : null}
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-3 py-3">
-        <nav
-          aria-label={
-            closeOnSelect ? 'Mobile workspace navigation' : 'Workspace navigation'
-          }
-          className="space-y-5"
-        >
-          {groupedSections.map((section) => (
-            <div key={section.group} className="space-y-1">
-              <p className="px-2.5 pb-1 text-[11px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
-                {GROUP_LABELS[section.group]}
+  const renderNavList = (collapsed: boolean, mobile = false) => (
+    <nav
+      aria-label={mobile ? 'Mobile workspace navigation' : 'Workspace navigation'}
+      className="flex-1 space-y-6 px-2.5 py-4"
+    >
+      {(
+        [
+          ['operations', groupedNav.operations],
+          ['configuration', groupedNav.configuration],
+        ] as const
+      ).map(([groupKey, items]) =>
+        items.length > 0 ? (
+          <div key={groupKey} className="space-y-1">
+            {!collapsed ? (
+              <p className="px-2.5 pb-1 font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.14em] text-[var(--text-muted)] uppercase">
+                {GROUP_LABELS[groupKey]}
               </p>
-              <div className="flex flex-col gap-0.5">
-                {section.items.map((item) => renderNavItem(item, closeOnSelect))}
-              </div>
-            </div>
-          ))}
-        </nav>
-      </div>
+            ) : (
+              <div
+                aria-hidden="true"
+                className="mx-auto my-2 h-px w-6 bg-[var(--border-subtle)]"
+              />
+            )}
+            <ul className="space-y-0.5">
+              {items.map((item) => {
+                const Icon = NAV_ICONS[item.key];
+                const isActive = item.key === activeKey;
 
-      <div className="border-t border-[var(--border-subtle)] px-4 py-3">
-        <p className="truncate text-xs font-medium text-[var(--text-primary)]">
-          {accountDisplayName}
-        </p>
-        <p className="truncate text-[11px] text-[var(--text-muted)]">
-          {accountRoleLabel}
-        </p>
-      </div>
-    </>
+                const inner = (
+                  <>
+                    {isActive && !mobile ? (
+                      <motion.span
+                        layoutId="workspace-rail-active"
+                        transition={{
+                          duration: reduced ? 0 : 0.2,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-[var(--radius-md)] border border-[var(--accent-border)] bg-[var(--bg-surface)] shadow-[var(--shadow-xs)]"
+                      />
+                    ) : null}
+                    {isActive && !mobile ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-2 bottom-2 left-0 z-10 w-[3px] rounded-r bg-[var(--accent-secondary)]"
+                      />
+                    ) : null}
+
+                    <span className="relative z-10 flex min-w-0 flex-1 items-center gap-2.5">
+                      <Icon
+                        aria-hidden="true"
+                        className={cn(
+                          'size-4 shrink-0 transition-colors',
+                          isActive
+                            ? 'text-[var(--accent-primary)]'
+                            : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
+                        )}
+                      />
+                      {!collapsed ? (
+                        <span className="truncate font-medium">{item.label}</span>
+                      ) : null}
+                    </span>
+
+                    {!collapsed && item.badge ? (
+                      <span
+                        className={cn(
+                          'relative z-10 rounded-[var(--radius-sm)] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-semibold tabular-nums',
+                          isActive
+                            ? 'bg-[var(--accent-primary)] text-[var(--accent-foreground)]'
+                            : 'bg-[var(--bg-muted)] text-[var(--text-secondary)]'
+                        )}
+                      >
+                        {item.badge}
+                      </span>
+                    ) : !collapsed ? (
+                      <span className="relative z-10 font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)] opacity-60">
+                        {NAV_INDICES[item.key]}
+                      </span>
+                    ) : null}
+                  </>
+                );
+
+                const itemClasses = cn(
+                  'group relative flex w-full items-center justify-between gap-2 rounded-[var(--radius-md)] text-left text-[13px] transition-colors',
+                  collapsed ? 'justify-center px-0 py-2.5' : 'px-3 py-2.5',
+                  isActive
+                    ? mobile
+                      ? 'border border-[var(--accent-border)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                      : 'text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                );
+
+                return (
+                  <li key={item.key}>
+                    {item.href ? (
+                      <Link
+                        href={item.href}
+                        aria-current={isActive ? 'page' : undefined}
+                        aria-label={
+                          collapsed
+                            ? `${item.label}${item.badge ? ` (${item.badge})` : ''}`
+                            : undefined
+                        }
+                        title={collapsed ? item.label : undefined}
+                        onClick={() => {
+                          onSelectNav?.(item.key);
+                          if (mobile) setMobileNavOpen(false);
+                        }}
+                        className={itemClasses}
+                      >
+                        {inner}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-current={isActive ? 'page' : undefined}
+                        title={collapsed ? item.label : undefined}
+                        onClick={() => {
+                          onSelectNav?.(item.key);
+                          if (mobile) setMobileNavOpen(false);
+                        }}
+                        className={cn(itemClasses, 'cursor-pointer')}
+                      >
+                        {inner}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null
+      )}
+    </nav>
   );
 
   return (
-    <div
+    <ThemeScope
+      theme="dashboard"
+      mode={resolvedMode}
       className={cn(
-        'dashboard-shell flex w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] print:block print:min-h-0 print:bg-white',
-        embedded
-          ? 'min-h-[34rem] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)]'
-          : 'min-h-dvh',
+        'flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]',
+        embedded &&
+          'min-h-[42rem] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)]',
         className
       )}
     >
-      {/* Persistent Desktop Sidebar */}
-      <aside
-        aria-label="Workspace sidebar"
-        className="dashboard-rail hidden w-[var(--sidebar-width)] shrink-0 flex-col lg:sticky lg:top-0 lg:flex lg:h-dvh print:hidden"
-      >
-        <div className="flex h-[var(--topbar-height)] items-center justify-between border-b border-white/10 px-4">
-          <Link
-            href={navItems[0]?.href ?? '/dashboard'}
-            className="rounded-[var(--radius-sm)] focus-visible:outline-offset-4"
-            aria-label="BizFlow — Operational Overview"
-          >
-            <BizFlowBrand />
+      {/* Contextual Top Command Strip (Hidden in Print) */}
+      <header className="sticky top-0 z-30 flex h-[var(--topbar-height)] shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 backdrop-blur-sm sm:px-6 print:hidden">
+        <div className="flex min-w-0 items-center gap-3">
+          {/* Mobile Drawer Trigger */}
+          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon-sm"
+                aria-label="Open workspace navigation"
+                className="lg:hidden"
+              >
+                <MenuIcon aria-hidden="true" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="left"
+              className="flex w-72 flex-col bg-[var(--bg-rail)] p-0"
+            >
+              <SheetHeader className="border-b border-[var(--border-subtle)] px-4 py-4 text-left">
+                <SheetTitle>
+                  <BizFlowBrand subtitle="Atelier" />
+                </SheetTitle>
+                <SheetDescription>
+                  {businessName} · {businessLocation}
+                </SheetDescription>
+              </SheetHeader>
+              <div className="flex flex-1 flex-col overflow-y-auto">
+                {renderNavList(false, true)}
+              </div>
+              <div className="border-t border-[var(--border-subtle)] p-4 text-xs text-[var(--text-muted)]">
+                <p className="font-medium text-[var(--text-primary)]">
+                  {accountDisplayName}
+                </p>
+                <p>{accountRoleLabel}</p>
+              </div>
+            </SheetContent>
+          </Sheet>
+
+          <Link href="/" aria-label="BizFlow home" className="shrink-0">
+            <BizFlowBrand compact={false} />
           </Link>
-          {isDemoMode ? <StatusBadge variant="neutral">Preview</StatusBadge> : null}
+
+          <span
+            aria-hidden="true"
+            className="hidden h-5 w-px bg-[var(--border-subtle)] sm:inline-block"
+          />
+
+          <div className="hidden min-w-0 items-center gap-2 sm:flex">
+            <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+              {businessName}
+            </span>
+            <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--text-muted)]">
+              / {trail.join(' / ')}
+            </span>
+          </div>
         </div>
 
-        {renderSidebarBody(false)}
-      </aside>
+        <div className="flex shrink-0 items-center gap-2">
+          {headerActions}
 
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-[var(--topbar-height)] items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 px-4 backdrop-blur-md sm:px-6 print:hidden">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon-sm"
-                  aria-label="Open workspace navigation"
-                  className="min-h-[var(--control-touch)] min-w-[var(--control-touch)] lg:min-h-[var(--control-sm)] lg:min-w-[var(--control-sm)] lg:hidden"
-                >
-                  <MenuIcon />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="flex flex-col p-0">
-                <SheetHeader className="border-b border-[var(--border-subtle)] px-4 py-3.5">
-                  <div className="flex items-center gap-2">
-                    <BizFlowBrand subtitle="Preview" />
+          <button
+            type="button"
+            onClick={toggleAppearance}
+            aria-pressed={resolvedMode === 'dark'}
+            aria-label={
+              resolvedMode === 'dark'
+                ? 'Switch to ivory light mode'
+                : 'Switch to graphite dark mode'
+            }
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          >
+            {resolvedMode === 'dark' ? (
+              <>
+                <Sun
+                  className="size-3.5 text-[var(--accent-secondary)]"
+                  aria-hidden="true"
+                />
+                <span className="hidden sm:inline">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon
+                  className="size-3.5 text-[var(--accent-primary)]"
+                  aria-hidden="true"
+                />
+                <span className="hidden sm:inline">Dark</span>
+              </>
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Main Split Workspace: Collapsible Architectural Rail + Scrollable Content */}
+      <div className="flex min-h-0 flex-1">
+        {/* Desktop Collapsible Architectural Rail (Hidden in Print) */}
+        <aside
+          aria-label="Workspace rail"
+          className={cn(
+            'workspace-rail hidden shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-rail)] transition-[width] duration-200 lg:flex print:hidden',
+            railCollapsed ? 'w-[68px]' : 'w-[var(--sidebar-width)]'
+          )}
+        >
+          {/* Business Context Header */}
+          <div
+            className={cn(
+              'border-b border-[var(--border-subtle)] px-3 py-3.5',
+              railCollapsed && 'flex justify-center px-2'
+            )}
+          >
+            {railCollapsed ? (
+              <Avatar alt={businessName} fallback="SS" size="sm" />
+            ) : (
+              <div className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <Avatar alt={businessName} fallback="SS" size="sm" />
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                      {businessName}
+                    </p>
+                    <p className="truncate text-[10px] text-[var(--text-muted)]">
+                      {businessLocation}
+                    </p>
                   </div>
-                  <SheetTitle className="sr-only">
-                    {businessName} — BizFlow Workspace
-                  </SheetTitle>
-                  <SheetDescription className="sr-only">
-                    Navigate between dashboard operations and workspace previews.
-                  </SheetDescription>
-                </SheetHeader>
-                {renderSidebarBody(true)}
-              </SheetContent>
-            </Sheet>
-
-            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2">
-              <span className="hidden truncate text-xs font-medium text-[var(--text-muted)] sm:inline">
-                {businessName}
-              </span>
-              {resolvedBreadcrumbs.map((segment, index) => {
-                const isLast = index === resolvedBreadcrumbs.length - 1;
-                return (
-                  <React.Fragment key={`${segment}-${index}`}>
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'text-[var(--border-strong)]',
-                        index === 0 ? 'hidden sm:inline' : 'inline'
-                      )}
-                    >
-                      /
-                    </span>
-                    <span
-                      className={cn(
-                        'truncate text-sm',
-                        isLast
-                          ? 'font-medium text-[var(--text-primary)]'
-                          : 'font-medium text-[var(--text-secondary)]'
-                      )}
-                    >
-                      {segment}
-                    </span>
-                  </React.Fragment>
-                );
-              })}
-            </nav>
+                </div>
+                {isDemoMode ? (
+                  <span className="shrink-0 rounded-[var(--radius-sm)] bg-[var(--accent-secondary-subtle)] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[9px] font-semibold text-[var(--accent-secondary)] uppercase">
+                    Demo
+                  </span>
+                ) : null}
+              </div>
+            )}
           </div>
 
-          {headerActions ? (
-            <div className="flex shrink-0 items-center gap-2">{headerActions}</div>
-          ) : null}
-        </header>
+          <div className="flex flex-1 flex-col overflow-y-auto">
+            {renderNavList(railCollapsed, false)}
+          </div>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
-          <motion.div
-            key={resolvedBreadcrumbs.join('/')}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduceMotion ? 0.1 : 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto w-full max-w-[var(--container-dashboard)] print:max-w-none"
-          >
+          {/* Rail Collapse & Account Footer */}
+          <div className="space-y-2 border-t border-[var(--border-subtle)] p-2.5">
+            {!railCollapsed ? (
+              <div className="rounded-[var(--radius-md)] px-2 py-1.5 text-[11px]">
+                <p className="truncate font-medium text-[var(--text-primary)]">
+                  {accountDisplayName}
+                </p>
+                <p className="truncate text-[var(--text-muted)]">{accountRoleLabel}</p>
+              </div>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setRailCollapsed((prev) => !prev)}
+              aria-label={
+                railCollapsed ? 'Expand workspace rail' : 'Collapse workspace rail'
+              }
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            >
+              {railCollapsed ? (
+                <PanelLeftOpen className="size-3.5" aria-hidden="true" />
+              ) : (
+                <>
+                  <PanelLeftClose className="size-3.5" aria-hidden="true" />
+                  <span>Collapse rail</span>
+                </>
+              )}
+            </button>
+          </div>
+        </aside>
+
+        {/* Main Workspace Canvas */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main className="mx-auto w-full max-w-[var(--container-dashboard)] flex-1 px-4 py-6 sm:px-8 sm:py-8 print:max-w-none print:p-0">
             {children}
-          </motion.div>
-        </main>
+          </main>
+
+          <footer className="border-t border-[var(--border-subtle)] px-4 py-4 text-[11px] text-[var(--text-muted)] sm:px-8 print:hidden">
+            <div className="mx-auto flex max-w-[var(--container-dashboard)] flex-wrap items-center justify-between gap-2">
+              <span>BizFlow Hospitality Operations · {businessName}</span>
+              <span className="font-[family-name:var(--font-mono)]">
+                In-memory demonstration workspace · No live persistence
+              </span>
+            </div>
+          </footer>
+        </div>
       </div>
-    </div>
+    </ThemeScope>
   );
 }
 
 export interface DashboardPageHeaderProps {
   title: string;
   description?: string;
+  eyebrow?: string;
   actions?: React.ReactNode;
   as?: 'h1' | 'h2';
   className?: string;
@@ -377,24 +480,31 @@ export interface DashboardPageHeaderProps {
 export function DashboardPageHeader({
   title,
   description,
+  eyebrow,
   actions,
-  as = 'h2',
+  as: Heading = 'h2',
   className,
 }: DashboardPageHeaderProps) {
-  const HeadingTag = as;
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-end sm:justify-between',
+        'flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 lg:flex-row lg:items-end lg:justify-between',
         className
       )}
     >
-      <div className="min-w-0 space-y-1">
-        <HeadingTag className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+      <div className="min-w-0 space-y-1.5">
+        {eyebrow ? (
+          <p className="font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.12em] text-[var(--accent-secondary)] uppercase">
+            {eyebrow}
+          </p>
+        ) : null}
+        <Heading className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-4xl">
           {title}
-        </HeadingTag>
+        </Heading>
         {description ? (
-          <p className="text-sm text-[var(--text-secondary)]">{description}</p>
+          <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+            {description}
+          </p>
         ) : null}
       </div>
       {actions ? (

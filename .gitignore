@@ -21,6 +21,9 @@ next-env.d.ts
 *.p12
 service-account*.json
 
+# Vercel project linking artifacts (security-sensitive)
+.vercel/
+
 # Testing & coverage
 coverage/
 .nyc_output/
@@ -35,7 +38,6 @@ review/
 .idea/
 *.swp
 *.swo
-.vercel/
 .supabase/
 
 # OS files
