@@ -3,6 +3,7 @@ import { ScrollProgressRule } from '@/components/motion/kinetic-primitives';
 import { RestaurantFooter } from '@/components/site/restaurant-footer';
 import { RestaurantNav } from '@/components/site/restaurant-nav';
 import { RestaurantPageTransition } from '@/components/site/restaurant-page-transition';
+import { SmoothScroll } from '@/components/site/smooth-scroll';
 import type { RestaurantSiteContent } from '@/modules/website/types';
 
 export interface RestaurantShellProps {
@@ -16,35 +17,41 @@ export interface RestaurantShellProps {
     | 'reservations'
     | 'contact'
     | 'credits';
+  overlayHero?: boolean;
   children: ReactNode;
 }
 
 export function RestaurantShell({
   content,
   activeNavKey,
+  overlayHero = false,
   children,
 }: RestaurantShellProps) {
   const { identity, navigation, hero, visitAndReserve } = content;
+  const demoLine = identity.isDemo
+    ? `Demonstration venue — ${identity.demoNotice}`
+    : undefined;
 
   return (
     <div
       id="top"
       className="restaurant-shell min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)]"
     >
-      <ScrollProgressRule className="z-50 bg-[#C3A272]" />
+      <SmoothScroll />
+      <ScrollProgressRule className="z-50 bg-[#D99532]" />
 
-      {/* Restrained Luxury Demonstration Notice */}
-      {identity.isDemo ? (
-        <div className="border-b border-[#C3A272]/18 bg-[#190F12] px-4 py-1.5 text-center font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[#D5C4B1] uppercase">
-          <span>
-            <strong className="font-semibold text-[#C3A272]">Demonstration Venue:</strong>{' '}
-            {identity.demoNotice}
-          </span>
+      {/* On inner pages, keep the compact demo notice in static document flow so the sticky header stays compact (64px) */}
+      {!overlayHero && demoLine ? (
+        <div className="border-b border-[#D8D2C7] bg-[#EFECE5] px-4 py-1.5 text-center text-[11.5px] text-[#433E38]">
+          <span>{demoLine}</span>
         </div>
       ) : null}
 
       <RestaurantNav
         sticky
+        overlayHero={overlayHero}
+        isDemo={overlayHero && identity.isDemo}
+        demoNotice={overlayHero ? demoLine : undefined}
         brandName={identity.name}
         locationLabel={identity.neighborhood}
         homeHref={`/s/${identity.slug}`}

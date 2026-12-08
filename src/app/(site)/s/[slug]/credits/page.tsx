@@ -12,6 +12,44 @@ interface TenantCreditsPageProps {
   params: Promise<{ slug: string }>;
 }
 
+const SUPPLEMENTAL_ASSETS = [
+  {
+    id: 'sup-botanical-glass',
+    title: 'Botanical Bar Spritz',
+    src: '/images/tenants/saffron-and-salt/closing-botanical-glass.jpg',
+    alt: 'Cut-crystal highball botanical drink catching sunlight on warm timber',
+    author: 'Guste Cibulskyte',
+    licenseName: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    sourceUrl: 'https://wordpress.org/photos/photo/8516a216ef/',
+    modificationNote: 'Resized locally with sips for responsive delivery.',
+  },
+  {
+    id: 'sup-table-window',
+    title: 'Linen Table Beside Arched Doors',
+    src: '/images/tenants/saffron-and-salt/table-arched-window.jpg',
+    alt: 'Crisp linen table beside tall French panes opening toward garden foliage',
+    author: 'Basile Morin',
+    licenseName: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File%3AWhite_tablecloth_on_restaurant_table_at_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg',
+    modificationNote: 'Resized locally with sips and Next.js Image Optimization.',
+  },
+  {
+    id: 'sup-timber-library',
+    title: 'Teak Lounge & Private Study',
+    src: '/images/tenants/saffron-and-salt/detail-timber-library.jpg',
+    alt: 'Warm teak bookshelves and tall French doors opening onto garden foliage',
+    author: 'Basile Morin',
+    licenseName: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File%3AInterior_of_the_library_at_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg',
+    modificationNote: 'Resized locally with sips and Next.js Image Optimization.',
+  },
+] as const;
+
 export async function generateMetadata({
   params,
 }: TenantCreditsPageProps): Promise<Metadata> {
@@ -27,7 +65,7 @@ export async function generateMetadata({
 
   return {
     title: `Photography & Attribution Credits — ${content.identity.name}`,
-    description: `Creative Commons licensing, creator attribution, and modification notes for images displayed on ${content.identity.name}.`,
+    description: `Creative Commons licensing and creator attribution for photographs displayed on ${content.identity.name}.`,
     robots: content.identity.isDemo
       ? { index: false, follow: false, nocache: true }
       : undefined,
@@ -43,55 +81,69 @@ export default async function TenantCreditsPage({ params }: TenantCreditsPagePro
     notFound();
   }
 
+  const allAttributed = [
+    ...gallery.entries.map((entry) => ({
+      id: entry.id,
+      title: entry.title,
+      src: entry.image.src,
+      alt: entry.image.alt,
+      author: entry.attribution.author,
+      licenseName: entry.attribution.licenseName,
+      licenseUrl: entry.attribution.licenseUrl,
+      sourceUrl: entry.attribution.sourceUrl,
+      modificationNote: entry.attribution.modificationNote,
+    })),
+    ...SUPPLEMENTAL_ASSETS,
+  ];
+
   return (
     <RestaurantShell content={content} activeNavKey="credits">
-      <main className="luxury-paper-grain bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-        {/* Black Cherry Editorial Archival Masthead */}
-        <header className="border-b border-[#C3A272]/25 bg-[#190F12] px-4 py-14 text-[#F3E9D8] sm:px-8 sm:py-20">
-          <div className="mx-auto max-w-[var(--container-editorial)] space-y-6">
-            <p className="font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.18em] text-[#C3A272] uppercase">
-              Public Attribution &amp; Open Licensing · {content.identity.name}
-            </p>
-            <h1 className="font-[family-name:var(--font-display)] text-[clamp(3rem,7.5vw,6rem)] leading-[0.92] font-normal">
-              A journal of <em className="italic text-[#C3A272]">generous eyes.</em>
+      <main className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+        {/* Clean Porcelain Archival Opening */}
+        <header className="px-4 pt-10 pb-8 sm:px-8 sm:pt-14 sm:pb-10">
+          <div className="mx-auto max-w-[var(--container-editorial)] space-y-5 border-b border-[#C8C1B4] pb-8">
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.85rem,6.5vw,5rem)] leading-[0.96] font-normal tracking-[-0.02em] text-[#141210]">
+              Photography Credits
             </h1>
-            <div className="flex flex-col justify-between gap-4 border-t border-[#C3A272]/25 pt-5 sm:flex-row sm:items-end">
-              <p className="max-w-2xl text-sm leading-relaxed text-[#D5C4B1]">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <p className="max-w-2xl text-base leading-relaxed text-[#433E38]">
                 Every photograph displayed across {content.identity.name} is openly
-                licensed under Creative Commons (CC0, CC BY, or CC BY-SA). Responsive
-                crops retain compatible ShareAlike terms and direct creator links below.
+                licensed under Creative Commons (CC0 1.0 or CC BY-SA 4.0) and served from
+                verified local files.
               </p>
               <Link
                 href={`/s/${slug}/gallery`}
-                className="inline-flex shrink-0 items-center gap-2 border-b border-[#C3A272] pb-1 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.12em] text-[#F3E9D8] uppercase transition-colors hover:text-[#C3A272]"
+                className="inline-flex shrink-0 items-center gap-2 border-b border-[#641F2B] pb-1 text-sm font-medium text-[#641F2B] transition-colors hover:border-[#141210] hover:text-[#141210]"
               >
-                <ArrowLeft className="size-3.5" aria-hidden="true" />
+                <ArrowLeft className="size-4" aria-hidden="true" />
                 <span>Return to Gallery</span>
               </Link>
             </div>
           </div>
         </header>
 
-        {/* Champagne Ivory Attribution Ledger */}
-        <section className="px-4 py-12 sm:px-8 sm:py-16">
+        {/* Clean Two-Column Architectural Credit Ledger */}
+        <section className="px-4 pb-20 sm:px-8 sm:pb-24">
           <div className="mx-auto max-w-[var(--container-editorial)]">
             <div className="grid gap-8 md:grid-cols-2">
-              {gallery.entries.map((entry, index) => {
-                const cropAdjustment = entry.image.src.includes('dish-mylari-dosa')
-                  ? 'object-[42%_62%] scale-[1.12]'
-                  : 'object-center';
+              {allAttributed.map((item, index) => {
+                const cropAdjustment = item.src.includes('dish-mylari-dosa')
+                  ? 'object-[42%_60%] scale-[1.12]'
+                  : item.src.includes('dish-coastal-catch')
+                    ? 'object-[50%_54%] scale-[1.06]'
+                    : 'object-center';
 
                 return (
                   <article
-                    key={entry.id}
-                    className="grid grid-cols-1 gap-5 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-5 sm:grid-cols-[140px_minmax(0,1fr)]"
+                    key={item.id}
+                    className="grid grid-cols-1 gap-5 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-5 sm:grid-cols-[136px_minmax(0,1fr)]"
                   >
-                    <figure className="relative aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[#190F12] sm:w-[140px]">
+                    <figure className="relative aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-sm)] bg-[#D8D2C7] sm:w-[136px]">
                       <Image
-                        src={entry.image.src}
-                        alt={entry.image.alt}
+                        src={item.src}
+                        alt={item.alt}
                         fill
-                        sizes="(max-width: 640px) 100vw, 140px"
+                        sizes="(max-width: 640px) 100vw, 136px"
                         className={cn(
                           'photo-editorial-grade object-cover',
                           cropAdjustment
@@ -100,47 +152,47 @@ export default async function TenantCreditsPage({ params }: TenantCreditsPagePro
                     </figure>
 
                     <div className="min-w-0 space-y-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2">
-                        <span className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#A34537] uppercase">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D7] pb-2">
+                        <span className="text-xs font-medium text-[#641F2B] tabular-nums">
                           Plate {String(index + 1).padStart(2, '0')}
                         </span>
-                        <span className="rounded-[var(--radius-sm)] border border-[#C3A272]/65 bg-[#F3E9D8] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-medium text-[#7D5B2B]">
-                          {entry.attribution.licenseName}
+                        <span className="rounded-full bg-[#EFECE5] px-2.5 py-0.5 text-xs font-medium text-[#433E38]">
+                          {item.licenseName}
                         </span>
                       </div>
 
-                      <h2 className="font-[family-name:var(--font-display)] text-2xl font-medium text-[#190F12]">
-                        {entry.title}
+                      <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210]">
+                        {item.title}
                       </h2>
 
-                      <p className="text-xs text-[var(--text-secondary)]">
+                      <p className="text-sm text-[#433E38]">
                         Creator:{' '}
-                        <strong className="font-medium text-[#190F12]">
-                          {entry.attribution.author}
+                        <strong className="font-medium text-[#141210]">
+                          {item.author}
                         </strong>
                       </p>
-                      <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                        {entry.attribution.modificationNote}
+                      <p className="text-xs leading-relaxed text-[#6B645C]">
+                        {item.modificationNote}
                       </p>
 
                       <div className="flex flex-wrap gap-4 pt-2 text-xs">
                         <a
-                          href={entry.attribution.sourceUrl}
+                          href={item.sourceUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-[#A34537] underline underline-offset-4 hover:text-[#873529]"
+                          className="inline-flex items-center gap-1 font-medium text-[#641F2B] underline underline-offset-4 hover:text-[#4E1721]"
                         >
                           <span>Original photograph</span>
-                          <ArrowUpRight className="size-3" aria-hidden="true" />
+                          <ArrowUpRight className="size-3.5" aria-hidden="true" />
                         </a>
                         <a
-                          href={entry.attribution.licenseUrl}
+                          href={item.licenseUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[var(--text-secondary)] underline underline-offset-4 hover:text-[#190F12]"
+                          className="inline-flex items-center gap-1 text-[#433E38] underline underline-offset-4 hover:text-[#141210]"
                         >
-                          <span>{entry.attribution.licenseName}</span>
-                          <ArrowUpRight className="size-3" aria-hidden="true" />
+                          <span>{item.licenseName}</span>
+                          <ArrowUpRight className="size-3.5" aria-hidden="true" />
                         </a>
                       </div>
                     </div>
@@ -148,11 +200,6 @@ export default async function TenantCreditsPage({ params }: TenantCreditsPagePro
                 );
               })}
             </div>
-
-            <p className="mt-12 border-t border-[var(--border-strong)] pt-6 font-[family-name:var(--font-mono)] text-xs text-[var(--text-muted)]">
-              Local curated asset directory: public/images/tenants/{content.identity.slug}
-              /
-            </p>
           </div>
         </section>
       </main>

@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/cn';
 import {
   MAX_ENQUIRY_MESSAGE_LENGTH,
   MAX_ENQUIRY_SUBJECT_LENGTH,
@@ -110,6 +111,7 @@ export function ContactExperience({
   > | null>(null);
 
   const errorSummaryRef = React.useRef<HTMLDivElement | null>(null);
+  const confirmationCardRef = React.useRef<HTMLDivElement | null>(null);
   const confirmationHeadingRef = React.useRef<HTMLHeadingElement | null>(null);
   const nameInputRef = React.useRef<HTMLInputElement | null>(null);
 
@@ -117,9 +119,15 @@ export function ContactExperience({
 
   React.useEffect(() => {
     if (submissionResult) {
-      confirmationHeadingRef.current?.focus();
+      window.requestAnimationFrame(() => {
+        confirmationCardRef.current?.scrollIntoView({
+          behavior: reduced ? 'auto' : 'smooth',
+          block: 'start',
+        });
+        confirmationHeadingRef.current?.focus({ preventScroll: true });
+      });
     }
-  }, [submissionResult]);
+  }, [submissionResult, reduced]);
 
   const clearFieldError = (key: keyof EnquiryFieldErrors) => {
     setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
@@ -152,7 +160,11 @@ export function ContactExperience({
       if (result.status === 'validation_error') {
         setFieldErrors(result.fieldErrors);
         window.requestAnimationFrame(() => {
-          errorSummaryRef.current?.focus();
+          errorSummaryRef.current?.scrollIntoView({
+            behavior: reduced ? 'auto' : 'smooth',
+            block: 'start',
+          });
+          errorSummaryRef.current?.focus({ preventScroll: true });
         });
         return;
       }
@@ -189,139 +201,114 @@ export function ContactExperience({
     }));
 
   return (
-    <main className="luxury-paper-grain bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Oxblood Burgundy Host Desk & Correspondence Opening */}
-      <header className="grid overflow-hidden border-b border-[#C3A272]/25 bg-gradient-to-br from-[#190F12] via-[#341018] to-[#481923] text-[#F3E9D8] lg:grid-cols-12">
-        <div className="flex flex-col justify-between gap-8 px-4 py-12 sm:px-10 sm:py-16 lg:col-span-6">
-          <p className="font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.18em] text-[#C3A272] uppercase">
-            {businessName} · {neighborhood} · Host Desk
-          </p>
-          <div className="space-y-4">
-            <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.35rem,6.5vw,5.5rem)] leading-[0.94] font-normal sm:leading-[0.9]">
-              Good conversations <em className="italic text-[#C3A272]">start here.</em>
+    <main className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Compact Header — brings contact details and enquiry form straight into viewport */}
+      <header className="px-4 pt-10 pb-8 sm:px-8 sm:pt-14 sm:pb-10">
+        <div className="mx-auto flex max-w-[var(--container-editorial)] flex-col justify-between gap-4 border-b border-[#C8C1B4] pb-8 md:flex-row md:items-end">
+          <div className="space-y-3">
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.6rem,6vw,4.75rem)] leading-[0.98] font-normal tracking-[-0.02em] text-[#141210]">
+              Contact &amp; Private Dining
             </h1>
-            <p className="max-w-md text-sm leading-relaxed text-[#D5C4B1] sm:text-base">
-              A private courtyard gathering, a dietary question, or a note for our coffee
-              counter—write to the demonstration host desk below.
+            <p className="max-w-xl text-base leading-relaxed text-[#433E38]">
+              Write to the demonstration host desk for courtyard gatherings, full-room
+              buyouts, menu allergies, or general notes.
             </p>
           </div>
-          <a
-            href="#guest-workflow"
-            className="inline-flex w-fit items-center gap-2 border-b border-[#C3A272] pb-1.5 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.12em] text-[#F3E9D8] uppercase transition-colors hover:text-[#C3A272]"
+          <Link
+            href={`/s/${businessSlug}/reservations`}
+            className="inline-flex w-fit items-center gap-2 border-b border-[#641F2B] pb-1 text-sm font-medium text-[#641F2B] transition-colors hover:border-[#141210] hover:text-[#141210]"
           >
-            <span>Begin your enquiry</span>
-            <span aria-hidden="true">↓</span>
-          </a>
+            <span>Table requests (1–8 guests)</span>
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
         </div>
-
-        <figure className="relative min-h-[300px] border-t border-[#C3A272]/25 bg-[#190F12] lg:col-span-6 lg:min-h-[460px] lg:border-t-0 lg:border-l">
-          <Image
-            src={supportingImage.src}
-            alt={supportingImage.alt}
-            fill
-            priority
-            loading="eager"
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="photo-editorial-grade object-cover object-center"
-          />
-          <figcaption className="sr-only">{supportingImage.caption}</figcaption>
-        </figure>
       </header>
 
-      {/* Reversed Asymmetric Correspondence Workspace: Location Sidebar Left, Stationery Form Right */}
-      <section id="guest-workflow" className="px-4 py-12 sm:px-8 sm:py-16">
-        <div className="mx-auto grid max-w-[var(--container-editorial)] grid-cols-1 gap-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
-          {/* Location, Hours & Private Dining Guide */}
-          <aside className="order-2 space-y-6 lg:sticky lg:top-20 lg:order-1">
-            <div className="space-y-5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+      {/* Immediate Two-Column Workspace */}
+      <section id="guest-workflow" className="px-4 pb-16 sm:px-8 sm:pb-24">
+        <div className="mx-auto grid max-w-[var(--container-editorial)] grid-cols-1 gap-10 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
+          {/* Left Column: Structured Venue Info + Restrained Architectural Study */}
+          <aside className="order-2 space-y-6 lg:sticky lg:top-24 lg:order-1">
+            <div className="space-y-5 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#EFECE5] p-6">
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-sm)] bg-[#D8D2C7]">
+                <Image
+                  src={supportingImage.src}
+                  alt={supportingImage.alt}
+                  fill
+                  priority
+                  loading="eager"
+                  sizes="(max-width: 1024px) 100vw, 340px"
+                  className="photo-editorial-grade object-cover object-center"
+                />
+              </div>
+
               <div className="space-y-1">
-                <p className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.14em] text-[var(--accent-primary)] uppercase">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-[#641F2B]">
                   <MapPin aria-hidden="true" className="size-3.5" />
-                  <span>Location &amp; Hours (Demo)</span>
+                  <span>Demonstration Location</span>
                 </p>
-                <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[var(--text-primary)]">
+                <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210]">
                   {businessName} · {neighborhood}
                 </h2>
               </div>
 
-              <address className="space-y-1.5 text-sm leading-relaxed text-[var(--text-secondary)] not-italic">
+              <address className="space-y-1 text-sm leading-relaxed text-[#433E38] not-italic">
                 <p>{contact.addressLine1}</p>
                 <p>{contact.addressLine2}</p>
-                <p className="pt-2 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--text-primary)] tabular-nums">
+                <p className="pt-2 font-medium text-[#141210] tabular-nums">
                   {contact.phoneDisplay}
                 </p>
-                <p className="font-[family-name:var(--font-mono)] text-xs text-[var(--text-muted)]">
-                  {contact.email}
-                </p>
+                <p className="text-[#6B645C]">{contact.email}</p>
               </address>
-
-              <p className="rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs leading-relaxed text-[var(--text-muted)]">
-                {contact.demoDisclaimer}
-              </p>
 
               <Divider />
 
-              <dl className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
-                {hours.map((row) => (
-                  <div
-                    key={row.days}
-                    className="flex flex-col justify-between gap-0.5 py-2.5 text-sm sm:flex-row sm:items-baseline"
-                  >
-                    <dt className="font-medium text-[var(--text-primary)]">{row.days}</dt>
-                    <dd className="font-[family-name:var(--font-mono)] text-xs text-[var(--text-secondary)] tabular-nums">
-                      {row.hours}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="space-y-2.5 text-sm">
+                <p className="flex items-center gap-2 font-medium text-[#141210]">
+                  <CalendarClock aria-hidden="true" className="size-4 text-[#641F2B]" />
+                  <span>Hours ({enquiryConfig.timezoneLabel})</span>
+                </p>
+                <dl className="divide-y divide-[#D8D2C7]">
+                  {hours.map((row) => (
+                    <div
+                      key={row.days}
+                      className="flex items-baseline justify-between py-2"
+                    >
+                      <dt className="text-[#433E38]">{row.days}</dt>
+                      <dd className="font-medium text-[#141210] tabular-nums">
+                        {row.hours}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </div>
 
-            <div className="space-y-4 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
-              <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.14em] text-[var(--accent-secondary)] uppercase">
-                Private Dining &amp; Gatherings
-              </p>
-              <ul className="space-y-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {enquiryConfig.privateDiningHighlights.map((point) => (
-                  <li
-                    key={point}
-                    className="border-l-2 border-[var(--accent-primary)] pl-3"
-                  >
-                    {point}
-                  </li>
+            <div className="space-y-2.5 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-5">
+              <h3 className="text-sm font-medium text-[#141210]">Private Dining Notes</h3>
+              <ul className="space-y-2 text-xs leading-relaxed text-[#433E38]">
+                {enquiryConfig.privateDiningHighlights.map((item) => (
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <RestaurantCta asChild tone="secondary" size="md">
-                  <Link href={`/s/${businessSlug}/reservations`}>
-                    <CalendarClock aria-hidden="true" />
-                    <span>Table Booking (1–8)</span>
-                  </Link>
-                </RestaurantCta>
-                <RestaurantCta asChild tone="secondary" size="md">
-                  <Link href={`/s/${businessSlug}/menu`}>
-                    <span>View Menu</span>
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                </RestaurantCta>
-              </div>
             </div>
           </aside>
 
-          {/* Guest Enquiry Stationery Form */}
+          {/* Right Column: Immediate Enquiry Form */}
           <div className="order-1 min-w-0 space-y-6 lg:order-2">
             <DemoSubmissionDisclosure kind="enquiry" />
 
             {showCategoryLinkNotice ? (
-              <Alert variant="info" title="Enquiry Link Notice">
+              <Alert variant="info" title="Notice">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>
-                    Unrecognized enquiry category parameter in the link — defaulted to
-                    General Enquiry.
+                    An unrecognised topic parameter in the link was safely reset to
+                    General Question.
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowCategoryLinkNotice(false)}
-                    className="cursor-pointer font-medium text-[var(--text-primary)] underline underline-offset-4"
+                    className="cursor-pointer font-medium text-[#141210] underline underline-offset-4"
                   >
                     Dismiss
                   </button>
@@ -331,42 +318,44 @@ export function ContactExperience({
 
             {submissionResult ? (
               <motion.div
-                initial={reduced ? false : { opacity: 0.5, scale: 0.985, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+                ref={confirmationCardRef}
+                data-confirmation-card
+                initial={reduced ? false : { opacity: 0.5, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
                 role="status"
                 aria-live="polite"
-                className="space-y-6 rounded-[var(--radius-sm)] border-2 border-[#C3A272]/70 bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-sm)] sm:p-10"
+                className="scroll-mt-28 space-y-6 rounded-[var(--radius-md)] border border-[#C8C1B4] bg-[#FCFBF8] p-6 shadow-[var(--shadow-sm)] sm:p-10"
               >
-                <div className="space-y-3 border-b border-[var(--border-strong)] pb-5">
-                  <span className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[#481923] bg-[#481923] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.12em] text-[#F3E9D8] uppercase">
+                <div className="space-y-3 border-b border-[#E5E0D7] pb-5">
+                  <span className="inline-flex items-center rounded-full bg-[#641F2B] px-3.5 py-1 text-xs font-medium text-[#F8F6F0]">
                     Demonstration Only — Not Delivered
                   </span>
                   <h2
                     ref={confirmationHeadingRef}
                     tabIndex={-1}
-                    className="flex items-start gap-2.5 font-[family-name:var(--font-display)] text-3xl text-[#190F12] focus:outline-none sm:text-4xl"
+                    className="flex items-start gap-2.5 scroll-mt-32 font-[family-name:var(--font-display)] text-3xl text-[#141210] focus:outline-none sm:text-4xl"
                   >
                     <CheckCircle2
                       aria-hidden="true"
-                      className="mt-1 size-6 shrink-0 text-[#A34537]"
+                      className="mt-1 size-6 shrink-0 text-[#641F2B]"
                     />
                     <span>{submissionResult.message}</span>
                   </h2>
-                  <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                    Your enquiry fields passed validation cleanly. Here is a summary of
-                    what would be queued for the host desk once a backend is connected.
+                  <p className="text-sm leading-relaxed text-[#433E38]">
+                    Your enquiry passed validation cleanly. Below is a preview of what
+                    would be queued for the host desk once connected.
                   </p>
                 </div>
 
-                <dl className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+                <dl className="divide-y divide-[#E5E0D7]">
                   <DemoSummaryRow
-                    label="Demo Reference"
+                    label="Reference Code"
                     value={submissionResult.summary.referenceCode}
                     mono
                   />
                   <DemoSummaryRow
-                    label="Category"
+                    label="Topic"
                     value={submissionResult.summary.categoryLabel}
                   />
                   <DemoSummaryRow
@@ -374,7 +363,7 @@ export function ContactExperience({
                     value={submissionResult.summary.senderName}
                   />
                   <DemoSummaryRow
-                    label="Contact Provided"
+                    label="Contact"
                     value={submissionResult.summary.contactSummary}
                   />
                   {submissionResult.summary.formattedEventDate ? (
@@ -399,19 +388,23 @@ export function ContactExperience({
                   />
                 </dl>
 
-                <Alert variant="warning" title="No Message Was Sent or Stored">
+                <div className="rounded-[var(--radius-sm)] border border-[#DFC08F] bg-[#F8F0E2] px-4 py-3 text-sm leading-relaxed text-[#8A560B]">
                   {submissionResult.disclaimer}
-                </Alert>
+                </div>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <RestaurantCta
                     type="button"
-                    tone="primary"
                     onClick={handleStartAnother}
+                    className="rounded-[var(--radius-sm)] border-[#641F2B] bg-[#641F2B] text-[#F8F6F0] hover:bg-[#4E1721]"
                   >
                     Send Another Demonstration Enquiry
                   </RestaurantCta>
-                  <RestaurantCta asChild tone="secondary">
+                  <RestaurantCta
+                    asChild
+                    tone="secondary"
+                    className="border-[#C8C1B4] text-[#141210]"
+                  >
                     <Link href={`/s/${businessSlug}/reservations`}>
                       <span>Request a Table</span>
                       <ArrowRight aria-hidden="true" />
@@ -420,332 +413,274 @@ export function ContactExperience({
                 </div>
               </motion.div>
             ) : (
-              <form noValidate onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
                 <FormErrorSummary ref={errorSummaryRef} items={errorSummaryItems} />
 
-                {/* 1. Category & Optional Event Details */}
-                <fieldset className="space-y-5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-8">
-                  <legend className="px-2 font-[family-name:var(--font-display)] text-2xl font-normal text-[var(--text-primary)]">
-                    I · Enquiry Topic
-                  </legend>
+                {/* Enquiry Category */}
+                <div className="space-y-5 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-6 sm:p-8">
+                  <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210] sm:text-3xl">
+                    1. Select Topic
+                  </h2>
 
-                  <Field
-                    id="enq-category"
-                    label="Enquiry Category"
-                    required
-                    error={fieldErrors.category}
-                    description={categoryMeta.description}
-                  >
+                  <div className="sm:hidden">
                     <Select
                       value={category}
-                      onValueChange={(value) => {
-                        const next = value as EnquiryCategory;
-                        setCategory(next);
+                      onValueChange={(val) => {
+                        setCategory(val as EnquiryCategory);
                         clearFieldError('category');
-                        if (!ENQUIRY_CATEGORY_META[next].isEventRelated) {
-                          clearFieldError('eventDate');
-                          clearFieldError('approximateGuests');
-                        }
+                        clearFieldError('eventDate');
+                        clearFieldError('approximateGuests');
                       }}
                     >
                       <SelectTrigger
                         id="enq-category"
-                        hasError={Boolean(fieldErrors.category)}
-                        aria-describedby={
-                          fieldErrors.category
-                            ? 'enq-category-error'
-                            : 'enq-category-description'
-                        }
-                        className="min-h-[44px]"
+                        aria-label="Enquiry Category"
+                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
                       >
-                        <SelectValue placeholder="Choose an enquiry type" />
+                        <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {ENQUIRY_CATEGORY_ORDER.map((itemKey) => (
-                          <SelectItem key={itemKey} value={itemKey}>
-                            {ENQUIRY_CATEGORY_META[itemKey].label}
+                        {ENQUIRY_CATEGORY_ORDER.map((key) => (
+                          <SelectItem key={key} value={key}>
+                            {ENQUIRY_CATEGORY_META[key].label}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                  </Field>
+                  </div>
+
+                  <div
+                    role="radiogroup"
+                    aria-label="Enquiry topic"
+                    className="hidden flex-wrap gap-2 sm:flex"
+                  >
+                    {ENQUIRY_CATEGORY_ORDER.map((key) => {
+                      const active = category === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => {
+                            setCategory(key);
+                            clearFieldError('category');
+                            clearFieldError('eventDate');
+                            clearFieldError('approximateGuests');
+                          }}
+                          className={cn(
+                            'cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors',
+                            active
+                              ? 'border-[#641F2B] bg-[#641F2B] text-[#F8F6F0]'
+                              : 'border-[#D8D2C7] bg-[#F8F6F0] text-[#433E38] hover:border-[#641F2B]'
+                          )}
+                        >
+                          {ENQUIRY_CATEGORY_META[key].label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <p className="text-sm text-[#433E38]">{categoryMeta.description}</p>
 
                   <AnimatePresence initial={false}>
                     {categoryMeta.isEventRelated ? (
                       <motion.div
-                        key="event-details-panel"
-                        initial={reduced ? false : { opacity: 0.4, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={reduced ? undefined : { opacity: 0, y: -4 }}
+                        key="event-conditional-fields"
+                        initial={reduced ? false : { opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={reduced ? undefined : { opacity: 0, height: 0 }}
                         transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                        className="space-y-4 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+                        className="overflow-hidden"
                       >
-                        <div className="space-y-0.5">
-                          <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.14em] text-[var(--accent-secondary)] uppercase">
-                            Event &amp; Group Details (Optional)
-                          </p>
-                          <p className="text-xs text-[var(--text-secondary)]">
-                            Share a tentative date or party size to help shape menu or
-                            courtyard seating recommendations.
-                          </p>
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-5 border-t border-[#E5E0D7] pt-5 sm:grid-cols-2">
                           <Field
+                            label="Preferred Event Date (Optional)"
                             id="enq-event-date"
-                            label="Preferred Event Date"
+                            description="Up to 365 days ahead."
                             error={fieldErrors.eventDate}
-                            description={`Planning window in ${enquiryConfig.timezoneLabel}.`}
                           >
                             <Input
                               id="enq-event-date"
-                              name="eventDate"
                               type="date"
                               min={todayStr}
                               max={maxEventDate}
                               value={eventDate}
-                              hasError={Boolean(fieldErrors.eventDate)}
-                              aria-describedby={
-                                fieldErrors.eventDate
-                                  ? 'enq-event-date-error'
-                                  : 'enq-event-date-description'
-                              }
+                              aria-invalid={Boolean(fieldErrors.eventDate)}
                               onChange={(e) => {
                                 setEventDate(e.target.value);
                                 clearFieldError('eventDate');
                               }}
-                              className="min-h-[44px] min-w-0 tabular-nums"
+                              className="h-11 border-[#C8C1B4] bg-[#F8F6F0] tabular-nums"
                             />
                           </Field>
 
                           <Field
+                            label="Approximate Guests (Optional)"
                             id="enq-event-guests"
-                            label="Approximate Guests"
-                            error={fieldErrors.approximateGuests}
                             description={`Between ${enquiryConfig.minEventGuests} and ${enquiryConfig.maxEventGuests} guests.`}
+                            error={fieldErrors.approximateGuests}
                           >
                             <Input
                               id="enq-event-guests"
-                              name="approximateGuests"
                               type="number"
                               inputMode="numeric"
                               min={enquiryConfig.minEventGuests}
                               max={enquiryConfig.maxEventGuests}
                               placeholder="e.g., 16"
                               value={approximateGuests}
-                              hasError={Boolean(fieldErrors.approximateGuests)}
-                              aria-describedby={
-                                fieldErrors.approximateGuests
-                                  ? 'enq-event-guests-error'
-                                  : 'enq-event-guests-description'
-                              }
+                              aria-invalid={Boolean(fieldErrors.approximateGuests)}
                               onChange={(e) => {
                                 setApproximateGuests(e.target.value);
                                 clearFieldError('approximateGuests');
                               }}
-                              className="min-h-[44px] min-w-0 tabular-nums"
+                              className="h-11 border-[#C8C1B4] bg-[#F8F6F0] tabular-nums"
                             />
                           </Field>
                         </div>
                       </motion.div>
                     ) : null}
                   </AnimatePresence>
-                </fieldset>
+                </div>
 
-                {/* 2. Sender Contact Details */}
-                <fieldset className="space-y-5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-8">
-                  <legend className="px-2 font-[family-name:var(--font-display)] text-2xl font-normal text-[var(--text-primary)]">
-                    II · Contact Details (Use Fictional Details)
-                  </legend>
+                {/* Contact & Message Details */}
+                <div className="space-y-5 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-6 sm:p-8">
+                  <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210] sm:text-3xl">
+                    2. Contact &amp; Message
+                  </h2>
 
-                  <Field
-                    id="enq-name"
-                    label="Your Name"
-                    required
-                    error={fieldErrors.senderName}
-                  >
-                    <Input
-                      ref={nameInputRef}
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <Field
+                      label="Your Name"
                       id="enq-name"
-                      name="senderName"
-                      type="text"
-                      autoComplete="name"
-                      maxLength={80}
-                      placeholder="e.g., Rohan Kulkarni (Demo Name)"
-                      value={senderName}
-                      hasError={Boolean(fieldErrors.senderName)}
-                      aria-describedby={
-                        fieldErrors.senderName ? 'enq-name-error' : undefined
-                      }
-                      onChange={(e) => {
-                        setSenderName(e.target.value);
-                        clearFieldError('senderName');
-                      }}
-                      className="min-h-[44px]"
-                    />
-                  </Field>
+                      required
+                      error={fieldErrors.senderName}
+                      className="sm:col-span-2"
+                    >
+                      <Input
+                        ref={nameInputRef}
+                        id="enq-name"
+                        type="text"
+                        autoComplete="name"
+                        placeholder="e.g., Arjun Nair (Demo Name)"
+                        value={senderName}
+                        aria-invalid={Boolean(fieldErrors.senderName)}
+                        onChange={(e) => {
+                          setSenderName(e.target.value);
+                          clearFieldError('senderName');
+                        }}
+                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
+                      />
+                    </Field>
 
-                  <div className="space-y-3">
-                    <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                      Provide <strong className="font-medium">at least one</strong> valid
-                      contact method below (phone number or email address).
-                    </p>
-
-                    <div className="grid gap-5 sm:grid-cols-2">
-                      <Field
+                    <Field
+                      label="Phone Number"
+                      id="enq-phone"
+                      description="Provide phone or email."
+                      error={fieldErrors.senderPhone ?? fieldErrors.contact}
+                    >
+                      <Input
                         id="enq-phone"
-                        label="Phone Number"
-                        error={fieldErrors.senderPhone}
-                        description="e.g., +91 80 0000 0000"
-                      >
-                        <Input
-                          id="enq-phone"
-                          name="senderPhone"
-                          type="tel"
-                          autoComplete="tel"
-                          maxLength={22}
-                          placeholder="+91 80 0000 0000"
-                          value={senderPhone}
-                          hasError={Boolean(
-                            fieldErrors.senderPhone || fieldErrors.contact
-                          )}
-                          aria-describedby={
-                            fieldErrors.senderPhone
-                              ? 'enq-phone-error'
-                              : fieldErrors.contact
-                                ? 'enq-contact-error'
-                                : 'enq-phone-description'
-                          }
-                          onChange={(e) => {
-                            setSenderPhone(e.target.value);
-                            clearFieldError('senderPhone');
-                            clearFieldError('contact');
-                          }}
-                          className="min-h-[44px] tabular-nums"
-                        />
-                      </Field>
+                        type="tel"
+                        autoComplete="tel"
+                        placeholder="+91 80 0000 0000"
+                        value={senderPhone}
+                        aria-invalid={Boolean(
+                          fieldErrors.senderPhone || fieldErrors.contact
+                        )}
+                        onChange={(e) => {
+                          setSenderPhone(e.target.value);
+                          clearFieldError('senderPhone');
+                          clearFieldError('contact');
+                        }}
+                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0] tabular-nums"
+                      />
+                    </Field>
 
-                      <Field
+                    <Field
+                      label="Email Address"
+                      id="enq-email"
+                      description="Provide email or phone."
+                      error={fieldErrors.senderEmail}
+                    >
+                      <Input
                         id="enq-email"
-                        label="Email Address"
-                        error={fieldErrors.senderEmail}
-                        description="e.g., guest@example.com"
-                      >
-                        <Input
-                          id="enq-email"
-                          name="senderEmail"
-                          type="email"
-                          autoComplete="email"
-                          maxLength={160}
-                          placeholder="guest@example.com"
-                          value={senderEmail}
-                          hasError={Boolean(
-                            fieldErrors.senderEmail || fieldErrors.contact
-                          )}
-                          aria-describedby={
-                            fieldErrors.senderEmail
-                              ? 'enq-email-error'
-                              : fieldErrors.contact
-                                ? 'enq-contact-error'
-                                : 'enq-email-description'
-                          }
-                          onChange={(e) => {
-                            setSenderEmail(e.target.value);
-                            clearFieldError('senderEmail');
-                            clearFieldError('contact');
-                          }}
-                          className="min-h-[44px]"
-                        />
-                      </Field>
-                    </div>
+                        type="email"
+                        autoComplete="email"
+                        placeholder="guest@example.com"
+                        value={senderEmail}
+                        aria-invalid={Boolean(
+                          fieldErrors.senderEmail || fieldErrors.contact
+                        )}
+                        onChange={(e) => {
+                          setSenderEmail(e.target.value);
+                          clearFieldError('senderEmail');
+                          clearFieldError('contact');
+                        }}
+                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
+                      />
+                    </Field>
 
-                    {fieldErrors.contact ? (
-                      <p
-                        id="enq-contact-error"
-                        role="alert"
-                        className="text-xs leading-relaxed font-medium text-[var(--status-destructive-fg)]"
-                      >
-                        {fieldErrors.contact}
-                      </p>
-                    ) : null}
-                  </div>
-                </fieldset>
-
-                {/* 3. Message */}
-                <fieldset className="space-y-5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-8">
-                  <legend className="px-2 font-[family-name:var(--font-display)] text-2xl font-normal text-[var(--text-primary)]">
-                    III · Your Note
-                  </legend>
-
-                  <Field
-                    id="enq-subject"
-                    label="Subject"
-                    required
-                    error={fieldErrors.subject}
-                    description={`Up to ${MAX_ENQUIRY_SUBJECT_LENGTH} characters.`}
-                  >
-                    <Input
+                    <Field
+                      label="Subject"
                       id="enq-subject"
-                      name="subject"
-                      type="text"
-                      maxLength={MAX_ENQUIRY_SUBJECT_LENGTH}
-                      placeholder={categoryMeta.subjectPlaceholder}
-                      value={subject}
-                      hasError={Boolean(fieldErrors.subject)}
-                      aria-describedby={
-                        fieldErrors.subject
-                          ? 'enq-subject-error'
-                          : 'enq-subject-description'
-                      }
-                      onChange={(e) => {
-                        setSubject(e.target.value);
-                        clearFieldError('subject');
-                      }}
-                      className="min-h-[44px]"
-                    />
-                  </Field>
+                      required
+                      description={`${subject.length}/${MAX_ENQUIRY_SUBJECT_LENGTH} characters`}
+                      error={fieldErrors.subject}
+                      className="sm:col-span-2"
+                    >
+                      <Input
+                        id="enq-subject"
+                        type="text"
+                        maxLength={MAX_ENQUIRY_SUBJECT_LENGTH}
+                        placeholder="e.g., Semi-private courtyard dinner for 14"
+                        value={subject}
+                        aria-invalid={Boolean(fieldErrors.subject)}
+                        onChange={(e) => {
+                          setSubject(e.target.value);
+                          clearFieldError('subject');
+                        }}
+                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
+                      />
+                    </Field>
 
-                  <Field
-                    id="enq-message"
-                    label="Message"
-                    required
-                    error={fieldErrors.message}
-                    description={`${message.length} / ${MAX_ENQUIRY_MESSAGE_LENGTH} characters · Dietary preferences, service window, or questions.`}
-                  >
-                    <Textarea
+                    <Field
+                      label="Message"
                       id="enq-message"
-                      name="message"
-                      rows={5}
-                      maxLength={MAX_ENQUIRY_MESSAGE_LENGTH}
-                      placeholder="Share any context about your visit, menu questions, or group celebration..."
-                      value={message}
-                      hasError={Boolean(fieldErrors.message)}
-                      aria-describedby={
-                        fieldErrors.message
-                          ? 'enq-message-error'
-                          : 'enq-message-description'
-                      }
-                      onChange={(e) => {
-                        setMessage(e.target.value);
-                        clearFieldError('message');
-                      }}
-                    />
-                  </Field>
-                </fieldset>
+                      required
+                      description={`${message.length}/${MAX_ENQUIRY_MESSAGE_LENGTH} characters`}
+                      error={fieldErrors.message}
+                      className="sm:col-span-2"
+                    >
+                      <Textarea
+                        id="enq-message"
+                        rows={4}
+                        maxLength={MAX_ENQUIRY_MESSAGE_LENGTH}
+                        placeholder="Share preferred timing, menu questions, or seating requests..."
+                        value={message}
+                        aria-invalid={Boolean(fieldErrors.message)}
+                        onChange={(e) => {
+                          setMessage(e.target.value);
+                          clearFieldError('message');
+                        }}
+                        className="border-[#C8C1B4] bg-[#F8F6F0]"
+                      />
+                    </Field>
+                  </div>
+                </div>
 
-                <div className="flex flex-col justify-between gap-4 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 sm:flex-row sm:items-center">
-                  <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                    Ephemeral memory validation only — never stored or emailed.
+                {/* Clean Anchored Submit Row */}
+                <div className="flex flex-col gap-4 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#EFECE5] p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-[#433E38]">
+                    Ephemeral browser validation — nothing is stored or emailed.
                   </p>
                   <RestaurantCta
                     type="submit"
-                    tone="primary"
-                    size="lg"
                     isLoading={isSubmitting}
-                    loadingText="Validating Enquiry..."
-                    className="w-full shrink-0 sm:w-auto"
+                    size="lg"
+                    className="rounded-[var(--radius-sm)] border-[#641F2B] bg-[#641F2B] text-[#F8F6F0] hover:bg-[#4E1721]"
                   >
-                    <Send aria-hidden="true" />
+                    <Send aria-hidden="true" className="size-4" />
                     <span>Send Demonstration Enquiry</span>
                   </RestaurantCta>
                 </div>

@@ -4,7 +4,6 @@ import { ContactExperience } from '@/components/site/contact-experience';
 import { RestaurantShell } from '@/components/site/restaurant-shell';
 import { getRestaurantEnquiryConfig } from '@/modules/enquiries/config';
 import { parseEnquiryCategoryParam } from '@/modules/enquiries/schema';
-import { getRestaurantGallery } from '@/modules/gallery/demo-gallery';
 import { getRestaurantSiteContent } from '@/modules/website/demo-content';
 
 interface TenantContactPageProps {
@@ -49,19 +48,14 @@ export default async function TenantContactPage({
   const now = new Date();
   const resolvedSearch = await searchParams;
   const parsedCategory = parseEnquiryCategoryParam(resolvedSearch.category);
-  const gallery = getRestaurantGallery(slug);
-  const saffronEntry = gallery?.entries.find(
-    (entry) => entry.id === 'gal-saffron-kulhad'
-  );
-  const supportingImage = saffronEntry
-    ? {
-        ...saffronEntry.image,
-        caption: saffronEntry.caption,
-      }
-    : {
-        ...content.diningExperience.spaces[1].image,
-        caption: 'Small-batch coffee counter pours and private hospitality tastings.',
-      };
+
+  const supportingImage = {
+    src: '/images/tenants/saffron-and-salt/detail-timber-library.jpg',
+    alt: 'Teak wood paneling, mullioned French doors opening to courtyard greenery, and warm pendant light inside the Saffron and Salt private lounge',
+    width: 1600,
+    height: 1066,
+    caption: 'Quiet teak lounge & semi-private dining alcove.',
+  };
 
   return (
     <RestaurantShell content={content} activeNavKey="contact">

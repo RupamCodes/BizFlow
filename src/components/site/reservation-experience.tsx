@@ -12,8 +12,7 @@ import {
   Plus,
   Users,
 } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { cn } from '@/lib/cn';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   DemoSubmissionDisclosure,
   DemoSummaryRow,
@@ -35,6 +34,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/cn';
 import { MAX_SPECIAL_REQUESTS_LENGTH } from '@/modules/reservations/schema';
 import { submitDemoReservationRequest } from '@/modules/reservations/submit';
 import {
@@ -84,7 +84,6 @@ const FIELD_ID_MAP: Readonly<
 export function ReservationExperience({
   businessSlug,
   businessName,
-  neighborhood,
   config,
   hours,
   supportingImage,
@@ -106,6 +105,7 @@ export function ReservationExperience({
   const [guestCountInput, setGuestCountInput] = React.useState<string>(
     String(initialGuestCount)
   );
+  const [selectedPeriodId, setSelectedPeriodId] = React.useState<string>('');
   const [timeSlot, setTimeSlot] = React.useState<string>('');
   const [guestName, setGuestName] = React.useState<string>('');
   const [guestPhone, setGuestPhone] = React.useState<string>('');
@@ -124,6 +124,7 @@ export function ReservationExperience({
   > | null>(null);
 
   const errorSummaryRef = React.useRef<HTMLDivElement | null>(null);
+  const confirmationCardRef = React.useRef<HTMLDivElement | null>(null);
   const confirmationHeadingRef = React.useRef<HTMLHeadingElement | null>(null);
   const dateInputRef = React.useRef<HTMLInputElement | null>(null);
 
@@ -154,6 +155,21 @@ export function ReservationExperience({
     return groups;
   }, [slotsForDate]);
 
+  const activePeriodId = React.useMemo(() => {
+    if (groupedSlots.some((g) => g.id === selectedPeriodId)) {
+      return selectedPeriodId;
+    }
+    const firstWithAvailable = groupedSlots.find((g) =>
+      g.slots.some((s) => s.isAvailable)
+    );
+    return firstWithAvailable?.id ?? groupedSlots[0]?.id ?? '';
+  }, [groupedSlots, selectedPeriodId]);
+
+  const activePeriodGroup = React.useMemo(
+    () => groupedSlots.find((g) => g.id === activePeriodId) ?? null,
+    [groupedSlots, activePeriodId]
+  );
+
   const effectiveTimeSlot = React.useMemo(
     () =>
       slotsForDate.some((slot) => slot.value === timeSlot && slot.isAvailable)
@@ -162,11 +178,26 @@ export function ReservationExperience({
     [slotsForDate, timeSlot]
   );
 
+  const selectedSlotOption = React.useMemo(
+    () => slotsForDate.find((slot) => slot.value === effectiveTimeSlot) ?? null,
+    [slotsForDate, effectiveTimeSlot]
+  );
+
   React.useEffect(() => {
     if (submissionResult) {
-      confirmationHeadingRef.current?.focus();
+      window.requestAnimationFrame(() => {
+        confirmationCardRef.current?.scrollIntoView({
+          behavior: reduced ? 'auto' : 'smooth',
+          block: 'start',
+        });
+        confirmationHeadingRef.current?.focus({ preventScroll: true });
+      });
     }
-  }, [submissionResult]);
+  }, [submissionResult, reduced]);
+
+  const clearFieldError = (key: keyof ReservationFieldErrors) => {
+    setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+  };
 
   const handleDateChange = (nextDate: string) => {
     setRequestedDate(nextDate);
@@ -178,6 +209,14 @@ export function ReservationExperience({
     clearFieldError('timeSlot');
   };
 
+  const handleSelectPeriod = (periodId: string) => {
+    setSelectedPeriodId(periodId);
+    const chosenGroup = groupedSlots.find((g) => g.id === periodId);
+    if (chosenGroup && !chosenGroup.slots.some((s) => s.value === timeSlot)) {
+      setTimeSlot('');
+    }
+  };
+
   const numericGuests = Number(guestCountInput);
   const isGuestInteger =
     guestCountInput.trim().length > 0 && Number.isInteger(numericGuests);
@@ -187,10 +226,6 @@ export function ReservationExperience({
     const next = Math.min(config.maxGuests, Math.max(config.minGuests, baseline + delta));
     setGuestCountInput(String(next));
     setFieldErrors((prev) => ({ ...prev, guestCount: undefined }));
-  };
-
-  const clearFieldError = (key: keyof ReservationFieldErrors) => {
-    setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -220,7 +255,11 @@ export function ReservationExperience({
       if (result.status === 'validation_error') {
         setFieldErrors(result.fieldErrors);
         window.requestAnimationFrame(() => {
-          errorSummaryRef.current?.focus();
+          errorSummaryRef.current?.scrollIntoView({
+            behavior: reduced ? 'auto' : 'smooth',
+            block: 'start',
+          });
+          errorSummaryRef.current?.focus({ preventScroll: true });
         });
         return;
       }
@@ -236,6 +275,7 @@ export function ReservationExperience({
     setSubmissionResult(null);
     setFieldErrors({});
     setRequestedDate(firstOpenDate);
+    setSelectedPeriodId('');
     setTimeSlot('');
     setGuestCountInput('2');
     setGuestName('');
@@ -259,67 +299,50 @@ export function ReservationExperience({
   const hasPastSameDaySlots = slotsForDate.some((slot) => !slot.isAvailable);
 
   return (
-    <main className="luxury-paper-grain bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Oxblood Burgundy Private Dining Invitation Opening */}
-      <header className="grid border-b border-[#C3A272]/25 bg-gradient-to-br from-[#481923] via-[#2D0F17] to-[#190F12] text-[#F3E9D8] lg:grid-cols-12">
-        <div className="flex flex-col justify-between gap-8 px-4 py-12 sm:px-10 sm:py-16 lg:col-span-6">
-          <p className="font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.18em] text-[#C3A272] uppercase">
-            {businessName} · {neighborhood} · Private Table Request
-          </p>
-          <div className="space-y-4">
-            <h1 className="font-[family-name:var(--font-display)] text-[clamp(3rem,6.5vw,5.5rem)] leading-[0.9] font-normal">
-              A table,
-              <br />
-              <em className="italic text-[#C3A272]">a little time.</em>
+    <main className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Compact Contemporary Split Opening */}
+      <header className="border-b border-[#D8D2C7] bg-[#EFECE5] px-4 py-10 sm:px-8 sm:py-14">
+        <div className="mx-auto grid max-w-[var(--container-editorial)] gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="space-y-4 lg:col-span-6">
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.85rem,6vw,4.75rem)] leading-[0.98] font-normal tracking-[-0.02em] text-[#141210]">
+              Reserve a table.
             </h1>
-            <p className="max-w-md text-sm leading-relaxed text-[#D5C4B1] sm:text-base">
-              Choose your date and seating, then tell us who’s joining. This workflow
-              validates service rules in {config.timezoneLabel} without holding a live
-              table.
+            <p className="max-w-lg text-base leading-relaxed text-[#433E38]">
+              Select your date and party size, choose morning coffee, lunch, or evening
+              service, and enter guest details to validate your demonstration request in{' '}
+              {config.timezoneLabel}.
             </p>
           </div>
-          <a
-            href="#guest-workflow"
-            className="inline-flex w-fit items-center gap-2 border-b border-[#C3A272] pb-1.5 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.12em] text-[#F3E9D8] uppercase transition-colors hover:text-[#C3A272]"
-          >
-            <span>Begin your invitation</span>
-            <span aria-hidden="true">↓</span>
-          </a>
-        </div>
 
-        <figure className="relative min-h-[300px] border-t border-[#C3A272]/25 bg-[#190F12] lg:col-span-6 lg:min-h-[460px] lg:border-t-0 lg:border-l">
-          <Image
-            src={supportingImage.src}
-            alt={supportingImage.alt}
-            fill
-            priority
-            loading="eager"
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="photo-editorial-grade object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#190F12]/45 via-transparent to-transparent"
-          />
-          <figcaption className="sr-only">{supportingImage.caption}</figcaption>
-        </figure>
+          <figure className="relative aspect-[16/10] overflow-hidden rounded-[var(--radius-sm)] bg-[#141210] lg:col-span-6">
+            <Image
+              src={supportingImage.src}
+              alt={supportingImage.alt}
+              fill
+              priority
+              loading="eager"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="photo-editorial-grade object-cover object-center"
+            />
+          </figure>
+        </div>
       </header>
 
-      {/* Main Two-Column Stationery Workflow */}
-      <section id="guest-workflow" className="px-4 py-12 sm:px-8 sm:py-16">
-        <div className="mx-auto grid max-w-[var(--container-editorial)] grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-          {/* Primary Stationery Form Column */}
+      {/* Main Progressive Booking Workspace */}
+      <section id="guest-workflow" className="scroll-mt-24 px-4 py-12 sm:px-8 sm:py-16">
+        <div className="mx-auto grid max-w-[var(--container-editorial)] grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+          {/* Progressive Interactive Request Flow */}
           <div className="min-w-0 space-y-6">
             <DemoSubmissionDisclosure kind="reservation" />
 
             {paramNotice ? (
-              <Alert variant="info" title="Link Schedule Notice">
+              <Alert variant="info" title="Notice">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>{paramNotice}</span>
                   <button
                     type="button"
                     onClick={() => setParamNotice(undefined)}
-                    className="cursor-pointer font-medium text-[var(--text-primary)] underline underline-offset-4"
+                    className="cursor-pointer font-medium text-[#141210] underline underline-offset-4"
                   >
                     Dismiss
                   </button>
@@ -329,580 +352,544 @@ export function ReservationExperience({
 
             {submissionResult ? (
               <motion.div
-                initial={reduced ? false : { opacity: 0.5, scale: 0.985, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
-                role="status"
-                aria-live="polite"
-                className="space-y-6 rounded-[var(--radius-sm)] border-2 border-[#C3A272]/70 bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-sm)] sm:p-10"
+                ref={confirmationCardRef}
+                data-confirmation-card
+                key="reservation-confirmed"
+                initial={reduced ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                className="scroll-mt-32 rounded-[var(--radius-md)] border border-[#C8C1B4] bg-[#FCFBF8] p-6 shadow-[var(--shadow-sm)] sm:p-10"
               >
-                <div className="space-y-3 border-b border-[var(--border-strong)] pb-5">
-                  <span className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[#481923] bg-[#481923] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.12em] text-[#F3E9D8] uppercase">
-                    Demonstration Only — Not Confirmed
+                <div className="space-y-6">
+                  <span className="inline-flex items-center rounded-full bg-[#641F2B] px-3.5 py-1 text-xs font-medium text-[#F8F6F0]">
+                    Demonstration only — no live table held
                   </span>
-                  <h2
-                    ref={confirmationHeadingRef}
-                    tabIndex={-1}
-                    className="flex items-start gap-2.5 font-[family-name:var(--font-display)] text-3xl text-[#190F12] focus:outline-none sm:text-4xl"
-                  >
+
+                  <div className="flex items-start gap-3">
                     <CheckCircle2
                       aria-hidden="true"
-                      className="mt-1 size-6 shrink-0 text-[#A34537]"
+                      className="mt-1.5 size-6 shrink-0 text-[#641F2B]"
                     />
-                    <span>{submissionResult.message}</span>
-                  </h2>
-                  <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                    All booking rules, date limits, and seating times were validated in{' '}
-                    {config.timezoneLabel}. Below is a summary of your preview request.
-                  </p>
-                </div>
+                    <div className="space-y-2">
+                      <h2
+                        ref={confirmationHeadingRef}
+                        tabIndex={-1}
+                        className="scroll-mt-32 font-[family-name:var(--font-display)] text-3xl leading-[1.1] font-normal text-[#141210] focus:outline-none sm:text-4xl"
+                      >
+                        Demonstration reservation request validated.
+                      </h2>
+                      <p className="text-sm leading-relaxed text-[#433E38]">
+                        Date rules, closure checks, and service windows were verified
+                        locally in {config.timezoneLabel}. Below is your preview summary.
+                      </p>
+                    </div>
+                  </div>
 
-                <dl className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
-                  <DemoSummaryRow
-                    label="Demo Reference"
-                    value={submissionResult.summary.referenceCode}
-                    mono
-                  />
-                  <DemoSummaryRow
-                    label="Dining Date"
-                    value={submissionResult.summary.formattedDate}
-                  />
-                  <DemoSummaryRow
-                    label="Requested Seating"
-                    value={`${submissionResult.summary.formattedTime} (${submissionResult.summary.timezoneLabel})`}
-                  />
-                  <DemoSummaryRow
-                    label="Party Size"
-                    value={`${submissionResult.summary.guestCount} ${
-                      submissionResult.summary.guestCount === 1 ? 'Guest' : 'Guests'
-                    }`}
-                  />
-                  <DemoSummaryRow
-                    label="Guest Name"
-                    value={submissionResult.summary.guestName}
-                  />
-                  {submissionResult.summary.occasionLabel ? (
+                  <Divider />
+
+                  <dl className="divide-y divide-[#E5E0D7]">
                     <DemoSummaryRow
-                      label="Occasion"
-                      value={submissionResult.summary.occasionLabel}
+                      label="Reference Code"
+                      value={submissionResult.summary.referenceCode}
+                      mono
                     />
-                  ) : null}
-                  {submissionResult.summary.specialRequests ? (
                     <DemoSummaryRow
-                      label="Special Requests"
-                      value={submissionResult.summary.specialRequests}
+                      label="Dining Date"
+                      value={submissionResult.summary.formattedDate}
                     />
-                  ) : null}
-                </dl>
+                    <DemoSummaryRow
+                      label="Seating Window"
+                      value={`${submissionResult.summary.formattedTime} (${submissionResult.summary.timezoneLabel})`}
+                    />
+                    <DemoSummaryRow
+                      label="Party Size"
+                      value={`${submissionResult.summary.guestCount} ${
+                        submissionResult.summary.guestCount === 1 ? 'Guest' : 'Guests'
+                      }`}
+                    />
+                    <DemoSummaryRow
+                      label="Guest Name"
+                      value={submissionResult.summary.guestName}
+                    />
+                    {submissionResult.summary.occasionLabel ? (
+                      <DemoSummaryRow
+                        label="Occasion"
+                        value={submissionResult.summary.occasionLabel}
+                      />
+                    ) : null}
+                  </dl>
 
-                <Alert variant="warning" title="No Real Reservation Was Created">
-                  {submissionResult.disclaimer}
-                </Alert>
+                  <div className="rounded-[var(--radius-sm)] border border-[#DFC08F] bg-[#F8F0E2] px-4 py-3 text-sm leading-relaxed text-[#8A560B]">
+                    No live booking was created, and no details entered here are saved or
+                    sent to an operating restaurant.
+                  </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <RestaurantCta
-                    type="button"
-                    tone="primary"
-                    onClick={handleStartAnother}
-                  >
-                    Start Another Demonstration Request
-                  </RestaurantCta>
-                  <RestaurantCta asChild tone="secondary">
-                    <Link href={`/s/${businessSlug}/menu`}>
-                      <span>Browse Digital Menu</span>
-                      <ArrowRight aria-hidden="true" />
-                    </Link>
-                  </RestaurantCta>
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <RestaurantCta
+                      type="button"
+                      onClick={handleStartAnother}
+                      className="rounded-[var(--radius-sm)] border-[#641F2B] bg-[#641F2B] text-[#F8F6F0] hover:bg-[#4E1721]"
+                    >
+                      Start Another Demonstration Request
+                    </RestaurantCta>
+                    <Button asChild variant="outline" size="md">
+                      <Link href={`/s/${businessSlug}/menu`}>
+                        <span>Browse Digital Menu</span>
+                        <ArrowRight aria-hidden="true" className="size-4" />
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
               </motion.div>
             ) : (
-              <form noValidate onSubmit={handleSubmit} className="space-y-6">
+              <motion.form
+                key="reservation-form"
+                initial={reduced ? false : { opacity: 0.75 }}
+                animate={{ opacity: 1 }}
+                exit={reduced ? undefined : { opacity: 0 }}
+                onSubmit={handleSubmit}
+                noValidate
+                className="space-y-8"
+              >
                 <FormErrorSummary ref={errorSummaryRef} items={errorSummaryItems} />
 
-                {/* Section I: Date, Time & Party Size */}
-                <fieldset className="space-y-6 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-8">
-                  <legend className="px-2 font-[family-name:var(--font-display)] text-2xl font-normal text-[var(--text-primary)]">
-                    I · Date, Time &amp; Party Size
-                  </legend>
+                {/* Step 01: Date & Party Size */}
+                <div className="space-y-6 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-6 sm:p-8">
+                  <div className="flex items-baseline justify-between border-b border-[#E5E0D7] pb-4">
+                    <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210] sm:text-3xl">
+                      1. Date &amp; Party Size
+                    </h2>
+                    <span className="text-xs text-[#6B645C] tabular-nums">
+                      {config.minGuests}–{config.maxGuests} guests online
+                    </span>
+                  </div>
 
-                  <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="grid gap-6 sm:grid-cols-2">
                     <Field
-                      id="res-date"
                       label="Dining Date"
+                      id="res-date"
                       required
+                      description={`${config.timezoneLabel} · Open Tue–Sun up to ${config.advanceBookingDays} days ahead.`}
                       error={fieldErrors.requestedDate}
-                      description={`IST (${config.timezone}) · Open Tue–Sun up to ${config.advanceBookingDays} days ahead.`}
                     >
-                      <Input
-                        ref={dateInputRef}
-                        id="res-date"
-                        name="requestedDate"
-                        type="date"
-                        min={dateAvailability.minDate}
-                        max={dateAvailability.maxDate}
-                        value={requestedDate}
-                        hasError={Boolean(fieldErrors.requestedDate)}
-                        aria-describedby={
-                          fieldErrors.requestedDate
-                            ? 'res-date-error'
-                            : 'res-date-description'
-                        }
-                        onChange={(e) => handleDateChange(e.target.value)}
-                        className="min-h-[44px] min-w-0 tabular-nums"
-                      />
+                      <div className="relative">
+                        <CalendarDays
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6B645C]"
+                        />
+                        <Input
+                          ref={dateInputRef}
+                          id="res-date"
+                          type="date"
+                          value={requestedDate}
+                          min={dateAvailability.minDate}
+                          max={dateAvailability.maxDate}
+                          aria-invalid={Boolean(fieldErrors.requestedDate)}
+                          onChange={(e) => handleDateChange(e.target.value)}
+                          className="h-11 border-[#C8C1B4] bg-[#F8F6F0] pl-10 tabular-nums"
+                        />
+                      </div>
                     </Field>
 
                     <Field
-                      id="res-guests"
                       label="Number of Guests"
+                      id="res-guests"
                       required
+                      description={`Tables seat ${config.minGuests}–${config.maxGuests} guests.`}
                       error={fieldErrors.guestCount}
-                      description={`Standard dining tables seat ${config.minGuests}–${config.maxGuests} guests.`}
                     >
                       <div className="flex items-center gap-2">
-                        <Button
+                        <button
                           type="button"
-                          variant="outline"
-                          size="icon"
-                          aria-label="Decrease guest count"
-                          disabled={isGuestInteger && numericGuests <= config.minGuests}
                           onClick={() => adjustGuests(-1)}
-                          className="min-h-[44px] min-w-[44px] shrink-0"
+                          disabled={isGuestInteger && numericGuests <= config.minGuests}
+                          aria-label="Decrease guest count"
+                          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border border-[#C8C1B4] bg-[#F8F6F0] text-[#141210] transition-colors hover:bg-[#EFECE5] disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                          <Minus aria-hidden="true" />
-                        </Button>
+                          <Minus aria-hidden="true" className="size-4" />
+                        </button>
+
                         <Input
                           id="res-guests"
-                          name="guestCount"
                           type="number"
                           inputMode="numeric"
                           min={config.minGuests}
                           max={config.maxGuests}
                           value={guestCountInput}
-                          hasError={Boolean(fieldErrors.guestCount)}
-                          aria-describedby={
-                            fieldErrors.guestCount
-                              ? 'res-guests-error'
-                              : 'res-guests-description'
-                          }
+                          aria-invalid={Boolean(fieldErrors.guestCount)}
                           onChange={(e) => {
                             setGuestCountInput(e.target.value);
                             clearFieldError('guestCount');
                           }}
-                          className="min-h-[44px] min-w-0 text-center font-medium tabular-nums"
+                          className="h-11 border-[#C8C1B4] bg-[#F8F6F0] text-center font-medium tabular-nums"
                         />
-                        <Button
+
+                        <button
                           type="button"
-                          variant="outline"
-                          size="icon"
-                          aria-label="Increase guest count"
-                          disabled={isGuestInteger && numericGuests >= config.maxGuests}
                           onClick={() => adjustGuests(1)}
-                          className="min-h-[44px] min-w-[44px] shrink-0"
+                          disabled={isGuestInteger && numericGuests >= config.maxGuests}
+                          aria-label="Increase guest count"
+                          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border border-[#C8C1B4] bg-[#F8F6F0] text-[#141210] transition-colors hover:bg-[#EFECE5] disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                          <Plus aria-hidden="true" />
-                        </Button>
+                          <Plus aria-hidden="true" className="size-4" />
+                        </button>
                       </div>
                     </Field>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
-                    <span className="flex items-center gap-2">
-                      <Users
-                        aria-hidden="true"
-                        className="size-3.5 shrink-0 text-[var(--accent-secondary)]"
-                      />
-                      Planning for {config.largeGroupThreshold}+ guests or a bespoke
-                      table?
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[#D8D2C7] bg-[#EFECE5] px-4 py-3 text-sm">
+                    <span className="flex items-center gap-2 text-[#433E38]">
+                      <Users aria-hidden="true" className="size-4 text-[#641F2B]" />
+                      <span>Planning for 9+ guests or a private buyout?</span>
                     </span>
                     <Link
-                      href={`/s/${businessSlug}/contact?category=large-group`}
-                      className="font-medium text-[var(--accent-primary)] underline underline-offset-4 hover:text-[var(--accent-primary-hover)]"
+                      href={`/s/${businessSlug}/contact?category=private-dining`}
+                      className="font-medium text-[#641F2B] underline underline-offset-4 hover:text-[#4E1721]"
                     >
                       Open Large Group Enquiry
                     </Link>
                   </div>
 
-                  {/* Time Slots */}
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <Label htmlFor="res-time-group" required>
-                        Preferred Seating Time ({config.timezoneLabel})
-                      </Label>
-                      <span className="text-xs text-[var(--text-muted)]">
-                        Request window only — not live table availability
-                      </span>
-                    </div>
+                  {!dateAvailability.isAvailable ? (
+                    <Alert variant="warning" title="No online bookings for this date">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span>{dateAvailability.reason}</span>
+                        {firstOpenDate !== requestedDate ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleDateChange(firstOpenDate)}
+                          >
+                            Use Earliest Open Date (
+                            {formatRestaurantDateDisplay(firstOpenDate, config.timezone)})
+                          </Button>
+                        ) : null}
+                      </div>
+                    </Alert>
+                  ) : null}
+                </div>
 
-                    <AnimatePresence mode="wait">
-                      {!dateAvailability.isAvailable ? (
-                        <motion.div
-                          key={`closed-${requestedDate}`}
-                          initial={reduced ? false : { opacity: 0.4, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={reduced ? undefined : { opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                          id="res-time-group"
-                          tabIndex={-1}
-                          role="status"
-                          className="space-y-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm text-[var(--text-secondary)]"
-                        >
-                          <p className="font-medium text-[var(--text-primary)]">
-                            No seating requests available for{' '}
-                            {dateAvailability.isValidFormat
-                              ? formatRestaurantDateDisplay(
-                                  requestedDate,
-                                  config.timezone
-                                )
-                              : 'the selected date'}
-                          </p>
-                          <p className="text-xs leading-relaxed">
-                            {dateAvailability.reason}
-                          </p>
-                          {requestedDate !== firstOpenDate ? (
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleDateChange(firstOpenDate)}
-                            >
-                              Use Earliest Open Date (
-                              {formatRestaurantDateDisplay(
-                                firstOpenDate,
-                                config.timezone
-                              )}
-                              )
-                            </Button>
-                          ) : null}
-                        </motion.div>
-                      ) : (
-                        <motion.div
-                          key={`open-${requestedDate}`}
-                          initial={reduced ? false : { opacity: 0.6, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={reduced ? undefined : { opacity: 0 }}
-                          transition={{ duration: 0.22 }}
-                          id="res-time-group"
-                          tabIndex={-1}
-                          role="radiogroup"
-                          aria-label={`Preferred seating times for ${formatRestaurantDateDisplay(requestedDate, config.timezone)}`}
-                          aria-invalid={Boolean(fieldErrors.timeSlot) || undefined}
-                          aria-describedby={
-                            fieldErrors.timeSlot ? 'res-time-error' : undefined
-                          }
-                          className="space-y-5 focus:outline-none"
-                        >
-                          {groupedSlots.map((group) => (
-                            <div key={group.id} className="space-y-2">
-                              <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.14em] text-[var(--accent-gold-ink)] uppercase">
-                                {group.label}
-                              </p>
-                              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-                                {group.slots.map((slot) => {
-                                  const selected = effectiveTimeSlot === slot.value;
-                                  return (
-                                    <button
-                                      key={slot.value}
-                                      type="button"
-                                      role="radio"
-                                      aria-checked={selected}
-                                      disabled={!slot.isAvailable}
-                                      title={slot.unavailableReason}
-                                      onClick={() => {
-                                        setTimeSlot(slot.value);
-                                        clearFieldError('timeSlot');
-                                      }}
-                                      className={cn(
-                                        'relative min-h-[44px] cursor-pointer overflow-hidden rounded-[var(--radius-sm)] border px-3 font-[family-name:var(--font-mono)] text-xs font-medium whitespace-nowrap transition-colors tabular-nums',
-                                        selected
-                                          ? 'border-[#481923] text-[#F3E9D8]'
-                                          : slot.isAvailable
-                                            ? 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]'
-                                            : 'cursor-not-allowed border-[var(--border-hairline)] bg-[var(--bg-muted)] text-[var(--text-disabled)] line-through opacity-70'
-                                      )}
-                                    >
-                                      {selected ? (
-                                        <motion.span
-                                          layoutId="res-slot-active"
-                                          transition={{
-                                            duration: reduced ? 0 : 0.22,
-                                            ease: [0.16, 1, 0.3, 1],
-                                          }}
-                                          className="absolute inset-0 bg-[#481923]"
-                                        />
-                                      ) : null}
-                                      <span className="relative z-10">{slot.label}</span>
-                                      {!slot.isAvailable ? (
-                                        <span className="sr-only">
-                                          {' '}
-                                          — unavailable ({slot.unavailableReason})
-                                        </span>
-                                      ) : null}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          ))}
-
-                          {hasPastSameDaySlots ? (
-                            <p className="text-xs text-[var(--text-muted)]">
-                              Earlier slots today are disabled because same-day requests
-                              require at least {config.sameDayLeadMinutes} minutes notice
-                              in {config.timezoneLabel}.
-                            </p>
-                          ) : null}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    {fieldErrors.timeSlot ? (
-                      <p
-                        id="res-time-error"
-                        role="alert"
-                        className="text-xs leading-relaxed font-medium text-[var(--status-destructive-fg)]"
-                      >
-                        {fieldErrors.timeSlot}
-                      </p>
-                    ) : null}
+                {/* Step 02 & 03: Progressive Service Period Selector -> Focused Time Slots */}
+                <div className="space-y-6 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-6 sm:p-8">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E0D7] pb-4">
+                    <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210] sm:text-3xl">
+                      2. Service &amp; Seating Time
+                    </h2>
+                    <span className="text-xs text-[#6B645C]">
+                      Choose morning, lunch, or evening service first
+                    </span>
                   </div>
-                </fieldset>
 
-                {/* Section II: Guest Details */}
-                <fieldset className="space-y-5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-8">
-                  <legend className="px-2 font-[family-name:var(--font-display)] text-2xl font-normal text-[var(--text-primary)]">
-                    II · Guest Details (Use Fictional Details)
-                  </legend>
+                  {dateAvailability.isAvailable && groupedSlots.length > 0 ? (
+                    <div className="space-y-6">
+                      {/* Step 2: Select Morning, Lunch or Evening Service */}
+                      <div
+                        role="tablist"
+                        aria-label="Service periods"
+                        className="grid gap-2.5 sm:grid-cols-3"
+                      >
+                        {groupedSlots.map((group) => {
+                          const active = group.id === activePeriodId;
+                          const availableCount = group.slots.filter(
+                            (s) => s.isAvailable
+                          ).length;
+                          return (
+                            <button
+                              key={group.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              onClick={() => handleSelectPeriod(group.id)}
+                              className={cn(
+                                'cursor-pointer rounded-[var(--radius-sm)] border p-3.5 text-left transition-colors',
+                                active
+                                  ? 'border-[#641F2B] bg-[#641F2B] text-[#F8F6F0]'
+                                  : 'border-[#D8D2C7] bg-[#F8F6F0] text-[#141210] hover:border-[#641F2B]'
+                              )}
+                            >
+                              <p className="text-sm font-medium">{group.label}</p>
+                              <p
+                                className={cn(
+                                  'mt-1 text-xs',
+                                  active ? 'text-[#F8F6F0]/80' : 'text-[#6B645C]'
+                                )}
+                              >
+                                {availableCount}{' '}
+                                {availableCount === 1 ? 'time window' : 'time windows'}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
 
-                  <Field
-                    id="res-name"
-                    label="Guest Name"
-                    required
-                    error={fieldErrors.guestName}
-                  >
-                    <Input
-                      id="res-name"
-                      name="guestName"
-                      type="text"
-                      autoComplete="name"
-                      maxLength={80}
-                      placeholder="e.g., Devika Menon (Demo Name)"
-                      value={guestName}
-                      hasError={Boolean(fieldErrors.guestName)}
-                      aria-describedby={
-                        fieldErrors.guestName ? 'res-name-error' : undefined
-                      }
-                      onChange={(e) => {
-                        setGuestName(e.target.value);
-                        clearFieldError('guestName');
-                      }}
-                      className="min-h-[44px]"
-                    />
-                  </Field>
+                      {/* Step 3: Focused Slots ONLY for the chosen service */}
+                      {activePeriodGroup ? (
+                        <div id="res-time-group" tabIndex={-1} className="space-y-3">
+                          <p className="text-sm font-medium text-[#141210]">
+                            Available {activePeriodGroup.label} Times (
+                            {config.timezoneLabel})
+                          </p>
+                          <div
+                            role="radiogroup"
+                            aria-label={`${activePeriodGroup.label} times`}
+                            className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+                          >
+                            {activePeriodGroup.slots.map((slot) => {
+                              const selected = effectiveTimeSlot === slot.value;
+                              return (
+                                <button
+                                  key={slot.value}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={selected}
+                                  disabled={!slot.isAvailable}
+                                  onClick={() => {
+                                    setTimeSlot(slot.value);
+                                    clearFieldError('timeSlot');
+                                  }}
+                                  className={cn(
+                                    'relative flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] border px-3 text-sm font-medium tabular-nums transition-colors',
+                                    !slot.isAvailable
+                                      ? 'cursor-not-allowed border-[#E5E0D7] bg-[#EFECE5] text-[#A39B91] line-through'
+                                      : selected
+                                        ? 'cursor-pointer border-[#641F2B] bg-[#641F2B] text-[#F8F6F0]'
+                                        : 'cursor-pointer border-[#C8C1B4] bg-[#F8F6F0] text-[#141210] hover:border-[#641F2B]'
+                                  )}
+                                >
+                                  {slot.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ) : null}
 
-                  <div className="grid gap-5 sm:grid-cols-2">
+                      {fieldErrors.timeSlot ? (
+                        <p
+                          role="alert"
+                          className="text-xs font-medium text-[var(--status-destructive-fg)]"
+                        >
+                          {fieldErrors.timeSlot}
+                        </p>
+                      ) : null}
+
+                      {hasPastSameDaySlots ? (
+                        <p className="text-xs text-[#6B645C]">
+                          Greyed slots fall within the {config.sameDayLeadMinutes}
+                          -minute same-day notice window in {config.timezoneLabel}.
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-[#6B645C]">
+                      Choose an open Tuesday–Sunday date above to view available service
+                      periods.
+                    </p>
+                  )}
+                </div>
+
+                {/* Step 04 & 05: Guest Details & Request Review */}
+                <div className="space-y-6 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#FCFBF8] p-6 sm:p-8">
+                  <div className="border-b border-[#E5E0D7] pb-4">
+                    <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210] sm:text-3xl">
+                      3. Guest Details &amp; Request Review
+                    </h2>
+                  </div>
+
+                  <div className="grid gap-6 sm:grid-cols-2">
                     <Field
-                      id="res-phone"
-                      label="Phone Number"
+                      label="Guest Name"
+                      id="res-name"
                       required
+                      error={fieldErrors.guestName}
+                      className="sm:col-span-2"
+                    >
+                      <Input
+                        id="res-name"
+                        type="text"
+                        autoComplete="name"
+                        placeholder="e.g., Devika Menon (Demo Name)"
+                        value={guestName}
+                        aria-invalid={Boolean(fieldErrors.guestName)}
+                        onChange={(e) => {
+                          setGuestName(e.target.value);
+                          clearFieldError('guestName');
+                        }}
+                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
+                      />
+                    </Field>
+
+                    <Field
+                      label="Phone Number"
+                      id="res-phone"
+                      required
+                      description="Indian mobile (+91) or fictional demo digits."
                       error={fieldErrors.guestPhone}
-                      description="Indian 10-digit (+91) or +international format."
                     >
                       <Input
                         id="res-phone"
-                        name="guestPhone"
                         type="tel"
                         autoComplete="tel"
-                        maxLength={22}
                         placeholder="+91 80 0000 0000"
                         value={guestPhone}
-                        hasError={Boolean(fieldErrors.guestPhone)}
-                        aria-describedby={
-                          fieldErrors.guestPhone
-                            ? 'res-phone-error'
-                            : 'res-phone-description'
-                        }
+                        aria-invalid={Boolean(fieldErrors.guestPhone)}
                         onChange={(e) => {
                           setGuestPhone(e.target.value);
                           clearFieldError('guestPhone');
                         }}
-                        className="min-h-[44px] tabular-nums"
+                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0] tabular-nums"
                       />
                     </Field>
 
                     <Field
-                      id="res-email"
                       label="Email Address (Optional)"
+                      id="res-email"
+                      description="Demo example format: guest@example.com"
                       error={fieldErrors.guestEmail}
-                      description="Optional; no external email is sent."
                     >
                       <Input
                         id="res-email"
-                        name="guestEmail"
                         type="email"
                         autoComplete="email"
-                        maxLength={160}
                         placeholder="guest@example.com"
                         value={guestEmail}
-                        hasError={Boolean(fieldErrors.guestEmail)}
-                        aria-describedby={
-                          fieldErrors.guestEmail
-                            ? 'res-email-error'
-                            : 'res-email-description'
-                        }
+                        aria-invalid={Boolean(fieldErrors.guestEmail)}
                         onChange={(e) => {
                           setGuestEmail(e.target.value);
                           clearFieldError('guestEmail');
                         }}
-                        className="min-h-[44px]"
+                        className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
+                      />
+                    </Field>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="res-occasion">Occasion (Optional)</Label>
+                      <Select
+                        value={occasion}
+                        onValueChange={(val) => {
+                          setOccasion(val);
+                          clearFieldError('occasion');
+                        }}
+                      >
+                        <SelectTrigger
+                          id="res-occasion"
+                          aria-label="Occasion"
+                          className="h-11 border-[#C8C1B4] bg-[#F8F6F0]"
+                        >
+                          <SelectValue placeholder="Standard dining table" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Standard dining table</SelectItem>
+                          {RESERVATION_OCCASION_ORDER.map((key) => (
+                            <SelectItem key={key} value={key}>
+                              {RESERVATION_OCCASION_LABELS[key]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <Field
+                      label="Dietary or Seating Notes (Optional)"
+                      id="res-requests"
+                      description={`${specialRequests.length}/${MAX_SPECIAL_REQUESTS_LENGTH} characters`}
+                      error={fieldErrors.specialRequests}
+                      className="sm:col-span-2"
+                    >
+                      <Textarea
+                        id="res-requests"
+                        rows={3}
+                        maxLength={MAX_SPECIAL_REQUESTS_LENGTH}
+                        placeholder="Quiet veranda table, high-chair note, or Jain/allergen considerations..."
+                        value={specialRequests}
+                        aria-invalid={Boolean(fieldErrors.specialRequests)}
+                        onChange={(e) => {
+                          setSpecialRequests(e.target.value);
+                          clearFieldError('specialRequests');
+                        }}
+                        className="border-[#C8C1B4] bg-[#F8F6F0]"
                       />
                     </Field>
                   </div>
-                </fieldset>
 
-                {/* Section III: Occasion & Notes */}
-                <fieldset className="space-y-5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-8">
-                  <legend className="px-2 font-[family-name:var(--font-display)] text-2xl font-normal text-[var(--text-primary)]">
-                    III · Occasion &amp; Notes
-                  </legend>
+                  {/* Compact Pre-Submission Review Strip */}
+                  <div className="rounded-[var(--radius-sm)] border border-[#D8D2C7] bg-[#EFECE5] px-4 py-3 text-sm text-[#433E38]">
+                    <strong className="font-medium text-[#141210]">
+                      Request review:
+                    </strong>{' '}
+                    {requestedDate
+                      ? formatRestaurantDateDisplay(requestedDate, config.timezone)
+                      : 'Select date'}{' '}
+                    ·{' '}
+                    {selectedSlotOption
+                      ? `${selectedSlotOption.label} (${selectedSlotOption.periodLabel})`
+                      : 'Select seating time'}{' '}
+                    · {guestCountInput || '2'}{' '}
+                    {Number(guestCountInput) === 1 ? 'guest' : 'guests'}
+                  </div>
+                </div>
 
-                  <Field
-                    id="res-occasion"
-                    label="Occasion (Optional)"
-                    error={fieldErrors.occasion}
-                  >
-                    <Select
-                      value={occasion}
-                      onValueChange={(value) => {
-                        setOccasion(value);
-                        clearFieldError('occasion');
-                      }}
-                    >
-                      <SelectTrigger
-                        id="res-occasion"
-                        hasError={Boolean(fieldErrors.occasion)}
-                        aria-describedby={
-                          fieldErrors.occasion ? 'res-occasion-error' : undefined
-                        }
-                        className="min-h-[44px]"
-                      >
-                        <SelectValue placeholder="Select an occasion (optional)" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">No specific occasion</SelectItem>
-                        {RESERVATION_OCCASION_ORDER.map((item) => (
-                          <SelectItem key={item} value={item}>
-                            {RESERVATION_OCCASION_LABELS[item]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-
-                  <Field
-                    id="res-requests"
-                    label="Special Requests or Dietary Notes (Optional)"
-                    error={fieldErrors.specialRequests}
-                    description={`${specialRequests.length} / ${MAX_SPECIAL_REQUESTS_LENGTH} characters · High-chair, allergen, or courtyard seating preferences.`}
-                  >
-                    <Textarea
-                      id="res-requests"
-                      name="specialRequests"
-                      rows={3}
-                      maxLength={MAX_SPECIAL_REQUESTS_LENGTH}
-                      placeholder="e.g., Courtyard table away from the door, or nut allergy note."
-                      value={specialRequests}
-                      hasError={Boolean(fieldErrors.specialRequests)}
-                      aria-describedby={
-                        fieldErrors.specialRequests
-                          ? 'res-requests-error'
-                          : 'res-requests-description'
-                      }
-                      onChange={(e) => {
-                        setSpecialRequests(e.target.value);
-                        clearFieldError('specialRequests');
-                      }}
-                    />
-                  </Field>
-                </fieldset>
-
-                {/* Anchored Action Ledger Footer */}
-                <div className="flex flex-col justify-between gap-4 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 sm:flex-row sm:items-center">
-                  <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                    Ephemeral validation only — never stored or transmitted.
+                {/* Clean Anchored Submit Action */}
+                <div className="flex flex-col gap-4 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#EFECE5] p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-[#433E38]">
+                    Local demonstration validation only — no table is reserved.
                   </p>
-                  <RestaurantCta
+                  <Button
                     type="submit"
-                    tone="primary"
+                    variant="primary"
                     size="lg"
                     isLoading={isSubmitting}
-                    loadingText="Validating Request..."
-                    className="w-full shrink-0 sm:w-auto"
+                    className="rounded-[var(--radius-sm)] bg-[#641F2B] text-[#F8F6F0] hover:bg-[#4E1721]"
                   >
-                    <CalendarDays aria-hidden="true" />
-                    <span>Request Table (Demonstration)</span>
-                  </RestaurantCta>
+                    <CalendarDays aria-hidden="true" className="size-4" />
+                    <span>Confirm Request (Demo)</span>
+                  </Button>
                 </div>
-              </form>
+              </motion.form>
             )}
           </div>
 
-          {/* Right Sticky Service Schedule Sidebar */}
-          <aside className="space-y-6 lg:sticky lg:top-20">
-            <div className="space-y-5 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
-              <div className="space-y-1">
-                <p className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] font-medium tracking-[0.14em] text-[var(--accent-primary)] uppercase">
-                  <Clock aria-hidden="true" className="size-3.5" />
-                  <span>Service Windows ({config.timezoneLabel})</span>
-                </p>
-                <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[var(--text-primary)]">
-                  Dining Room &amp; Coffee Hours
-                </h2>
+          {/* Right Compact Summary & Opening Hours Column */}
+          <aside className="space-y-6 lg:sticky lg:top-24">
+            <div className="space-y-4 rounded-[var(--radius-md)] border border-[#D8D2C7] bg-[#EFECE5] p-6">
+              <div className="flex items-center gap-2 text-sm font-medium text-[#641F2B]">
+                <Clock aria-hidden="true" className="size-4" />
+                <span>Service Windows ({config.timezoneLabel})</span>
               </div>
 
-              <dl className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#141210]">
+                Dining &amp; Coffee Hours
+              </h2>
+
+              <dl className="divide-y divide-[#D8D2C7] text-sm">
                 {hours.map((row) => (
                   <div
                     key={row.days}
-                    className="flex flex-col justify-between gap-0.5 py-2.5 text-sm sm:flex-row sm:items-baseline"
+                    className="flex items-baseline justify-between py-2.5"
                   >
-                    <dt className="font-medium text-[var(--text-primary)]">{row.days}</dt>
-                    <dd className="font-[family-name:var(--font-mono)] text-xs text-[var(--text-secondary)] tabular-nums">
-                      {row.hours}
-                    </dd>
+                    <dt className="font-medium text-[#141210]">{row.days}</dt>
+                    <dd className="text-[#433E38] tabular-nums">{row.hours}</dd>
                   </div>
                 ))}
               </dl>
 
               <Divider />
 
-              <ul className="space-y-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                <li>
-                  <strong className="font-medium text-[var(--text-primary)]">
-                    Monday Closure:
-                  </strong>{' '}
-                  Closed for weekly spice roasting and broth preparation.
-                </li>
-                <li>
-                  <strong className="font-medium text-[var(--text-primary)]">
-                    Same-Day Notice:
-                  </strong>{' '}
-                  Online requests require {config.sameDayLeadMinutes} minutes notice in
-                  IST.
-                </li>
-                <li>
-                  <strong className="font-medium text-[var(--text-primary)]">
-                    Groups of {config.largeGroupThreshold}+:
-                  </strong>{' '}
-                  <Link
-                    href={`/s/${businessSlug}/contact?category=large-group`}
-                    className="text-[var(--accent-primary)] underline underline-offset-4"
-                  >
-                    Submit a group enquiry
-                  </Link>
-                  .
-                </li>
-              </ul>
+              <div className="space-y-2 text-xs leading-relaxed text-[#6B645C]">
+                <p>
+                  <strong className="text-[#141210]">Monday Closure:</strong> Closed for
+                  weekly spice roasting and broth preparation.
+                </p>
+                <p>
+                  <strong className="text-[#141210]">Same-Day Notice:</strong> Requests
+                  require {config.sameDayLeadMinutes} minutes advance notice in IST.
+                </p>
+                <p>
+                  <strong className="text-[#141210]">Walk-Ins:</strong> Coffee bar seats
+                  open all afternoon without booking.
+                </p>
+              </div>
             </div>
           </aside>
         </div>

@@ -10,8 +10,7 @@ export interface BrandMarkProps {
 }
 
 /**
- * Custom Saffron & Salt octagonal/diamond typographic seal + Bodoni Moda wordmark.
- * Zero generic cutlery icons; designed strictly with geometric typography lines.
+ * Restrained architectural Saffron & Salt wordmark paired with a minimal circular vessel motif.
  */
 export function BrandMark({
   name,
@@ -22,49 +21,39 @@ export function BrandMark({
   className,
 }: BrandMarkProps) {
   return (
-    <span className={cn('inline-flex items-center gap-3 select-none', className)}>
+    <span className={cn('inline-flex items-center gap-2.5 select-none', className)}>
       {showSymbol ? (
         <svg
-          width={size === 'sm' ? '28' : '34'}
-          height={size === 'sm' ? '28' : '34'}
-          viewBox="0 0 36 36"
+          width={size === 'sm' ? '22' : '26'}
+          height={size === 'sm' ? '22' : '26'}
+          viewBox="0 0 28 28"
           fill="none"
           aria-hidden="true"
-          className={cn('shrink-0', size === 'sm' ? 'size-7' : 'size-8.5')}
+          className={cn('shrink-0', size === 'sm' ? 'size-5.5' : 'size-6.5')}
         >
-          <rect
-            x="1"
-            y="1"
-            width="34"
-            height="34"
-            rx="1"
-            fill={inverted ? '#481923' : '#190F12'}
-            stroke={inverted ? 'rgba(195,162,114,0.55)' : '#C3A272'}
-            strokeWidth="1"
-          />
-          <path
-            d="M18 6.5L28.5 18L18 29.5L7.5 18L18 6.5Z"
-            stroke="#C3A272"
+          <circle
+            cx="14"
+            cy="14"
+            r="12"
+            stroke={inverted ? 'rgba(217, 149, 50, 0.72)' : '#641F2B'}
             strokeWidth="1.15"
-            strokeOpacity="0.88"
           />
-          {/* Interlocked architectural S-curve + saffron filament dot */}
           <path
-            d="M13.5 14.75C13.5 12.6 15.6 11.75 18 11.75C20.4 11.75 22.5 12.6 22.5 14.5C22.5 16.9 13.5 17.1 13.5 19.6C13.5 21.6 15.6 22.75 18 22.75C20.4 22.75 22.5 21.8 22.5 19.7"
-            stroke="#F3E9D8"
-            strokeWidth="1.45"
-            strokeLinecap="square"
+            d="M10.4 11.6C10.4 9.9 12 9 14 9C16 9 17.6 9.9 17.6 11.3C17.6 13.3 10.4 13.5 10.4 15.6C10.4 17.4 12 18.4 14 18.4C16 18.4 17.6 17.5 17.6 15.7"
+            stroke={inverted ? '#F8F6F0' : '#141210'}
+            strokeWidth="1.3"
+            strokeLinecap="round"
           />
-          <circle cx="18" cy="17.25" r="1.5" fill="#A34537" />
+          <circle cx="14" cy="13.75" r="1.25" fill="#D99532" />
         </svg>
       ) : null}
 
       <span className="flex items-baseline gap-2.5">
         <span
           className={cn(
-            'font-[family-name:var(--font-display)] leading-none font-medium tracking-[-0.02em] whitespace-nowrap',
-            size === 'sm' ? 'text-[1.25rem]' : 'text-[1.45rem] sm:text-[1.6rem]',
-            inverted ? 'text-[#F3E9D8]' : 'text-[#190F12]'
+            'font-[family-name:var(--font-display)] leading-none font-normal tracking-[-0.025em] whitespace-nowrap transition-colors',
+            size === 'sm' ? 'text-[1.3rem]' : 'text-[1.45rem] sm:text-[1.6rem]',
+            inverted ? 'text-[#F8F6F0]' : 'text-[#141210]'
           )}
         >
           {name}
@@ -72,9 +61,9 @@ export function BrandMark({
         {subtitle ? (
           <span
             className={cn(
-              'hidden border-l pl-2.5 font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.16em] whitespace-nowrap uppercase xl:inline',
+              'hidden border-l pl-2.5 text-xs tracking-wide whitespace-nowrap xl:inline',
               inverted
-                ? 'border-[#C3A272]/40 text-[#D5C4B1]'
+                ? 'border-[#D8D2C7]/35 text-[#CBC4B8]'
                 : 'border-[var(--border-strong)] text-[var(--text-muted)]'
             )}
           >

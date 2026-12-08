@@ -55,14 +55,26 @@
   background-repeat: repeat-x;
 }
 
-/* Luxury restaurant champagne vellum grain & unified warm grading */
+/* Subtle porcelain surface depth & clean warm natural photography grade */
 .luxury-paper-grain {
-  background-image: radial-gradient(rgb(72 25 35 / 0.035) 1px, transparent 1px);
-  background-size: 14px 14px;
+  background-color: var(--bg-canvas);
 }
 
 .photo-editorial-grade {
-  filter: contrast(1.06) saturate(0.9) sepia(0.11);
+  filter: contrast(1.03) saturate(0.96) sepia(0.04);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
 
 @keyframes subtleOrbitSpin {

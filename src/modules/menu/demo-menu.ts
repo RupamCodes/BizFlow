@@ -82,6 +82,12 @@ const SAFFRON_ITEMS: readonly MenuItem[] = [
     isFeatured: true,
     featuredPlacement: 'print-list',
     displayOrder: 1,
+    image: {
+      src: '/images/tenants/saffron-and-salt/dish-tasting-bowls.jpg',
+      alt: 'Two fine-dining ceramic stoneware tasting bowls garnished with micro-herbs and spice crumble on a honed dark slate table',
+      width: 1600,
+      height: 1204,
+    },
   },
   {
     id: 'dish-ghee-mushroom',
@@ -100,7 +106,8 @@ const SAFFRON_ITEMS: readonly MenuItem[] = [
       'jaggery',
     ],
     allergens: ['Dairy'],
-    notes: 'Prepared without onion or garlic.',
+    notes:
+      'Prepared without onion or garlic. Owner review flag: contains oyster mushrooms (fungi); verify strict Jain suitability with kitchen before service.',
     isAvailable: true,
     isFeatured: true,
     featuredPlacement: 'print-list',
@@ -117,6 +124,8 @@ const SAFFRON_ITEMS: readonly MenuItem[] = [
     dietaryTags: ['veg', 'vegan', 'jain', 'gluten-free'],
     ingredients: ['lotus stem', 'kokum', 'cumin', 'peanuts', 'pomegranate', 'coriander'],
     allergens: ['Peanuts'],
+    notes:
+      'Onion- and garlic-free prep. Owner review flag: contains lotus stem (underground rhizome); excludes strict root-free Jain diets unless substituted.',
     isAvailable: true,
     isFeatured: false,
     displayOrder: 3,
@@ -206,6 +215,8 @@ const SAFFRON_ITEMS: readonly MenuItem[] = [
       'asafoetida',
     ],
     allergens: ['Dairy', 'Sesame'],
+    notes:
+      'No onion or garlic; overnight fermented batter (flagged for orthodox Jain review).',
     isAvailable: true,
     isFeatured: false,
     displayOrder: 7,
@@ -227,6 +238,8 @@ const SAFFRON_ITEMS: readonly MenuItem[] = [
       'clove',
       'cinnamon',
     ],
+    notes:
+      'No onion or garlic; overnight fermented batter (flagged for orthodox Jain review).',
     isAvailable: true,
     isFeatured: false,
     displayOrder: 8,
@@ -261,27 +274,28 @@ const SAFFRON_ITEMS: readonly MenuItem[] = [
     categoryId: 'cat-coastal-hearth',
     name: 'Kundapura Curry-Leaf Seared Catch',
     description:
-      'Whole catch marinated in roasted coriander, black pepper, tamarind, and blistered curry leaves, pan-seared crisp.',
+      'Wild-caught coastal sea bass fillet and poached prawns nestled in roasted coriander, black pepper, and tamarind spice reduction.',
     pricePaise: 72000,
     dietaryTags: ['non-veg', 'gluten-free'],
     ingredients: [
       'coastal catch',
+      'prawns',
       'coriander seed',
       'black pepper',
       'tamarind',
       'curry leaf',
       'garlic',
     ],
-    allergens: ['Fish'],
+    allergens: ['Fish', 'Crustacean Shellfish'],
     isAvailable: true,
     isFeatured: true,
     featuredPlacement: 'photographed',
     displayOrder: 10,
     image: {
-      src: '/images/tenants/saffron-and-salt/dish-coastal-fish.jpg',
-      alt: 'Pan-seared whole coastal fish finished with crispy dark-green curry leaves and roasted spices on a ceramic plate',
-      width: 2048,
-      height: 1462,
+      src: '/images/tenants/saffron-and-salt/dish-coastal-catch.jpg',
+      alt: 'Crisp dark-skin seared sea bass fillet with coastal prawns and chopped herbs in a warm reduction inside a minimalist porcelain coupe bowl',
+      width: 900,
+      height: 1600,
     },
   },
   {
@@ -480,15 +494,8 @@ const SAFFRON_ITEMS: readonly MenuItem[] = [
     ingredients: ['Chikmagalur arabica coffee', 'whole farm milk', 'raw cane sugar'],
     allergens: ['Dairy'],
     isAvailable: true,
-    isFeatured: true,
-    featuredPlacement: 'photographed',
+    isFeatured: false,
     displayOrder: 20,
-    image: {
-      src: '/images/tenants/saffron-and-salt/filter-kaapi.jpg',
-      alt: 'Row of foaming South Indian filter coffee served in gleaming stainless steel tumblers on a tray',
-      width: 1280,
-      height: 1678,
-    },
   },
   {
     id: 'dish-estate-pour-over',
@@ -545,14 +552,21 @@ const SAFFRON_ITEMS: readonly MenuItem[] = [
     categoryId: 'cat-coffee-chai',
     name: 'Estate Double-Shot Cortado (Dairy or Oat)',
     description:
-      'Velvety double espresso balanced with equal parts textured micro-foam. Available with house oat milk on request.',
+      'Velvety double espresso balanced with equal parts textured micro-foam in warm porcelain. Available with house oat milk on request.',
     pricePaise: 25000,
     dietaryTags: ['veg', 'jain', 'gluten-free'],
     ingredients: ['double espresso', 'steamed milk or oat milk'],
     allergens: ['Dairy (or Oats if substituted)'],
     isAvailable: true,
-    isFeatured: false,
+    isFeatured: true,
+    featuredPlacement: 'photographed',
     displayOrder: 24,
+    image: {
+      src: '/images/tenants/saffron-and-salt/coffee-espresso-timber.jpg',
+      alt: 'Freshly extracted golden espresso crema in a minimalist white porcelain demitasse cup resting on warm timber grain',
+      width: 1600,
+      height: 1200,
+    },
   },
 
   // 6. Zero-Proof Bar & Desserts (4)
@@ -566,10 +580,18 @@ const SAFFRON_ITEMS: readonly MenuItem[] = [
     pricePaise: 29000,
     dietaryTags: ['veg', 'vegan', 'jain', 'gluten-free'],
     ingredients: ['Ratnagiri kokum', 'nannari root', 'lime', 'sparkling water'],
+    notes:
+      'No onion/garlic. Owner review flag: nannari uses dried sarsaparilla root extract; confirm strict Jain suitability before service.',
     isAvailable: true,
     isFeatured: true,
     featuredPlacement: 'print-list',
     displayOrder: 25,
+    image: {
+      src: '/images/tenants/saffron-and-salt/closing-botanical-glass.jpg',
+      alt: 'Cut-crystal highball botanical drink catching a crisp beam of warm sunlight across a dark slatted timber table',
+      width: 1600,
+      height: 1066,
+    },
   },
   {
     id: 'dish-pineapple-shrub',
@@ -608,6 +630,12 @@ const SAFFRON_ITEMS: readonly MenuItem[] = [
     isFeatured: true,
     featuredPlacement: 'print-list',
     displayOrder: 27,
+    image: {
+      src: '/images/tenants/saffron-and-salt/dish-sculpted-dessert.jpg',
+      alt: 'Sculptural matte porcelain dessert bowl containing dark cacao, toasted crumble, and edible flowers set over moss and dark walnut timber',
+      width: 1600,
+      height: 1537,
+    },
   },
   {
     id: 'dish-tender-coconut-payasam',

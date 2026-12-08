@@ -229,86 +229,89 @@
 }
 
 /* ----------------------------------------------------------------------------
- * Scope 2: Saffron & Salt — Luxury Editorial Hospitality ("The Art of Slow Dining")
+ * Scope 2: Saffron & Salt — Contemporary Architectural Hospitality
  * Isolated completely from BizFlow Dashboard tokens.
- *   Black Cherry      #190F12
- *   Oxblood Burgundy  #481923
- *   Champagne Ivory   #F3E9D8
- *   Antique Gold      #C3A272 (dark-ground accent; accessible bronze #7D5B2B on Ivory)
- *   Burnt Vermilion   #A34537
+ *   Ink                 #141210
+ *   Porcelain           #F8F6F0
+ *   Architectural Stone #D8D2C7
+ *   Wine                #641F2B
+ *   Saffron             #D99532 (accessible warm ochre #8A560B on Porcelain)
  * ------------------------------------------------------------------------- */
 [data-theme='restaurant'] {
   /* Core Surfaces */
-  --bg-canvas: #f3e9d8;
-  --bg-surface: #eadcc6;
-  --bg-elevated: #faf4ea;
-  --bg-muted: #e3d1b8;
-  --bg-cherry: #190f12;
-  --bg-oxblood: #481923;
-  --bg-oxblood-deep: #341018;
-  --bg-dark-editorial: #190f12;
-  --bg-dark-surface: #25151a;
-  --bg-sandstone: #e5d2b7;
-  --bg-hover: #e2cfb6;
-  --bg-active: #d6bfa2;
+  --bg-canvas: #f8f6f0;
+  --bg-surface: #efece5;
+  --bg-elevated: #fcfbf8;
+  --bg-muted: #e6e1d7;
+  --bg-stone: #d8d2c7;
+  --bg-ink: #141210;
+  --bg-cherry: #141210;
+  --bg-wine: #641f2b;
+  --bg-oxblood: #641f2b;
+  --bg-dark-editorial: #141210;
+  --bg-dark-surface: #1e1a18;
+  --bg-hover: #eae5dc;
+  --bg-active: #dcd6cb;
 
-  /* Hairlines & Rules */
-  --border-subtle: #dcc8ae;
-  --border-strong: #b79c7b;
-  --border-hairline: #d4bfa4;
-  --border-gold-dark: rgb(195 162 114 / 0.28);
+  /* Hairlines & Architectural Dividers */
+  --border-subtle: #e5e0d7;
+  --border-strong: #c8c1b4;
+  --border-hairline: #ddd8ce;
+  --border-gold-dark: rgb(217 149 50 / 0.28);
 
   /* Ink & Accessible Contrast Hierarchy */
-  --text-primary: #190f12;
-  --text-secondary: #432c31;
-  --text-muted: #6c4d54;
-  --text-disabled: #9f8a88;
-  --text-on-dark: #f3e9d8;
-  --text-on-dark-muted: #d5c4b1;
+  --text-primary: #141210;
+  --text-secondary: #433e38;
+  --text-muted: #6b645c;
+  --text-disabled: #a39b91;
+  --text-on-dark: #f8f6f0;
+  --text-on-dark-muted: #cbc4b8;
 
-  /* Luxury Accents */
-  --accent-gold: #c3a272;
-  --accent-gold-ink: #7d5b2b;
-  --accent-primary: #a34537;
-  --accent-primary-hover: #873529;
-  --accent-primary-active: #6e291f;
-  --accent-subtle: #f6e7e0;
-  --accent-border: #cfa499;
-  --accent-foreground: #fbf6ee;
+  /* Contemporary Brand Accents */
+  --accent-saffron: #d99532;
+  --accent-saffron-ink: #8a560b;
+  --accent-gold: #d99532;
+  --accent-gold-ink: #8a560b;
+  --accent-primary: #641f2b;
+  --accent-primary-hover: #4e1721;
+  --accent-primary-active: #3a1018;
+  --accent-subtle: #f5ebed;
+  --accent-border: #cfa4ad;
+  --accent-foreground: #f8f6f0;
 
-  --accent-secondary: #481923;
-  --accent-secondary-foreground: #f3e9d8;
+  --accent-secondary: #641f2b;
+  --accent-secondary-foreground: #f8f6f0;
 
-  /* Semantic Status (calibrated for Champagne Ivory & Black Cherry) */
-  --status-success-fg: #3b4b2b;
-  --status-success-bg: #ebeedf;
-  --status-success-border: #b8c2a0;
+  /* Semantic Status (calibrated for Porcelain & Ink) */
+  --status-success-fg: #2c4a34;
+  --status-success-bg: #e7efe9;
+  --status-success-border: #aec5b4;
 
-  --status-warning-fg: #7d5b2b;
-  --status-warning-bg: #f8eedc;
-  --status-warning-border: #d8ba8b;
+  --status-warning-fg: #8a560b;
+  --status-warning-bg: #f8f0e2;
+  --status-warning-border: #dfc08f;
 
   --status-destructive-fg: #992222;
   --status-destructive-bg: #fae6e5;
   --status-destructive-border: #e0a7a5;
   --destructive-solid: #992222;
   --destructive-solid-hover: #7c1919;
-  --destructive-solid-fg: #fbf6ee;
+  --destructive-solid-fg: #f8f6f0;
 
-  --status-info-fg: #481923;
-  --status-info-bg: #f3e4e7;
-  --status-info-border: #cfaeb4;
+  --status-info-fg: #641f2b;
+  --status-info-bg: #f4eaec;
+  --status-info-border: #cfaab2;
 
-  --focus-ring-color: #a34537;
+  --focus-ring-color: #641f2b;
 
-  --radius-sm: 1px;
-  --radius-md: 2px;
-  --radius-lg: 4px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
 
-  --shadow-xs: 0 1px 2px 0 rgb(25 15 18 / 0.06);
-  --shadow-sm: 0 8px 24px -8px rgb(25 15 18 / 0.14);
-  --shadow-overlay: 0 28px 64px -12px rgb(16 8 11 / 0.55);
-  --backdrop-scrim: rgb(25 15 18 / 0.72);
+  --shadow-xs: 0 1px 2px 0 rgb(20 18 16 / 0.05);
+  --shadow-sm: 0 10px 28px -10px rgb(20 18 16 / 0.12);
+  --shadow-overlay: 0 28px 64px -12px rgb(12 10 8 / 0.56);
+  --backdrop-scrim: rgb(20 18 16 / 0.72);
 
   --font-display: var(--font-luxury-display, var(--font-journal-display, Georgia, serif));
   --font-editorial-serif: var(--font-journal-display, Georgia, serif);

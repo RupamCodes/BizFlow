@@ -30,12 +30,7 @@ const ASPECT_CLASSES: Record<string, string> = {
   '16/9': 'aspect-[16/9]',
 };
 
-export function GalleryExperience({
-  businessSlug,
-  businessName,
-  neighborhood,
-  gallery,
-}: GalleryExperienceProps) {
+export function GalleryExperience({ businessSlug, gallery }: GalleryExperienceProps) {
   const reduced = useReducedMotion();
   const { theme, mode, scopeClassName, scopeStyle } = useThemeScope();
   const [activeCategory, setActiveCategory] = React.useState<'all' | GalleryCategory>(
@@ -85,86 +80,72 @@ export function GalleryExperience({
   }, [activeEntry, showPrevious, showNext]);
 
   return (
-    <main className="luxury-paper-grain bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Black Cherry Exhibition Opening Header */}
-      <header className="border-b border-[#C3A272]/25 bg-[#190F12] px-4 py-14 text-[#F3E9D8] sm:px-8 sm:py-24">
-        <div className="mx-auto max-w-[var(--container-editorial)] space-y-6">
-          <p className="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.18em] text-[#C3A272] uppercase">
-            {businessName} · {neighborhood} · Exhibition Monograph
-          </p>
-          <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.75rem,8vw,6.8rem)] leading-[0.94] font-normal sm:leading-[0.9]">
-            The collected <em className="italic text-[#C3A272]">moments.</em>
+    <main className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Clean Architectural Porcelain Gallery Opening */}
+      <header className="px-4 pt-10 pb-8 sm:px-8 sm:pt-14 sm:pb-10">
+        <div className="mx-auto max-w-[var(--container-editorial)] space-y-5 border-b border-[#C8C1B4] pb-8">
+          <h1 className="font-[family-name:var(--font-display)] text-[clamp(3rem,7.5vw,5.75rem)] leading-[0.95] font-normal tracking-[-0.025em] text-[#141210]">
+            Architecture, Plate &amp; Ritual
           </h1>
-          <div className="flex flex-col justify-between gap-4 border-t border-[#C3A272]/25 pt-6 sm:flex-row sm:items-end">
-            <p className="max-w-lg text-sm leading-relaxed text-[#D5C4B1] sm:text-base">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <p className="max-w-lg text-base leading-relaxed text-[#433E38]">
               {gallery.description}
             </p>
-            <p className="font-[family-name:var(--font-mono)] text-xs text-[#C3A272] uppercase">
-              {gallery.entries.length} Curated Plates · Select any frame to enter gallery
-              view
+            <p className="text-sm text-[#6B645C] tabular-nums">
+              {gallery.entries.length} photographs · Select any frame to enlarge
             </p>
           </div>
         </div>
       </header>
 
-      {/* Filter Bar with Motion Shared Layout Marker */}
-      <section
-        aria-label="Gallery category filters"
-        className="border-b border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 sm:px-8"
-      >
-        <div className="mx-auto flex max-w-[var(--container-editorial)] flex-wrap items-center justify-between gap-4 py-4">
-          <div className="flex flex-wrap items-center gap-6">
+      {/* Restrained Horizontal Exhibition Filter Bar */}
+      <section aria-label="Filter photography">
+        <div className="mx-auto flex max-w-[var(--container-editorial)] flex-wrap items-center justify-between gap-4 px-4 pb-6 sm:px-8">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               aria-pressed={activeCategory === 'all'}
               onClick={() => {
-                setActiveCategory('all');
                 setSelectedIndex(null);
+                setActiveCategory('all');
               }}
               className={cn(
-                'relative min-h-[40px] cursor-pointer px-1 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.12em] uppercase transition-colors',
+                'relative cursor-pointer px-3 py-2 text-sm font-medium transition-colors',
                 activeCategory === 'all'
-                  ? 'text-[#190F12]'
-                  : 'text-[var(--text-secondary)] hover:text-[#190F12]'
+                  ? 'text-[#641F2B]'
+                  : 'text-[#6B645C] hover:text-[#141210]'
               )}
             >
-              <span>All Frames</span>
+              All Photographs
               {activeCategory === 'all' ? (
                 <motion.span
-                  layoutId="gallery-filter-rule"
-                  transition={{ duration: reduced ? 0 : 0.24, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#A34537]"
+                  layoutId="gallery-cat-bar"
+                  className="absolute right-3 bottom-0 left-3 h-[2px] bg-[#641F2B]"
                 />
               ) : null}
             </button>
 
-            {GALLERY_CATEGORY_ORDER.map((cat) => {
-              const active = activeCategory === cat;
+            {GALLERY_CATEGORY_ORDER.map((categoryKey) => {
+              const active = activeCategory === categoryKey;
               return (
                 <button
-                  key={cat}
+                  key={categoryKey}
                   type="button"
                   aria-pressed={active}
                   onClick={() => {
-                    setActiveCategory(cat);
                     setSelectedIndex(null);
+                    setActiveCategory(categoryKey);
                   }}
                   className={cn(
-                    'relative min-h-[40px] cursor-pointer px-1 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.12em] uppercase transition-colors',
-                    active
-                      ? 'text-[#190F12]'
-                      : 'text-[var(--text-secondary)] hover:text-[#190F12]'
+                    'relative cursor-pointer px-3 py-2 text-sm font-medium transition-colors',
+                    active ? 'text-[#641F2B]' : 'text-[#6B645C] hover:text-[#141210]'
                   )}
                 >
-                  <span>{GALLERY_CATEGORY_LABELS[cat]}</span>
+                  {GALLERY_CATEGORY_LABELS[categoryKey]}
                   {active ? (
                     <motion.span
-                      layoutId="gallery-filter-rule"
-                      transition={{
-                        duration: reduced ? 0 : 0.24,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                      className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#A34537]"
+                      layoutId="gallery-cat-bar"
+                      className="absolute right-3 bottom-0 left-3 h-[2px] bg-[#641F2B]"
                     />
                   ) : null}
                 </button>
@@ -172,25 +153,25 @@ export function GalleryExperience({
             })}
           </div>
 
-          <p className="font-[family-name:var(--font-mono)] text-xs text-[var(--accent-gold-ink)] uppercase tabular-nums">
-            {filteredEntries.length}{' '}
-            {filteredEntries.length === 1 ? 'photograph' : 'photographs'}
+          <p className="text-xs text-[#6B645C] tabular-nums">
+            Showing {filteredEntries.length}{' '}
+            {filteredEntries.length === 1 ? 'frame' : 'frames'}
           </p>
         </div>
       </section>
 
-      {/* Asymmetric Exhibition Plates */}
-      <section className="px-4 py-14 sm:px-8 sm:py-20">
-        <div className="mx-auto max-w-[var(--container-editorial)] space-y-14">
-          <div className="grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-12 md:items-start">
+      {/* Frameless Exhibition Rhythm */}
+      <section className="px-4 pb-20 sm:px-8 sm:pb-24">
+        <div className="mx-auto max-w-[var(--container-editorial)] space-y-16">
+          <div className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-12 md:items-start">
             {filteredEntries.map((entry, index) => {
               const isWide = index % 4 === 0 || index % 4 === 3;
               const isDropped = index % 4 === 1;
               const colSpan = isWide ? 'md:col-span-7' : 'md:col-span-5';
               const cropAdjustment = entry.image.src.includes('dish-mylari-dosa')
-                ? 'object-[42%_62%] scale-[1.12]'
-                : entry.image.src.includes('dish-coastal-fish')
-                  ? 'object-center scale-[1.1]'
+                ? 'object-[42%_60%] scale-[1.12]'
+                : entry.image.src.includes('dish-coastal-catch')
+                  ? 'object-[50%_54%] scale-[1.06]'
                   : 'object-center';
 
               return (
@@ -217,7 +198,7 @@ export function GalleryExperience({
                   >
                     <div
                       className={cn(
-                        'relative w-full overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[#190F12]',
+                        'relative w-full overflow-hidden rounded-[var(--radius-sm)] bg-[#D8D2C7]',
                         ASPECT_CLASSES[entry.aspect] ?? 'aspect-[4/3]'
                       )}
                     >
@@ -240,28 +221,26 @@ export function GalleryExperience({
                     </div>
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-3 bottom-3 inline-flex size-10 items-center justify-center rounded-[var(--radius-sm)] border border-[#C3A272]/60 bg-[#190F12]/90 text-[#F3E9D8] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      className="pointer-events-none absolute right-3 bottom-3 inline-flex size-9 items-center justify-center rounded-full bg-[#141210]/80 text-[#F8F6F0] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                     >
                       <Expand className="size-4" />
                     </span>
                   </button>
 
-                  <figcaption className="space-y-1.5 border-t border-[var(--border-strong)] pt-3">
+                  <figcaption className="space-y-1 pt-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                      <span className="min-w-0 font-[family-name:var(--font-display)] text-2xl leading-snug font-medium text-[#190F12] transition-colors group-hover:text-[#A34537]">
+                      <span className="min-w-0 font-[family-name:var(--font-display)] text-2xl leading-snug font-normal text-[#141210] transition-colors group-hover:text-[#641F2B]">
                         {entry.title}
                       </span>
-                      <span className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[var(--accent-gold-ink)] uppercase">
-                        Plate {String(index + 1).padStart(2, '0')} ·{' '}
+                      <span className="text-xs text-[#6B645C]">
                         {GALLERY_CATEGORY_LABELS[entry.category]}
                       </span>
                     </div>
-                    <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                    <p className="text-sm leading-relaxed text-[#433E38]">
                       {entry.caption}
                     </p>
-                    <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em] text-[var(--text-muted)]">
-                      Attribution: {entry.attribution.author} ·{' '}
-                      {entry.attribution.licenseName}
+                    <p className="text-xs text-[#6B645C]">
+                      Photo: {entry.attribution.author} ({entry.attribution.licenseName})
                     </p>
                   </figcaption>
                 </motion.figure>
@@ -269,27 +248,27 @@ export function GalleryExperience({
             })}
           </div>
 
-          <div className="flex flex-col justify-between gap-3 border-t border-[var(--border-strong)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-3 border-t border-[#C8C1B4] pt-6 text-sm text-[#6B645C] sm:flex-row sm:items-center">
             <p>
-              Every exhibition frame is openly licensed and archived on{' '}
+              Full open-license credits live on{' '}
               <Link
                 href={`/s/${businessSlug}/credits`}
-                className="font-medium text-[#190F12] underline decoration-[#C3A272] underline-offset-4 hover:text-[#A34537]"
+                className="font-medium text-[#141210] underline decoration-[#C8C1B4] underline-offset-4 hover:text-[#641F2B]"
               >
-                Photography &amp; Attribution Credits
+                Photography Credits
               </Link>
               .
             </p>
-            <div className="flex flex-wrap items-center gap-5">
+            <div className="flex flex-wrap items-center gap-6">
               <Link
                 href={`/s/${businessSlug}/reservations`}
-                className="font-medium text-[#A34537] underline underline-offset-4 hover:text-[#873529]"
+                className="font-medium text-[#641F2B] underline underline-offset-4 hover:text-[#4E1721]"
               >
                 Reserve a Table
               </Link>
               <Link
                 href={`/s/${businessSlug}/contact?category=private-dining`}
-                className="font-medium text-[#190F12] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[#A34537]"
+                className="font-medium text-[#141210] underline underline-offset-4 hover:text-[#641F2B]"
               >
                 Private Dining Enquiries
               </Link>
@@ -298,7 +277,7 @@ export function GalleryExperience({
         </div>
       </section>
 
-      {/* Immersive Black Cherry Cinema Lightbox */}
+      {/* Immersive Frameless Ink Cinema Lightbox */}
       <DialogPrimitive.Root
         open={activeEntry !== null}
         onOpenChange={(open) => {
@@ -310,13 +289,13 @@ export function GalleryExperience({
             data-theme={theme}
             data-mode={theme === 'dashboard' ? mode : undefined}
             data-overlay="true"
-            className="fixed inset-0 z-50 bg-[#120A0D]/92 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-[#141210]/94 backdrop-blur-sm"
           />
           <DialogPrimitive.Content
             data-theme={theme}
             data-mode={theme === 'dashboard' ? mode : undefined}
             data-overlay="true"
-            style={{ backgroundColor: '#190F12', color: '#F3E9D8', ...scopeStyle }}
+            style={{ backgroundColor: '#141210', color: '#F8F6F0', ...scopeStyle }}
             onCloseAutoFocus={(event) => {
               if (lastTriggerRef.current?.isConnected) {
                 event.preventDefault();
@@ -324,40 +303,38 @@ export function GalleryExperience({
               }
             }}
             className={cn(
-              'fixed top-1/2 left-1/2 z-50 max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[var(--radius-sm)] border border-[#C3A272]/45 bg-[#190F12] p-4 text-[#F3E9D8] shadow-[var(--shadow-overlay)] focus:outline-none sm:p-8',
+              'fixed top-1/2 left-1/2 z-50 flex max-h-[94dvh] w-[calc(100%-1.5rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col justify-between overflow-y-auto rounded-[var(--radius-sm)] bg-[#141210] p-4 text-[#F8F6F0] focus:outline-none sm:p-8',
               scopeClassName
             )}
           >
             {activeEntry ? (
               <div className="space-y-5">
-                <div className="flex items-center justify-between gap-4 border-b border-[#C3A272]/25 pb-4">
-                  <div className="flex flex-wrap items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.16em] uppercase">
-                    <span className="text-[#C3A272]">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 text-xs text-[#CBC4B8]">
+                    <span className="text-[#D99532] tabular-nums">
                       Plate {String((selectedIndex ?? 0) + 1).padStart(2, '0')} /{' '}
                       {String(filteredEntries.length).padStart(2, '0')}
                     </span>
-                    <span className="text-[#D5C4B1]/60">·</span>
-                    <span className="text-[#F3E9D8]">
-                      {GALLERY_CATEGORY_LABELS[activeEntry.category]}
-                    </span>
+                    <span>·</span>
+                    <span>{GALLERY_CATEGORY_LABELS[activeEntry.category]}</span>
                   </div>
 
                   <DialogPrimitive.Close
                     aria-label="Close lightbox"
-                    className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[#C3A272]/45 bg-[#481923]/60 text-[#F3E9D8] transition-colors hover:border-[#F3E9D8] hover:bg-[#A34537]"
+                    className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[#F8F6F0]/20 bg-transparent text-[#F8F6F0] transition-colors hover:border-[#F8F6F0] hover:bg-[#641F2B]"
                   >
                     <X className="size-4" aria-hidden="true" />
                   </DialogPrimitive.Close>
                 </div>
 
-                <div className="relative aspect-[16/10] max-h-[60dvh] w-full overflow-hidden rounded-[var(--radius-sm)] border border-[#C3A272]/30 bg-[#120A0D]">
+                <div className="relative aspect-[16/10] max-h-[65dvh] w-full overflow-hidden rounded-[var(--radius-sm)] bg-[#141210]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={activeEntry.id}
-                      initial={reduced ? false : { opacity: 0.3, scale: 1.03 }}
+                      initial={reduced ? false : { opacity: 0.35, scale: 0.96 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={reduced ? undefined : { opacity: 0.25 }}
-                      transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+                      exit={reduced ? undefined : { opacity: 0.2 }}
+                      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
                       className="relative size-full"
                     >
                       <Image
@@ -372,21 +349,21 @@ export function GalleryExperience({
                   </AnimatePresence>
                 </div>
 
-                <div className="flex flex-col justify-between gap-6 border-t border-[#C3A272]/20 pt-4 md:flex-row md:items-end">
+                <div className="flex flex-col justify-between gap-5 border-t border-[#F8F6F0]/12 pt-4 md:flex-row md:items-end">
                   <div className="space-y-1.5">
-                    <DialogPrimitive.Title className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#F3E9D8] sm:text-3xl">
+                    <DialogPrimitive.Title className="font-[family-name:var(--font-display)] text-2xl font-normal text-[#F8F6F0] sm:text-3xl">
                       {activeEntry.title}
                     </DialogPrimitive.Title>
-                    <DialogPrimitive.Description className="max-w-2xl text-sm leading-relaxed text-[#D5C4B1]">
+                    <DialogPrimitive.Description className="max-w-2xl text-sm leading-relaxed text-[#CBC4B8]">
                       {activeEntry.caption}
                     </DialogPrimitive.Description>
-                    <p className="pt-1 font-[family-name:var(--font-mono)] text-[11px] text-[#C3A272]">
+                    <p className="pt-0.5 text-xs text-[#D99532]">
                       Credit: {activeEntry.attribution.author} ·{' '}
                       <a
                         href={activeEntry.attribution.licenseUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline underline-offset-4 hover:text-[#F3E9D8]"
+                        className="underline underline-offset-4 hover:text-[#F8F6F0]"
                       >
                         {activeEntry.attribution.licenseName}
                       </a>{' '}
@@ -395,28 +372,28 @@ export function GalleryExperience({
                         href={activeEntry.attribution.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline underline-offset-4 hover:text-[#F3E9D8]"
+                        className="underline underline-offset-4 hover:text-[#F8F6F0]"
                       >
                         Original Source
                       </a>
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2.5">
+                  <div className="flex shrink-0 items-center gap-2">
                     <button
                       type="button"
                       onClick={showPrevious}
-                      aria-label="Previous photograph"
-                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[#C3A272]/45 bg-[#481923]/60 px-4 text-xs font-medium tracking-[0.12em] text-[#F3E9D8] uppercase transition-colors hover:border-[#C3A272] hover:bg-[#481923]"
+                      aria-label="Previous gallery plate"
+                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[#F8F6F0]/22 bg-transparent px-4 text-xs font-medium text-[#F8F6F0] transition-colors hover:border-[#F8F6F0] hover:bg-[#641F2B]"
                     >
                       <ArrowLeft className="size-3.5" aria-hidden="true" />
-                      <span>Prev</span>
+                      <span>Previous</span>
                     </button>
                     <button
                       type="button"
                       onClick={showNext}
-                      aria-label="Next photograph"
-                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[#C3A272]/45 bg-[#481923]/60 px-4 text-xs font-medium tracking-[0.12em] text-[#F3E9D8] uppercase transition-colors hover:border-[#C3A272] hover:bg-[#481923]"
+                      aria-label="Next gallery plate"
+                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[#F8F6F0]/22 bg-transparent px-4 text-xs font-medium text-[#F8F6F0] transition-colors hover:border-[#F8F6F0] hover:bg-[#641F2B]"
                     >
                       <span>Next</span>
                       <ArrowRight className="size-3.5" aria-hidden="true" />

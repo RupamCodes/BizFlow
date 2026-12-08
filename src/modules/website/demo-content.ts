@@ -41,12 +41,11 @@ const SAFFRON_AND_SALT_CONTENT: RestaurantSiteContent = {
     secondaryCtaHref: '/s/saffron-and-salt/menu',
     hoursSummary: 'Tue – Sun · Coffee Bar 09:00 AM · Dining Room 12:00 PM – 11:00 PM',
     image: {
-      src: '/images/tenants/saffron-and-salt/experience-courtyard.jpg',
-      alt: 'Warmly lit courtyard dining room with patterned stone flooring, timber tables, brass table lamps, and tall glass windows at dusk',
-      width: 1280,
-      height: 852,
-      caption:
-        'The courtyard dining room at dusk — amber lamps, patterned stone, and quiet service.',
+      src: '/images/tenants/saffron-and-salt/hero-pavilion-twilight.jpg',
+      alt: 'Twilight view into a symmetrical lime-plaster and timber pavilion with glowing amber doors and stone floor reflections',
+      width: 1600,
+      height: 1010,
+      caption: 'Evening threshold — open timber doors glowing over cool dusk stone.',
     },
   },
   story: {
@@ -74,11 +73,11 @@ const SAFFRON_AND_SALT_CONTENT: RestaurantSiteContent = {
       },
     ],
     image: {
-      src: '/images/tenants/saffron-and-salt/story-spice-mortar.jpg',
-      alt: 'Marble mortar and pestle with fresh red chillies, curry leaves, garlic cloves, cumin seeds, and a carved wooden spoon on dark stone',
-      width: 1593,
-      height: 2048,
-      caption: 'Morning spice preparation on black granite before service.',
+      src: '/images/tenants/saffron-and-salt/interior-veranda-dining.jpg',
+      alt: 'Sunlit veranda dining colonnade with dark vaulted timber rafters, tall French doors, copper table lamps, and stone floor',
+      width: 1600,
+      height: 1224,
+      caption: 'Morning light across the veranda tables.',
     },
   },
   signatureDishesSection: {
@@ -97,28 +96,28 @@ const SAFFRON_AND_SALT_CONTENT: RestaurantSiteContent = {
     spaces: [
       {
         eyebrow: 'Evening Service · 18:30 – 23:00',
-        title: 'The Courtyard Dining Room',
+        title: 'The Evening Salon',
         description:
-          'Warm timber tables, patterned stone flooring, and soft brass lamps set an intimate backdrop for shared coastal plates and slow conversations.',
+          'Woven cane seating, dark timber vitrines, and flickering table candles frame slow coastal dinners across an unhurried evening.',
         serviceWindow: 'Tue – Sun · Lunch & Dinner',
         image: {
-          src: '/images/tenants/saffron-and-salt/experience-courtyard.jpg',
-          alt: 'Warmly lit restaurant interior with patterned tile floors, timber tables, table lamps, and tall glass windows facing a leafy courtyard',
-          width: 1280,
-          height: 852,
+          src: '/images/tenants/saffron-and-salt/private-dining-salon.jpg',
+          alt: 'Warmly lit architectural dining salon at dusk with candle lanterns, cane seating, and tall arched passage into the main room',
+          width: 1600,
+          height: 1066,
         },
       },
       {
-        eyebrow: 'All-Day Counter · 09:00 – 18:00',
-        title: 'The Specialty Coffee Bar',
+        eyebrow: 'All-Day Bar & Counter · 09:00 – 23:00',
+        title: 'The Botanical & Coffee Bar',
         description:
-          'Single-origin Karnataka espresso, slow-dripped filter kaapi, and morning tiffin plates served across a black granite counter.',
-        serviceWindow: 'Tue – Sun · Morning to Dusk',
+          'Single-estate Karnataka espresso by morning giving way to kokum infusions and citrus shrubs served along oiled teak.',
+        serviceWindow: 'Tue – Sun · All Day',
         image: {
-          src: '/images/tenants/saffron-and-salt/coffee-pour.jpg',
-          alt: 'Barista pouring textured steamed coffee crema from a stainless pitcher into a dark ceramic cup on a black counter',
-          width: 1280,
-          height: 853,
+          src: '/images/tenants/saffron-and-salt/closing-botanical-glass.jpg',
+          alt: 'Cut-crystal highball botanical drink catching a crisp beam of warm sunlight across a dark slatted timber table',
+          width: 1600,
+          height: 1066,
         },
       },
     ],

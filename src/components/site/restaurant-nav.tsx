@@ -4,9 +4,10 @@ import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { ArrowRight, ArrowUpRight, Menu as MenuIcon, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BrandMark } from '@/components/site/brand-mark';
+import { MagneticCta } from '@/components/site/magnetic-button';
 import { useThemeScope } from '@/components/ui/theme-scope';
 import { cn } from '@/lib/cn';
 
@@ -21,176 +22,186 @@ export interface RestaurantNavProps {
   locationLabel?: string;
   homeHref?: string;
   links: readonly RestaurantNavLink[];
-  activeKey?: string;
-  onSelectLink?: (key: string) => void;
+  activeKey: string;
   ctaLabel?: string;
   ctaHref?: string;
+  onSelectLink?: (key: string) => void;
   onCtaClick?: () => void;
   sticky?: boolean;
+  overlayHero?: boolean;
+  isDemo?: boolean;
+  demoNotice?: string;
   className?: string;
 }
 
-const DEFAULT_NAV_PREVIEW = {
-  src: '/images/tenants/saffron-and-salt/experience-courtyard.jpg',
-  caption: 'Courtyard Dining Room · Dusk Service',
-  aspectNote: 'CHAPTER I · ARRIVAL',
+const DEFAULT_PREVIEW = {
+  src: '/images/tenants/saffron-and-salt/hero-pavilion-twilight.jpg',
+  alt: 'Evening pavilion threshold at Saffron and Salt',
+  caption: 'The twilight pavilion — open timber shutters and stone floor.',
 };
 
 const PREVIEW_MEDIA_BY_KEY: Record<
   string,
-  { src: string; caption: string; aspectNote: string }
+  { src: string; alt: string; caption: string }
 > = {
-  home: DEFAULT_NAV_PREVIEW,
+  home: DEFAULT_PREVIEW,
   menu: {
-    src: '/images/tenants/saffron-and-salt/story-spice-mortar.jpg',
-    caption: 'Stone-Ground Spices & Seasonal Plates',
-    aspectNote: 'CHAPTER II · LEDGER',
+    src: '/images/tenants/saffron-and-salt/dish-tasting-bowls.jpg',
+    alt: 'Paired ceramic tasting bowls on honed dark slate',
+    caption: 'Small plates, hearth seafood, and single-estate coffee.',
   },
   reservations: {
-    src: '/images/tenants/saffron-and-salt/coffee-pour.jpg',
-    caption: 'Evening Seatings & Coffee Counter',
-    aspectNote: 'CHAPTER III · TABLE',
+    src: '/images/tenants/saffron-and-salt/table-arched-window.jpg',
+    alt: 'Linen-draped dining table beside arched French windows',
+    caption: 'Reserve an evening dining table or morning coffee seating.',
   },
   gallery: {
-    src: '/images/tenants/saffron-and-salt/filter-kaapi.jpg',
-    caption: 'Ten-Frame Monograph Archive',
-    aspectNote: 'CHAPTER IV · ARCHIVE',
+    src: '/images/tenants/saffron-and-salt/interior-veranda-dining.jpg',
+    alt: 'Morning colonnade veranda dining tables with warm timber beams',
+    caption: 'Architectural colonnades, stoneware plates, and cellar light.',
   },
   contact: {
-    src: '/images/tenants/saffron-and-salt/saffron-kulhad.jpg',
-    caption: 'Private Courtyard Gatherings & Host Desk',
-    aspectNote: 'CHAPTER V · ENQUIRIES',
+    src: '/images/tenants/saffron-and-salt/detail-timber-library.jpg',
+    alt: 'Warm teak library lounge with mullioned garden doors',
+    caption: 'Private dining alcoves, dietary guidance, and host desk.',
   },
   credits: {
-    src: '/images/tenants/saffron-and-salt/craft-chillies.jpg',
-    caption: 'Open Creative Commons Attribution',
-    aspectNote: 'CHAPTER VI · CREDITS',
+    src: '/images/tenants/saffron-and-salt/story-spice-mortar.jpg',
+    alt: 'Marble spice mortar with crimson chillies and curry leaves',
+    caption: 'Open licensing and photographic attribution index.',
   },
 };
 
 export function RestaurantNav({
   brandName,
-  locationLabel = 'Indiranagar Showcase',
-  homeHref = '/',
+  homeHref = '/s/saffron-and-salt',
   links,
   activeKey,
-  onSelectLink,
   ctaLabel = 'Reserve a Table',
   ctaHref,
+  onSelectLink,
   onCtaClick,
   sticky = true,
+  overlayHero = false,
+  isDemo = false,
+  demoNotice,
   className,
 }: RestaurantNavProps) {
   const [open, setOpen] = React.useState(false);
   const [hoveredKey, setHoveredKey] = React.useState<string | null>(null);
+  const [scrolled, setScrolled] = React.useState(false);
   const reduced = useReducedMotion();
   const { theme, mode, scopeClassName, scopeStyle } = useThemeScope();
 
+  React.useEffect(() => {
+    if (!overlayHero) return;
+    const onScroll = () => {
+      setScrolled(window.scrollY > 56);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [overlayHero]);
+
+  const isTransparent = overlayHero && !scrolled;
+
   const slugMatch = homeHref.match(/^\/s\/([^/?#]+)/);
   const creditsHref = slugMatch ? `/s/${slugMatch[1]}/credits` : '#credits';
-  const overlayLinks: readonly (RestaurantNavLink & { eyebrow: string })[] = [
-    ...links.map((item) => ({
-      ...item,
-      eyebrow: PREVIEW_MEDIA_BY_KEY[item.key]?.aspectNote ?? 'JOURNAL',
-    })),
+  const menuLink = links.find((l) => l.key === 'menu');
+
+  const overlayLinks: readonly RestaurantNavLink[] = [
+    ...links,
     ...(slugMatch
-      ? [
-          {
-            key: 'credits',
-            label: 'Attribution Credits',
-            href: creditsHref,
-            eyebrow: 'CHAPTER VI · ARCHIVE',
-          },
-        ]
+      ? [{ key: 'credits', label: 'Photography Credits', href: creditsHref }]
       : []),
   ];
 
-  const activePreview =
-    PREVIEW_MEDIA_BY_KEY[hoveredKey ?? activeKey ?? 'home'] ?? DEFAULT_NAV_PREVIEW;
-
-  const renderDesktopLinks = () => (
-    <nav
-      aria-label="Restaurant primary navigation"
-      className="hidden items-center gap-3.5 lg:flex xl:gap-7"
-    >
-      {links.map((link, idx) => {
-        const isActive = link.key === activeKey;
-        const inner = (
-          <span className="inline-flex items-baseline gap-1.5">
-            <span className="font-[family-name:var(--font-mono)] text-[9.5px] text-[#C3A272]">
-              0{idx + 1}
-            </span>
-            <span>{link.label}</span>
-            {isActive ? (
-              <motion.span
-                layoutId="saffron-nav-underline"
-                transition={{ duration: reduced ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute right-0 -bottom-1.5 left-0 h-[1.5px] bg-[#C3A272]"
-              />
-            ) : null}
-          </span>
-        );
-
-        return link.href ? (
-          <Link
-            key={link.key}
-            href={link.href}
-            aria-current={isActive ? 'page' : undefined}
-            onClick={() => onSelectLink?.(link.key)}
-            className={cn(
-              'relative py-1 text-[10.5px] font-medium tracking-[0.09em] whitespace-nowrap uppercase transition-colors xl:text-[11px] xl:tracking-[0.14em]',
-              isActive ? 'text-[#F3E9D8]' : 'text-[#D5C4B1] hover:text-[#F3E9D8]'
-            )}
-          >
-            {inner}
-          </Link>
-        ) : (
-          <button
-            key={link.key}
-            type="button"
-            aria-current={isActive ? 'page' : undefined}
-            onClick={() => onSelectLink?.(link.key)}
-            className={cn(
-              'relative cursor-pointer py-1 text-[10.5px] font-medium tracking-[0.09em] whitespace-nowrap uppercase transition-colors xl:text-[11px] xl:tracking-[0.14em]',
-              isActive ? 'text-[#F3E9D8]' : 'text-[#D5C4B1] hover:text-[#F3E9D8]'
-            )}
-          >
-            {inner}
-          </button>
-        );
-      })}
-    </nav>
-  );
+  const activePreview = PREVIEW_MEDIA_BY_KEY[hoveredKey ?? activeKey] ?? DEFAULT_PREVIEW;
 
   return (
     <header
+      data-transparent-nav={isTransparent ? 'true' : 'false'}
       className={cn(
-        'z-40 border-b border-[#C3A272]/20 bg-[#190F12]/94 text-[#F3E9D8] backdrop-blur-md',
-        sticky && 'sticky top-0',
+        'z-40 transition-colors duration-300',
+        overlayHero ? 'fixed inset-x-0 top-0' : sticky && 'sticky top-0',
+        isTransparent
+          ? 'bg-gradient-to-b from-[#141210]/72 via-[#141210]/32 to-transparent text-[#F8F6F0]'
+          : 'border-b border-[#D8D2C7] bg-[#F8F6F0]/95 text-[#141210] backdrop-blur-md',
         className
       )}
     >
-      <div className="mx-auto flex max-w-[var(--container-editorial)] items-center justify-between gap-3 px-4 py-3 sm:px-6 xl:gap-4 xl:px-8">
-        <Link href={homeHref} aria-label={`${brandName} home`}>
-          <BrandMark inverted name={brandName} subtitle={locationLabel} />
+      {isDemo && demoNotice ? (
+        <div
+          className={cn(
+            'border-b px-4 py-1 text-center text-[11.5px] transition-colors duration-300',
+            isTransparent
+              ? 'border-[#F8F6F0]/12 bg-[#141210]/45 text-[#F8F6F0]/88'
+              : 'border-[#D8D2C7] bg-[#EFECE5] text-[#433E38]'
+          )}
+        >
+          <span>{demoNotice}</span>
+        </div>
+      ) : null}
+
+      <div className="mx-auto flex max-w-[var(--container-editorial)] items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
+        <Link
+          href={homeHref}
+          aria-label={`${brandName} home`}
+          className="focus-visible:outline-offset-4"
+        >
+          <BrandMark inverted={isTransparent} name={brandName} />
         </Link>
 
-        {renderDesktopLinks()}
-
-        <div className="flex items-center gap-2.5">
-          {ctaHref ? (
+        <nav aria-label="Primary actions" className="flex items-center gap-3 sm:gap-5">
+          {menuLink?.href ? (
             <Link
-              href={ctaHref}
-              className="hidden min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-[#A34537] bg-[#A34537] px-3.5 py-2 text-[11px] font-medium tracking-[0.12em] whitespace-nowrap text-[#FBF6EE] uppercase transition-colors hover:border-[#C3A272] hover:bg-[#873529] sm:inline-flex"
+              href={menuLink.href}
+              aria-current={activeKey === 'menu' ? 'page' : undefined}
+              onClick={() => onSelectLink?.('menu')}
+              className={cn(
+                'relative hidden py-1.5 text-sm font-medium whitespace-nowrap transition-colors sm:inline-flex',
+                isTransparent
+                  ? 'text-[#F8F6F0]/90 hover:text-[#D99532]'
+                  : activeKey === 'menu'
+                    ? 'text-[#641F2B]'
+                    : 'text-[#141210]/85 hover:text-[#641F2B]'
+              )}
             >
-              <span>{ctaLabel}</span>
-              <ArrowRight className="size-3.5" aria-hidden="true" />
+              <span>Menu</span>
+              {activeKey === 'menu' ? (
+                <span className="absolute right-0 -bottom-0.5 left-0 h-[1.5px] bg-[#641F2B]" />
+              ) : null}
             </Link>
+          ) : null}
+
+          {ctaHref ? (
+            <MagneticCta className="hidden md:inline-flex">
+              <Link
+                href={ctaHref}
+                className={cn(
+                  'group inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-sm)] px-4.5 py-2 text-sm font-medium whitespace-nowrap transition-colors',
+                  isTransparent
+                    ? 'bg-[#F8F6F0] text-[#141210] hover:bg-[#D99532] hover:text-[#141210]'
+                    : 'bg-[#641F2B] text-[#F8F6F0] hover:bg-[#4E1721]'
+                )}
+              >
+                <span>{ctaLabel}</span>
+                <ArrowRight
+                  className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </MagneticCta>
           ) : (
             <button
               type="button"
               onClick={onCtaClick}
-              className="hidden min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] border border-[#A34537] bg-[#A34537] px-3.5 py-2 text-[11px] font-medium tracking-[0.12em] whitespace-nowrap text-[#FBF6EE] uppercase transition-colors hover:border-[#C3A272] hover:bg-[#873529] sm:inline-flex"
+              className={cn(
+                'hidden min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] px-4.5 py-2 text-sm font-medium whitespace-nowrap transition-colors md:inline-flex',
+                isTransparent
+                  ? 'bg-[#F8F6F0] text-[#141210] hover:bg-[#D99532]'
+                  : 'bg-[#641F2B] text-[#F8F6F0] hover:bg-[#4E1721]'
+              )}
             >
               <span>{ctaLabel}</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -208,11 +219,19 @@ export function RestaurantNav({
               <button
                 type="button"
                 data-testid="restaurant-nav-trigger"
-                aria-label="Open navigation index"
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[#C3A272]/40 bg-[#481923]/65 px-3 text-[11px] font-medium tracking-[0.14em] whitespace-nowrap text-[#F3E9D8] uppercase transition-colors hover:border-[#C3A272] hover:bg-[#481923]"
+                aria-label="Open page navigation"
+                className={cn(
+                  'inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-[var(--radius-sm)] border px-3.5 text-sm font-medium whitespace-nowrap transition-colors',
+                  isTransparent
+                    ? 'border-[#F8F6F0]/35 bg-[#141210]/40 text-[#F8F6F0] hover:border-[#F8F6F0] hover:bg-[#141210]/70'
+                    : 'border-[#C8C1B4] bg-transparent text-[#141210] hover:border-[#641F2B] hover:bg-[#EFECE5]'
+                )}
               >
-                <MenuIcon className="size-3.5 text-[#C3A272]" aria-hidden="true" />
-                <span>Index</span>
+                <span aria-hidden="true" className="flex w-4 flex-col gap-1">
+                  <span className="block h-[1.5px] w-full bg-current" />
+                  <span className="block h-[1.5px] w-3 bg-current" />
+                </span>
+                <span>Explore</span>
               </button>
             </DialogPrimitive.Trigger>
 
@@ -221,100 +240,104 @@ export function RestaurantNav({
                 data-theme={theme}
                 data-mode={theme === 'dashboard' ? mode : undefined}
                 data-overlay="true"
-                className="fixed inset-0 z-50 bg-[#190F12]/80 backdrop-blur-xs"
+                className="fixed inset-0 z-50 bg-[#141210]/75 backdrop-blur-xs"
               />
               <DialogPrimitive.Content
                 data-theme={theme}
                 data-mode={theme === 'dashboard' ? mode : undefined}
                 data-testid="restaurant-nav-overlay"
                 aria-describedby="nav-overlay-desc"
-                style={scopeStyle}
+                style={{ backgroundColor: '#141210', color: '#F8F6F0', ...scopeStyle }}
                 className={cn(
-                  'fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#481923] via-[#2B0F16] to-[#190F12] text-[#F3E9D8] focus:outline-none',
+                  'fixed inset-0 z-50 overflow-y-auto bg-[#141210] text-[#F8F6F0] focus:outline-none',
                   scopeClassName
                 )}
               >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_78%_28%,rgba(100,31,43,0.34),transparent_62%)]"
+                />
+
                 <motion.div
                   initial={
-                    reduced ? false : { clipPath: 'inset(0% 0% 100% 0%)', opacity: 0.9 }
+                    reduced ? false : { clipPath: 'inset(0% 0% 100% 0%)', opacity: 0.92 }
                   }
                   animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
-                  transition={{ duration: reduced ? 0 : 0.48, ease: [0.16, 1, 0.3, 1] }}
-                  className="mx-auto flex min-h-full w-full max-w-[var(--container-editorial)] flex-col justify-between px-4 py-6 sm:px-8 sm:py-8"
+                  exit={
+                    reduced
+                      ? undefined
+                      : { clipPath: 'inset(0% 0% 100% 0%)', opacity: 0.9 }
+                  }
+                  transition={{ duration: reduced ? 0 : 0.44, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative z-10 mx-auto flex min-h-full max-w-[var(--container-editorial)] flex-col justify-between px-4 py-6 sm:px-8 sm:py-8"
                 >
-                  {/* Overlay Top Header */}
-                  <div className="flex items-center justify-between gap-4 border-b border-[#C3A272]/25 pb-5">
-                    <div>
-                      <DialogPrimitive.Title asChild>
-                        <div>
-                          <BrandMark
-                            inverted
-                            name={brandName}
-                            subtitle="Slow Dining & Coffee Counter"
-                          />
-                        </div>
-                      </DialogPrimitive.Title>
-                      <DialogPrimitive.Description
-                        id="nav-overlay-desc"
-                        className="sr-only"
-                      >
-                        Navigate across Saffron and Salt dining journal pages.
-                      </DialogPrimitive.Description>
-                    </div>
+                  {/* Overlay Top Bar */}
+                  <div className="flex items-center justify-between gap-4 border-b border-[#F8F6F0]/12 pb-5">
+                    <Link
+                      href={homeHref}
+                      onClick={() => setOpen(false)}
+                      className="focus-visible:outline-offset-4"
+                    >
+                      <BrandMark inverted name={brandName} />
+                    </Link>
+
+                    <DialogPrimitive.Title className="sr-only">
+                      {brandName} Site Directory
+                    </DialogPrimitive.Title>
+                    <p id="nav-overlay-desc" className="sr-only">
+                      Navigate directly to the Saffron &amp; Salt home, digital menu,
+                      table reservations, gallery, contact host desk, or attribution
+                      credits.
+                    </p>
 
                     <DialogPrimitive.Close
-                      aria-label="Close navigation index"
-                      className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[#C3A272]/50 bg-[#190F12]/50 text-[#F3E9D8] transition-colors hover:border-[#F3E9D8] hover:bg-[#A34537]"
+                      aria-label="Close navigation"
+                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[#F8F6F0]/25 bg-transparent px-3.5 text-sm font-medium text-[#F8F6F0] transition-colors hover:border-[#D99532] hover:bg-[#641F2B]"
                     >
-                      <X className="size-4.5" aria-hidden="true" />
+                      <span>Close</span>
+                      <X className="size-4" aria-hidden="true" />
                     </DialogPrimitive.Close>
                   </div>
 
-                  {/* Overlay Split Navigation & Contextual Frame */}
-                  <div className="my-8 grid gap-10 lg:grid-cols-12 lg:items-center">
+                  {/* Dominant Typographic Links & Interactive Contextual Photograph */}
+                  <div className="my-8 grid gap-12 lg:grid-cols-12 lg:items-center">
                     <nav
                       aria-label="Full screen restaurant navigation"
-                      className="divide-y divide-[#C3A272]/18 border-y border-[#C3A272]/18 lg:col-span-7"
+                      className="divide-y divide-[#F8F6F0]/10 border-y border-[#F8F6F0]/10 lg:col-span-6"
                     >
                       {overlayLinks.map((item, idx) => {
                         const isActive = item.key === activeKey;
-                        const contentNode = (
-                          <motion.div
-                            initial={reduced ? false : { opacity: 0, x: -16 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{
-                              duration: reduced ? 0 : 0.38,
-                              delay: reduced ? 0 : 0.08 + idx * 0.045,
-                              ease: [0.16, 1, 0.3, 1],
-                            }}
-                            className="group flex items-baseline justify-between gap-4 py-3.5 sm:py-4.5"
-                          >
-                            <div className="flex items-baseline gap-4 sm:gap-6">
-                              <span className="font-[family-name:var(--font-mono)] text-xs text-[#C3A272] tabular-nums">
-                                0{idx + 1}
-                              </span>
+                        const innerRow = (
+                          <div className="overflow-hidden py-3.5 sm:py-4.5">
+                            <motion.div
+                              initial={reduced ? false : { y: '100%', opacity: 0.2 }}
+                              animate={{ y: '0%', opacity: 1 }}
+                              transition={{
+                                duration: reduced ? 0 : 0.42,
+                                delay: reduced ? 0 : 0.08 + idx * 0.045,
+                                ease: [0.16, 1, 0.3, 1],
+                              }}
+                              className="group flex items-center justify-between gap-4"
+                            >
                               <span
                                 className={cn(
-                                  'font-[family-name:var(--font-display)] text-3xl leading-[1.04] font-normal tracking-[-0.02em] transition-all duration-200 sm:text-4xl sm:whitespace-nowrap xl:text-[2.75rem]',
+                                  'font-[family-name:var(--font-display)] text-3xl leading-[1.08] font-normal tracking-[-0.02em] transition-transform duration-300 sm:text-5xl',
                                   isActive
-                                    ? 'text-[#C3A272] italic'
-                                    : 'text-[#F3E9D8] group-hover:translate-x-2 group-hover:italic'
+                                    ? 'text-[#D99532]'
+                                    : 'text-[#F8F6F0] group-hover:translate-x-2'
                                 )}
                               >
                                 {item.label}
                               </span>
-                            </div>
-
-                            <div className="flex shrink-0 items-center gap-3">
-                              <span className="hidden font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] whitespace-nowrap text-[#D5C4B1]/75 uppercase sm:inline">
-                                {item.eyebrow}
-                              </span>
                               <ArrowUpRight
-                                className="size-4 text-[#C3A272] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                className={cn(
+                                  'size-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+                                  isActive ? 'text-[#D99532]' : 'text-[#F8F6F0]/50'
+                                )}
                                 aria-hidden="true"
                               />
-                            </div>
-                          </motion.div>
+                            </motion.div>
+                          </div>
                         );
 
                         return item.href ? (
@@ -330,7 +353,7 @@ export function RestaurantNav({
                             }}
                             className="block focus-visible:outline-offset-[-2px]"
                           >
-                            {contentNode}
+                            {innerRow}
                           </Link>
                         ) : (
                           <button
@@ -343,78 +366,57 @@ export function RestaurantNav({
                             }}
                             className="block w-full cursor-pointer text-left"
                           >
-                            {contentNode}
+                            {innerRow}
                           </button>
                         );
                       })}
                     </nav>
 
-                    {/* Right Contextual Editorial Frame (Desktop lg+) */}
-                    <motion.div
-                      initial={reduced ? false : { opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: reduced ? 0 : 0.45,
-                        delay: reduced ? 0 : 0.22,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                      className="hidden space-y-4 lg:col-span-5 lg:block"
-                    >
-                      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-sm)] border border-[#C3A272]/35 bg-[#190F12]">
-                        <AnimatePresence mode="wait">
-                          <motion.div
-                            key={activePreview.src}
-                            initial={reduced ? false : { opacity: 0.25, scale: 1.04 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={reduced ? undefined : { opacity: 0.2 }}
-                            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                            className="absolute inset-0"
-                          >
-                            <Image
-                              src={activePreview.src}
-                              alt={activePreview.caption}
-                              fill
-                              loading="eager"
-                              sizes="40vw"
-                              className="photo-editorial-grade object-cover"
-                            />
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-0 bg-gradient-to-t from-[#190F12]/80 via-transparent to-[#190F12]/25"
-                            />
-                          </motion.div>
-                        </AnimatePresence>
-
-                        <div className="absolute right-4 bottom-4 left-4 border-t border-[#C3A272]/35 pt-3">
-                          <p className="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#C3A272] uppercase">
-                            {activePreview.aspectNote}
-                          </p>
-                          <p className="mt-1 font-[family-name:var(--font-display)] text-lg text-[#F3E9D8]">
-                            {activePreview.caption}
-                          </p>
+                    {/* Desktop Frameless Live Context Preview */}
+                    <div className="hidden lg:col-span-6 lg:block">
+                      <figure className="space-y-3">
+                        <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-sm)] bg-[#1E1A18]">
+                          <AnimatePresence mode="wait">
+                            <motion.div
+                              key={activePreview.src}
+                              initial={reduced ? false : { opacity: 0.35, scale: 1.03 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={reduced ? undefined : { opacity: 0.25 }}
+                              transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+                              className="relative size-full"
+                            >
+                              <Image
+                                src={activePreview.src}
+                                alt={activePreview.alt}
+                                fill
+                                loading="eager"
+                                sizes="(max-width: 1280px) 45vw, 560px"
+                                className="photo-editorial-grade object-cover object-center"
+                              />
+                            </motion.div>
+                          </AnimatePresence>
                         </div>
-                      </div>
-                    </motion.div>
+                        <figcaption className="text-sm text-[#CBC4B8]">
+                          {activePreview.caption}
+                        </figcaption>
+                      </figure>
+                    </div>
                   </div>
 
-                  {/* Overlay Baseline Footer */}
-                  <div className="flex flex-col justify-between gap-4 border-t border-[#C3A272]/25 pt-5 font-[family-name:var(--font-mono)] text-[11px] text-[#D5C4B1] sm:flex-row sm:items-center">
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-                      <span>
-                        TUE – SUN · COFFEE 09:00 AM · DINING 12:00 PM – 11:00 PM IST
-                      </span>
-                      <span className="text-[#C3A272]">
-                        MONDAY CLOSED · SPICE ROASTING
-                      </span>
-                    </div>
+                  {/* Overlay Clean Footer */}
+                  <div className="flex flex-col justify-between gap-4 border-t border-[#F8F6F0]/12 pt-5 sm:flex-row sm:items-center">
+                    <p className="text-sm text-[#CBC4B8]">
+                      Tue – Sun · Coffee Bar from 09:00 AM · Dining Room 12:00 PM – 11:00
+                      PM IST · Closed Mondays
+                    </p>
                     {ctaHref ? (
                       <Link
                         href={ctaHref}
                         onClick={() => setOpen(false)}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[#A34537] bg-[#A34537] px-4 py-2 font-[family-name:var(--font-sans)] text-xs font-medium tracking-[0.12em] text-[#FBF6EE] uppercase transition-colors hover:border-[#C3A272]"
+                        className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[var(--radius-sm)] bg-[#641F2B] px-5 text-sm font-medium text-[#F8F6F0] transition-colors hover:bg-[#D99532] hover:text-[#141210]"
                       >
                         <span>{ctaLabel}</span>
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                        <ArrowRight className="size-4" aria-hidden="true" />
                       </Link>
                     ) : null}
                   </div>
@@ -422,7 +424,7 @@ export function RestaurantNav({
               </DialogPrimitive.Content>
             </DialogPrimitive.Portal>
           </DialogPrimitive.Root>
-        </div>
+        </nav>
       </div>
     </header>
   );
