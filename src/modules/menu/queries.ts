@@ -1,4 +1,5 @@
 import { resolveTenantBySlug } from '@/core/tenant/resolve-tenant';
+import { getRestaurantMenuFromConfig, getFeaturedMenuSectionsFromConfig } from './config-menu';
 import { DEMO_MENU_BY_SLUG } from './demo-menu';
 import type { MenuItem, RestaurantMenuData } from './types';
 
@@ -6,6 +7,9 @@ import type { MenuItem, RestaurantMenuData } from './types';
  * Canonical menu query layer.
  * Returns structured demonstration menu data today; designed to be swapped
  * with Supabase-backed tenant queries in Phase 05.
+ *
+ * Now uses the new validated configuration system as the primary source,
+ * with fallback to the legacy demo data for backward compatibility.
  */
 export function getRestaurantMenu(slug: string): RestaurantMenuData | null {
   const tenant = resolveTenantBySlug(slug);
@@ -13,6 +17,13 @@ export function getRestaurantMenu(slug: string): RestaurantMenuData | null {
     return null;
   }
 
+  // Try new config system first
+  const configMenu = getRestaurantMenuFromConfig(slug);
+  if (configMenu) {
+    return configMenu;
+  }
+
+  // Fallback to legacy demo data
   return DEMO_MENU_BY_SLUG[tenant.slug] ?? null;
 }
 
@@ -23,6 +34,13 @@ export interface FeaturedMenuSections {
 }
 
 export function getFeaturedMenuSections(slug: string): FeaturedMenuSections | null {
+  // Try new config system first
+  const configFeatured = getFeaturedMenuSectionsFromConfig(slug);
+  if (configFeatured) {
+    return configFeatured;
+  }
+
+  // Fallback to legacy demo data
   const menu = getRestaurantMenu(slug);
   if (!menu) {
     return null;

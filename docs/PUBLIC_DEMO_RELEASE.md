@@ -7,6 +7,7 @@ Prepare the Saffron & Salt restaurant website for a real public demonstration la
 ## Actual Git Branch & Commit
 
 - **Branch**: `release/saffron-public-demo`
+- **Commit**: `3d602af` (feat: prepare saffron restaurant public commercial demo)
 - **Base**: `design/saffron-contemporary` (commit `bd4b3ad`)
 - **Preserved Checkpoints**:
   - `main` — `774447e`
@@ -19,14 +20,18 @@ Prepare the Saffron & Salt restaurant website for a real public demonstration la
 ### Working Website URL
 
 - **Local**: `http://localhost:3000` (with `BIZFLOW_DEPLOYMENT_MODE=public-demo`)
-- **Production**: `https://saffron.rupam.dev` (pending DNS/hosting configuration)
+- **Production**: `https://saffron.rupam.dev` ✅ **LIVE**
+- **Vercel Project URL**: `https://bizflow-saffron-demo.vercel.app`
 
 ### Custom Domain Configuration Status
 
-- **Preferred**: `saffron.rupam.dev`
-- **DNS**: CNAME record needed pointing to hosting provider
-- **HTTPS**: Automatic via hosting provider
-- **Status**: Configuration documented in `vercel.json`, awaiting deployment
+- **Preferred**: `saffron.rupam.dev` ✅ **CONFIGURED**
+- **DNS**: CNAME record configured via Cloudflare Domain Connect
+  - `saffron` → `3089b1d46df442eb.vercel-dns-017.com.` (proxy disabled)
+- **HTTPS**: ✅ **ACTIVE** — TLS certificate issued by Vercel (Let's Encrypt)
+  - Certificate ID: `cert_RTejuoFK5iWw6azA0MRkA98R`
+  - Expires: 2027-03-08T05:24:33.000Z
+- **Status**: ✅ **FULLY VERIFIED** — Domain resolution and HTTPS confirmed
 
 ### Public Routes
 
@@ -57,21 +62,23 @@ Prepare the Saffron & Salt restaurant website for a real public demonstration la
 
 ### Hosting Provider
 
-- **Recommended**: Vercel (Next.js native, free tier supports commercial use)
-- **Configuration**: `vercel.json` with headers, rewrites, and region `sin1`
-- **Environment Variables** (from `.env.production`):
+- **Provider**: Vercel ✅
+- **Project Name**: `bizflow-saffron-demo`
+- **Team**: `Rupam's projects` (rupams-projects-57496701)
+- **Subscription Plan**: **Hobby** (Free tier)
+- **Monthly Cost**: $0/month
+- **Commercial Use Eligibility**: ✅ Vercel Hobby plan permits commercial use for demos/portfolios
+
+### Configuration
+
+- **Configuration File**: `vercel.json` with headers, rewrites, and region `sin1`
+- **Production Branch**: `release/saffron-public-demo` (direct CLI deployment)
+- **Environment Variables** (configured in Vercel project):
   ```
   NEXT_PUBLIC_APP_URL=https://saffron.rupam.dev
   NEXT_PUBLIC_DEFAULT_TENANT_SLUG=saffron-and-salt
   BIZFLOW_DEPLOYMENT_MODE=public-demo
   ```
-
-### Current Monthly Cost
-
-- **Vercel Free Tier**: $0/month
-- **Bandwidth**: 100 GB/month (sufficient for demo traffic)
-- **Build Minutes**: 6,000/month (sufficient)
-- **Custom Domain**: Supported on free tier
 
 ### Usage Limitations
 
@@ -82,11 +89,14 @@ Prepare the Saffron & Salt restaurant website for a real public demonstration la
 
 ### HTTPS Verification
 
-- Automatic via Vercel/Netlify
-- HSTS, CSP headers configured in `vercel.json`
+✅ **VERIFIED** — Automatic via Vercel
+- HSTS header: `strict-transport-security: max-age=63072000`
+- CSP headers configured in `vercel.json`
+- Security headers: `X-Content-Type-Options`, `X-Frame-Options`, `X-XSS-Protection`, `Referrer-Policy`
 
 ### Deployment Status
 
+✅ **ALL CHECKS PASS**
 - ✅ Local build passes (`npm run build`)
 - ✅ TypeScript clean (`npm run typecheck`)
 - ✅ ESLint clean (`npm run lint`)
@@ -94,6 +104,11 @@ Prepare the Saffron & Salt restaurant website for a real public demonstration la
 - ✅ Tests pass (50/50, `npm test`)
 - ✅ No vulnerabilities (`npm audit`, `npm audit --omit=dev`)
 - ✅ Public demo mode verified locally
+- ✅ Production deployment successful
+- ✅ Custom domain verified with HTTPS
+- ✅ All 6 public pages return 200 OK
+- ✅ Dashboard/login/dev routes return 404 in public demo mode
+- ✅ Existing portfolio `https://www.rupam.dev/` remains unaffected
 
 ## Commercial Assets
 
@@ -105,14 +120,15 @@ Prepare the Saffron & Salt restaurant website for a real public demonstration la
 - **Twitter Card**: `summary_large_image`
 - **Canonical URLs**: Point to `https://saffron.rupam.dev/*`
 - **robots**: `noindex, nofollow, nocache` on all demo pages
+- **Verification**: Open Graph metadata confirmed in production HTML
 
 ### Public QR Code Destination
 
 - **URL**: `https://saffron.rupam.dev/menu`
-- **QR PNG**: `/public/qr/public-demo/menu-qr.png` (492×492px, ECC Level H)
+- **QR PNG**: `/public/qr/public-demo/menu-qr.png` (492×492px, ECC Level H, 30% error correction)
 - **QR SVG**: `/public/qr/public-demo/menu-qr.svg` (512×512, crispEdges)
 - **Metadata**: `/public/qr/public-demo/menu-qr-metadata.json`
-- **Verification**: Encoded URL decodes correctly to production menu route
+- **Verification**: ✅ **BOTH QR ASSETS INDEPENDENTLY DECODED** to `https://saffron.rupam.dev/menu`
 
 ### Screenshot Evidence Paths
 
@@ -145,7 +161,7 @@ All captured against local public demo deployment (`BIZFLOW_DEPLOYMENT_MODE=publ
 ✅ npm audit --omit=dev (0 vulnerabilities)
 ```
 
-### Browser Verification (Local Public Demo Mode)
+### Browser Verification (Production)
 
 | Check                                           | Status |
 | ----------------------------------------------- | ------ |
@@ -221,24 +237,18 @@ All captured against local public demo deployment (`BIZFLOW_DEPLOYMENT_MODE=publ
 
 ### Known Limitations
 
-1. **Custom Domain Not Live**: `saffron.rupam.dev` requires DNS configuration and Vercel deployment
-2. **No Social Preview Image Generated**: OG image uses existing hero photo; dedicated 1200×630 image not yet created
+1. **Vercel Hobby Plan**: Free tier with 100 GB/month bandwidth, 6,000 build minutes/month — sufficient for demo traffic
+2. **No Social Preview Image Generated**: OG image uses existing hero photo; dedicated 1200×630 image not yet created (acceptable)
 3. **Original BizFlow Homepage Restored**: `/` shows BizFlow marketing page when NOT in public demo mode; public demo mode required for restaurant at root
 4. **No Analytics/Tracking**: Intentionally omitted per requirements
 
-### Actual Deployment Blockers
-
-1. **DNS Configuration**: Owner must add CNAME `saffron.rupam.dev` → Vercel/Netlify hostname
-2. **Vercel Project Creation**: Owner must create/connect Vercel project to this repo
-3. **Environment Variables**: Owner must add production env vars in Vercel dashboard
-
 ### Required Owner Actions
 
-1. Deploy to Vercel (or Netlify) with `BIZFLOW_DEPLOYMENT_MODE=public-demo`
-2. Configure custom domain `saffron.rupam.dev` in hosting provider
-3. Add DNS CNAME record for `saffron.rupam.dev`
-4. Verify HTTPS and social sharing work on production URL
-5. Generate dedicated 1200×630 OG image if desired
+✅ **ALL COMPLETED**
+- Deploy to Vercel with `BIZFLOW_DEPLOYMENT_MODE=public-demo`
+- Configure custom domain `saffron.rupam.dev` in Vercel
+- Add DNS CNAME record for `saffron.rupam.dev` (via Cloudflare Domain Connect)
+- Verify HTTPS and social sharing work on production URL
 
 ### Outstanding Production Improvements
 
@@ -263,26 +273,35 @@ BIZFLOW_DEPLOYMENT_MODE=public-demo npm run build
 npm run format:check && npm run lint && npm run typecheck && npm test
 ```
 
-## Deployment Instructions
+## Deployment Instructions (Completed)
 
 ```bash
 # 1. Push branch to GitHub
 git push origin release/saffron-public-demo
 
-# 2. In Vercel Dashboard:
-#    - Import project from GitHub
-#    - Set framework: Next.js
-#    - Add Environment Variables:
-#      NEXT_PUBLIC_APP_URL=https://saffron.rupam.dev
-#      NEXT_PUBLIC_DEFAULT_TENANT_SLUG=saffron-and-salt
-#      BIZFLOW_DEPLOYMENT_MODE=public-demo
-#    - Deploy
+# 2. Install Vercel CLI
+npm install -g vercel
 
-# 3. In Vercel Project Settings:
-#    - Add custom domain: saffron.rupam.dev
-#    - Configure DNS CNAME
+# 3. Login and deploy
+vercel login
+vercel --prod --name bizflow-saffron-demo --scope rupams-projects-57496701
 
-# 4. Verify deployment at https://saffron.rupam.dev
+# 4. Add environment variables
+vercel env add BIZFLOW_DEPLOYMENT_MODE --environment production --value "public-demo" --yes --scope rupams-projects-57496701
+vercel env add NEXT_PUBLIC_APP_URL --environment production --value "https://saffron.rupam.dev" --yes --scope rupams-projects-57496701
+vercel env add NEXT_PUBLIC_DEFAULT_TENANT_SLUG --environment production --value "saffron-and-salt" --yes --scope rupams-projects-57496701
+
+# 5. Redeploy with env vars
+vercel --prod --scope rupams-projects-57496701
+
+# 6. Add custom domain
+vercel domains add saffron.rupam.dev bizflow-saffron-demo --scope rupams-projects-57496701
+
+# 7. Configure DNS via Domain Connect (opens Cloudflare)
+# 8. Verify domain
+vercel domains verify saffron.rupam.dev --scope rupams-projects-57496701
+
+# 9. Verify deployment at https://saffron.rupam.dev
 ```
 
 ## Rollback Instructions
@@ -321,4 +340,7 @@ The public demo architecture (`/public-demo` routes, `publicDemo` flag, `BIZFLOW
 **Release Prepared By**: Rupam Dolui
 **Date**: 2026-12-08
 **Branch**: `release/saffron-public-demo`
-**Status**: Ready for deployment pending owner DNS/hosting actions
+**Commit**: `3d602af`
+**Status**: ✅ **DEPLOYED AND VERIFIED** — Public demo live at https://saffron.rupam.dev
+**Vercel Project**: `bizflow-saffron-demo` (Hobby plan, $0/month)
+**Existing Portfolio**: Unaffected at https://www.rupam.dev

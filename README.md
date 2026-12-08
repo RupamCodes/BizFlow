@@ -36,6 +36,28 @@ BizFlow is a modular, multi-tenant business management and web presence platform
 - **Runtime:** Node.js `>=22.0.0` (tested on Node `v26.4.0` Active LTS; aligns with Vercel supported Node.js `22.x`/`24.x`/`26.x` LTS lines, excluding EOL Node 20)
 - **Package Manager:** `npm` (`11.17.0`)
 
+## Local Setup
+
+```bash
+npm install             # Install dependencies
+npm run dev             # Start local development server (http://localhost:3000)
+```
+
+### Environment Variables
+
+Copy `.env.example` to `.env.local` and configure the following:
+
+| Variable | Description |
+|----------|-------------|
+| `NEXT_PUBLIC_APP_URL` | Application base URL (dev: `http://localhost:3000`) |
+| `NEXT_PUBLIC_DEFAULT_TENANT_SLUG` | Default tenant identifier |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (optional, Phase 05) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key (optional, Phase 05) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role (server-only, optional, Phase 05) |
+| `BIZFLOW_DEPLOYMENT_MODE` | Set to `public-demo` for the demo variant |
+
+**Important:** Never commit `.env.local` or other `.env.*` files with real credentials.
+
 ## Scripts
 
 ```bash
@@ -46,3 +68,26 @@ npm run typecheck     # Run TypeScript compiler check
 npm run format:check  # Check Prettier formatting
 npm test              # Run Vitest unit tests
 ```
+
+## Deployment
+
+- **Live Demo:** [https://saffron.rupam.dev/](https://saffron.rupam.dev/)
+- **Vercel Project:** `bizflow-saffron-demo` (auto-connected to `RupamCodes/BizFlow`)
+- **Repository:** [RupamCodes/BizFlow](https://github.com/RupamCodes/BizFlow) (Private)
+
+### Current Demonstration Limitations
+
+This public demo operates in `public-demo` deployment mode with:
+- Read-only Supabase integration (Phase 05 pending)
+- No user authentication
+- Synthetic/mock data for reservations and enquiries
+- Pre-configured tenant: `saffron-and-salt`
+
+### Development Roadmap
+
+- **Phase 05:** Backend Integration (Supabase database, API routes, authentication)
+- **Post-MVP:** AI-powered automation features
+
+---
+
+*Note: This repository contains proprietary commercial code. The source is private and not for general distribution.*

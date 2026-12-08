@@ -1,6 +1,14 @@
 import { resolveTenantBySlug } from '@/core/tenant/resolve-tenant';
+import { getRestaurantReservationConfigFromConfig } from './config-reservations';
 import type { RestaurantReservationConfig } from './types';
 
+/**
+ * Reservation configuration registry.
+ * Uses the new validated configuration system as primary source,
+ * with fallback to legacy demo config for backward compatibility.
+ */
+
+// Legacy demo config for backward compatibility
 const SAFFRON_AND_SALT_RESERVATION_CONFIG: RestaurantReservationConfig = {
   businessSlug: 'saffron-and-salt',
   timezone: 'Asia/Kolkata',
@@ -72,6 +80,8 @@ const SAFFRON_AND_SALT_RESERVATION_CONFIG: RestaurantReservationConfig = {
   ],
   walkInNote:
     'The Specialty Coffee Bar welcomes walk-in guests all afternoon (15:30–18:30 IST) without advance table requests.',
+  integrationMode: 'demo',
+  webhookUrl: undefined,
 };
 
 const DEMO_RESERVATION_CONFIGS: Readonly<Record<string, RestaurantReservationConfig>> = {
@@ -86,5 +96,12 @@ export function getRestaurantReservationConfig(
     return null;
   }
 
+  // Try new config system first
+  const configReservation = getRestaurantReservationConfigFromConfig(slug);
+  if (configReservation) {
+    return configReservation;
+  }
+
+  // Fallback to legacy demo data
   return DEMO_RESERVATION_CONFIGS[tenant.slug] ?? null;
 }

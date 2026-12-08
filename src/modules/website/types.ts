@@ -2,6 +2,9 @@
  * Typed content architecture for BizFlow customer-facing restaurant websites.
  * Designed to map cleanly to PostgreSQL tables (`businesses`, `website_sections`,
  * `menu_items`, `media_assets`) in Phase 05.
+ *
+ * This file provides the internal types used by components.
+ * The source of truth is now the Zod-validated RestaurantConfig in @/core/config/restaurant-config.
  */
 
 export interface MediaItem {
@@ -126,3 +129,17 @@ export interface RestaurantSiteContent {
   };
   visibility: SectionVisibility;
 }
+
+// Re-export the new config types for consumers that need them
+export type {
+  RestaurantConfig,
+  BusinessIdentity as ConfigBusinessIdentity,
+  BrandIdentity,
+  HomepageContent,
+  MenuConfig,
+  ContactConfig as ConfigContactConfig,
+  ReservationConfig,
+  FeatureSwitches,
+  SeoConfig,
+  RestaurantConfigRegistry,
+} from '@/core/config/restaurant-config';

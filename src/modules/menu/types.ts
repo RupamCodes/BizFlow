@@ -91,7 +91,7 @@ export interface MenuCategoryGroup {
 
 export interface RestaurantMenuData {
   businessSlug: string;
-  currency: 'INR';
+  currency: 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED' | 'SGD';
   allergyDisclaimer: string;
   categories: readonly MenuCategory[];
   items: readonly MenuItem[];

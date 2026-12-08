@@ -23,7 +23,7 @@ export interface DashboardWorkspaceContext {
   neighborhood: string;
   timezone: string;
   timezoneLabel: string;
-  currency: 'INR';
+  currency: 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED' | 'SGD';
   publicSitePath: string;
   isDemonstrationWorkspace: true;
   account: WorkspaceAccountContext;
